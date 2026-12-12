@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, type InitialEntry } from 'react-router-dom'
 import { HttpResponse, delay, http } from 'msw'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -59,7 +59,7 @@ function CardDeletionCacheProbe() {
 }
 
 function renderPage(
-    route = '/decks/12/cards/7/edit',
+    route: InitialEntry = '/decks/12/cards/7/edit',
     options: {
         keepCardSubscribed?: boolean
         keepDeletionCachesSubscribed?: boolean
@@ -81,6 +81,10 @@ function renderPage(
                 <Route
                     path="/decks/:deckId/manage"
                     element={<h1>Manage deck destination</h1>}
+                />
+                <Route
+                    path="/decks/:deckId/cards/bulk"
+                    element={<h1>Bulk results destination</h1>}
                 />
             </Routes>
         </>,
@@ -160,6 +164,28 @@ describe('EditCardPage', () => {
             synonyms: ['buenas', 'saludos'],
             examples: ['Hola, Ana.'],
         })
+    })
+
+    it('returns a saved bulk result card to the preserved results', async () => {
+        server.use(
+            http.put('http://localhost/api/v1/cards/7', () =>
+                HttpResponse.json({ ...card, title: 'hola!' }),
+            ),
+        )
+        const user = userEvent.setup()
+        renderPage({
+            pathname: '/decks/12/cards/7/edit',
+            state: { bulkResultsReturnPath: '/decks/12/cards/bulk' },
+        })
+
+        await screen.findByRole('heading', { name: 'Edit Card' })
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+        expect(
+            await screen.findByRole('heading', {
+                name: 'Bulk results destination',
+            }),
+        ).toBeInTheDocument()
     })
 
     it('cancels deletion without a mutation, then deletes after confirmation', async () => {
@@ -397,6 +423,21 @@ describe('EditCardPage', () => {
             screen.getByRole('heading', { name: 'Card details destination' }),
         ).toBeInTheDocument()
         expect(updates).toBe(0)
+    })
+
+    it('returns a cancelled bulk result edit to the preserved results', async () => {
+        const user = userEvent.setup()
+        renderPage({
+            pathname: '/decks/12/cards/7/edit',
+            state: { bulkResultsReturnPath: '/decks/12/cards/bulk' },
+        })
+        await screen.findByRole('heading', { name: 'Edit Card' })
+
+        await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+        expect(
+            screen.getByRole('heading', { name: 'Bulk results destination' }),
+        ).toBeInTheDocument()
     })
 
     it('blocks invalid input before sending an update', async () => {

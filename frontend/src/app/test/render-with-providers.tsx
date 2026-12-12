@@ -2,10 +2,11 @@ import type { ReactElement, ReactNode } from 'react'
 import { render } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
+import type { InitialEntry } from 'react-router-dom'
 import { createAppStore } from '../store'
 
 interface RenderWithProvidersOptions {
-    route?: string
+    route?: InitialEntry
 }
 
 export function renderWithProviders(

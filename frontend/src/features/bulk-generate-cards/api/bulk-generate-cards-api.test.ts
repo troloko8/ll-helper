@@ -7,10 +7,11 @@ import { createApiTestStore, server } from '@/shared/lib/test'
 import { bulkGenerateCardsApi } from './bulk-generate-cards-api'
 
 describe('bulkGenerateCardsApi cache invalidation', () => {
-    it('refreshes Created cardCount after saved bulk cards', async () => {
+    it('refreshes Created, Progress, and Study after a partial bulk result', async () => {
         let ownedDeckRequests = 0
         let learningDeckRequests = 0
         let progressRequests = 0
+        let studyRequests = 0
         let cardCount = 0
         server.use(
             http.get('http://localhost/api/v1/decks/mine', () => {
@@ -58,24 +59,59 @@ describe('bulkGenerateCardsApi cache invalidation', () => {
                     },
                 ])
             }),
-            http.post(
-                'http://localhost/api/v1/card-generations/bulk',
-                async ({ request }) => {
-                    const body = (await request.json()) as { titles: string[] }
-                    const created = body.titles.map((title, index) => ({
+            http.get('http://localhost/api/v1/decks/73/study', () => {
+                studyRequests += 1
+                return HttpResponse.json({
+                    deckId: 73,
+                    deckTitle: 'Travel Japanese',
+                    cards: Array.from({ length: cardCount }, (_, index) => ({
                         id: index + 1,
-                        deckId: 73,
-                        title,
+                        title: `Card ${index + 1}`,
                         definition: 'Generated definition.',
                         synonyms: [],
                         examples: [],
                         translation: 'перевод',
-                        createdAt: '2026-09-28T10:00:00Z',
-                        updatedAt: '2026-09-28T10:00:00Z',
-                    }))
+                        progress: {
+                            status: 'NEW',
+                            timesSeen: 0,
+                            timesCorrect: 0,
+                            timesWrong: 0,
+                            correctStreak: 0,
+                        },
+                    })),
+                })
+            }),
+            http.post(
+                'http://localhost/api/v1/card-generations/bulk',
+                async ({ request }) => {
+                    const body = (await request.json()) as { titles: string[] }
+                    const created = body.titles
+                        .slice(0, 1)
+                        .map((title, index) => ({
+                            id: index + 1,
+                            deckId: 73,
+                            title,
+                            definition: 'Generated definition.',
+                            synonyms: [],
+                            examples: [],
+                            translation: 'перевод',
+                            createdAt: '2026-09-28T10:00:00Z',
+                            updatedAt: '2026-09-28T10:00:00Z',
+                        }))
                     cardCount = created.length
                     return HttpResponse.json(
-                        { created, failed: [] },
+                        {
+                            created,
+                            failed: [
+                                {
+                                    inputIndex: 1,
+                                    title: body.titles[1],
+                                    code: 'INVALID_AI_TRANSLATION',
+                                    message: 'AI response was invalid.',
+                                    retryable: true,
+                                },
+                            ],
+                        },
                         { status: 201 },
                     )
                 },
@@ -91,10 +127,14 @@ describe('bulkGenerateCardsApi cache invalidation', () => {
         const progressSubscription = store.dispatch(
             learningApi.endpoints.getLearningProgress.initiate(),
         )
+        const studySubscription = store.dispatch(
+            learningApi.endpoints.getStudySession.initiate(73),
+        )
         await Promise.all([
             ownedDecksSubscription.unwrap(),
             learningDecksSubscription.unwrap(),
             progressSubscription.unwrap(),
+            studySubscription.unwrap(),
         ])
 
         await store
@@ -110,14 +150,26 @@ describe('bulkGenerateCardsApi cache invalidation', () => {
             expect(
                 deckApi.endpoints.getOwnedDecks.select()(store.getState())
                     .data?.[0]?.cardCount,
-            ).toBe(2)
+            ).toBe(1)
+            expect(
+                learningApi.endpoints.getLearningProgress.select()(
+                    store.getState(),
+                ).data?.[0]?.totalCards,
+            ).toBe(1)
+            expect(
+                learningApi.endpoints.getStudySession.select(73)(
+                    store.getState(),
+                ).data?.cards,
+            ).toHaveLength(1)
         })
         expect(ownedDeckRequests).toBe(2)
         expect(learningDeckRequests).toBe(2)
         expect(progressRequests).toBe(2)
+        expect(studyRequests).toBe(2)
 
         ownedDecksSubscription.unsubscribe()
         learningDecksSubscription.unsubscribe()
         progressSubscription.unsubscribe()
+        studySubscription.unsubscribe()
     })
 })

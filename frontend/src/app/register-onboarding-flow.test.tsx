@@ -67,6 +67,11 @@ async function registerNewUser() {
 describe('Register to Complete Profile orchestration', () => {
     beforeEach(() => {
         clearToken()
+        server.use(
+            http.get('http://localhost/api/v1/learning/decks', () =>
+                HttpResponse.json([]),
+            ),
+        )
     })
 
     it('stores the token, completes the profile, and enters learning', async () => {
@@ -98,9 +103,6 @@ describe('Register to Complete Profile orchestration', () => {
                 currentUserRequestCount += 1
                 return HttpResponse.json(createdProfile)
             }),
-            http.get('http://localhost/api/v1/learning/decks', () =>
-                HttpResponse.json([]),
-            ),
         )
         const { router, store } = renderRegistrationFlow()
         const user = userEvent.setup()
