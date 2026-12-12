@@ -1,6 +1,7 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useGetCardByIdQuery } from '@/entities/card'
 import { useGetCurrentUserQuery } from '@/entities/user'
+import { getBulkResultsReturnPath } from '@/features/bulk-generate-cards'
 import { ApiErrorPresentation, Button, PageState, Skeleton } from '@/shared/ui'
 import styles from './card-details-page.module.css'
 
@@ -20,6 +21,7 @@ function CardDetailsSkeleton() {
 }
 
 export function CardDetailsPage() {
+    const location = useLocation()
     const { deckId: deckParam, cardId: cardParam } = useParams()
     const deckId = Number(deckParam)
     const cardId = Number(cardParam)
@@ -86,10 +88,19 @@ export function CardDetailsPage() {
             />
         )
 
+    const bulkResultsReturnPath = getBulkResultsReturnPath(
+        location.state,
+        deckId,
+    )
+    const backPath = bulkResultsReturnPath ?? `/decks/${deckId}/manage`
+
     return (
         <div className={styles.page}>
-            <Link className={styles.backLink} to={`/decks/${deckId}/manage`}>
-                ← Back to deck
+            <Link className={styles.backLink} to={backPath}>
+                ←{' '}
+                {bulkResultsReturnPath
+                    ? 'Back to bulk results'
+                    : 'Back to deck'}
             </Link>
             <header className={styles.header}>
                 <div>
@@ -99,6 +110,7 @@ export function CardDetailsPage() {
                 <Link
                     className={styles.editLink}
                     to={`/decks/${deckId}/cards/${cardId}/edit`}
+                    state={bulkResultsReturnPath ? location.state : undefined}
                 >
                     Edit card
                 </Link>

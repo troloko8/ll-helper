@@ -12,6 +12,7 @@ describe('addCardApi cache invalidation', () => {
         let ownedDeckRequests = 0
         let learningDeckRequests = 0
         let progressRequests = 0
+        let studyRequests = 0
         server.use(
             http.get('http://localhost/api/v1/decks/mine', () => {
                 ownedDeckRequests += 1
@@ -57,6 +58,28 @@ describe('addCardApi cache invalidation', () => {
                         totalCards: cardCount,
                     },
                 ])
+            }),
+            http.get('http://localhost/api/v1/decks/73/study', () => {
+                studyRequests += 1
+                return HttpResponse.json({
+                    deckId: 73,
+                    deckTitle: 'Travel Japanese',
+                    cards: Array.from({ length: cardCount }, (_, index) => ({
+                        id: index + 1,
+                        title: `Card ${index + 1}`,
+                        definition: null,
+                        synonyms: null,
+                        examples: null,
+                        translation: 'путешествие',
+                        progress: {
+                            status: 'NEW',
+                            timesSeen: 0,
+                            timesCorrect: 0,
+                            timesWrong: 0,
+                            correctStreak: 0,
+                        },
+                    })),
+                })
             }),
             http.post(
                 'http://localhost/api/v1/decks/73/cards',
@@ -111,10 +134,14 @@ describe('addCardApi cache invalidation', () => {
         const progressSubscription = store.dispatch(
             learningApi.endpoints.getLearningProgress.initiate(),
         )
+        const studySubscription = store.dispatch(
+            learningApi.endpoints.getStudySession.initiate(73),
+        )
         await Promise.all([
             ownedDecksSubscription.unwrap(),
             learningDecksSubscription.unwrap(),
             progressSubscription.unwrap(),
+            studySubscription.unwrap(),
         ])
 
         await store
@@ -153,15 +180,27 @@ describe('addCardApi cache invalidation', () => {
                 deckApi.endpoints.getOwnedDecks.select()(store.getState())
                     .data?.[0]?.cardCount,
             ).toBe(2)
+            expect(
+                learningApi.endpoints.getLearningProgress.select()(
+                    store.getState(),
+                ).data?.[0]?.totalCards,
+            ).toBe(2)
+            expect(
+                learningApi.endpoints.getStudySession.select(73)(
+                    store.getState(),
+                ).data?.cards,
+            ).toHaveLength(2)
         })
 
         expect(ownedDeckRequests).toBe(3)
         expect(learningDeckRequests).toBe(3)
         expect(progressRequests).toBe(3)
+        expect(studyRequests).toBe(3)
 
         ownedDecksSubscription.unsubscribe()
         learningDecksSubscription.unsubscribe()
         progressSubscription.unsubscribe()
+        studySubscription.unsubscribe()
     })
 
     it('keeps related caches valid when card creation fails', async () => {

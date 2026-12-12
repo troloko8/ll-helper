@@ -1,11 +1,13 @@
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { cardToFormValues, useGetCardByIdQuery } from '@/entities/card'
 import { useGetCurrentUserQuery } from '@/entities/user'
 import { EditCardForm } from '@/features/edit-card'
+import { getBulkResultsReturnPath } from '@/features/bulk-generate-cards'
 import { ApiErrorPresentation, Button, PageState, Skeleton } from '@/shared/ui'
 import styles from './edit-card-page.module.css'
 
 export function EditCardPage() {
+    const location = useLocation()
     const navigate = useNavigate()
     const { deckId: deckParam, cardId: cardParam } = useParams()
     const deckId = Number(deckParam)
@@ -82,10 +84,15 @@ export function EditCardPage() {
             />
         )
     const detailsPath = `/decks/${deckId}/cards/${cardId}`
+    const returnPath =
+        getBulkResultsReturnPath(location.state, deckId) ?? detailsPath
     return (
         <div className={styles.page}>
-            <Link className={styles.backLink} to={detailsPath}>
-                ← Back to card details
+            <Link className={styles.backLink} to={returnPath}>
+                ←{' '}
+                {returnPath === detailsPath
+                    ? 'Back to card details'
+                    : 'Back to bulk results'}
             </Link>
             <section className={styles.panel}>
                 <header>
@@ -97,8 +104,8 @@ export function EditCardPage() {
                     key={card.id}
                     card={card}
                     values={cardToFormValues(card)}
-                    onCancel={() => navigate(detailsPath)}
-                    onSaved={() => navigate(detailsPath)}
+                    onCancel={() => navigate(returnPath)}
+                    onSaved={() => navigate(returnPath)}
                     onDeleted={() => navigate(`/decks/${deckId}/manage`)}
                 />
             </section>

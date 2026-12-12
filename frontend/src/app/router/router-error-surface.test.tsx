@@ -11,6 +11,7 @@ function renderRouteError(error: unknown) {
                 throw error
             },
             element: <div>Route content</div>,
+            hydrateFallbackElement: <div>Loading route</div>,
             errorElement: <RouterErrorSurface />,
         },
     ])

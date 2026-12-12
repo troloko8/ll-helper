@@ -3,6 +3,11 @@ export {
     useGenerateCardsBulkMutation,
 } from './api/bulk-generate-cards-api'
 export { prepareBulkTitles } from './model/prepare-bulk-titles'
+export {
+    createBulkResultsNavigationState,
+    getBulkResultsReturnPath,
+} from './model/bulk-results-navigation'
+export type { BulkResultsNavigationState } from './model/bulk-results-navigation'
 export { bulkGenerationDiscarded } from './model/bulk-generation-slice'
 export type {
     BulkCardGenerateRequestDto,

@@ -59,7 +59,7 @@ Product routes are owned by this map, not by `frontend/CONVENTIONS.md` (which ow
 |---|---|
 | Product surface | Owner-only save-first bulk AI card generation |
 | Accepted route | `/decks/:deckId/cards/bulk` |
-| Entry and exit | `Multiple cards` from Add Card; Generate more resets the local flow; Back to deck returns to Owner Deck Details; created rows open existing View/Edit routes. |
+| Entry and exit | `Multiple cards` from Add Card; Generate more resets the local flow; Back to deck returns to Owner Deck Details. Created rows open existing View/Edit routes with a validated navigation-state return context: View Back and Edit Back/Save/Cancel return to the current deck's preserved bulk Results; refresh retains browser history state, while direct Card Details/Edit entry without that state safely falls back to the deck/card flow. |
 | Endpoint | `CARD-02 POST /api/v1/card-generations/bulk` |
 | Request / response DTO | `BulkCardGenerateRequest` accepts 1–100 non-blank titles of at most 100 characters. `BulkCardGenerationResponse` returns `created[]` and `failed[] {inputIndex, title, code, message, retryable}`; `inputIndex` is zero-based in submitted `titles[]`. |
 | States | Parsed input; one indeterminate whole-batch pending state without per-title streaming; mixed/all-created/all-failed result; request-level error returns to input and preserves the draft. |
@@ -517,7 +517,7 @@ read; only confirmed `isEnrolled=true` continues as success.
 |---|---|
 | Product surface | Read-only card content opened from the card inventory on Owner Deck Details |
 | Route (**accepted**) | `/decks/:deckId/cards/:cardId` |
-| Entry and next action | Selecting a card in `/decks/:deckId/manage` opens this read-only surface; **Edit Card** continues to `/decks/:deckId/cards/:cardId/edit`. |
+| Entry and next action | Selecting a card in `/decks/:deckId/manage` opens this read-only surface; **Edit Card** continues to `/decks/:deckId/cards/:cardId/edit`. When entered from bulk Results, Back and Edit preserve the validated same-deck return context; direct entry falls back to Owner Deck Details. |
 | Auth | JWT; owner flow. Backend visibility remains enforced by the parent deck policy. |
 | Domain owner | Card content only; no `UserCardProgress` or study state |
 | Endpoint | `CARD-03 GET /api/v1/cards/{id}` |

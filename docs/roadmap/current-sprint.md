@@ -144,7 +144,7 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
   локальном рабочем дереве: hosted
   [PR](https://github.com/troloko8/ll-helper/actions/runs/41607400596) и
   [master](https://github.com/troloko8/ll-helper/actions/runs/41864798148).
-- [ ] Очистить обязательный frontend test run от известных неожиданных
+- [x] Очистить обязательный frontend test run от известных неожиданных
   `stderr`-предупреждений: добавить отсутствующие MSW handlers для
   `GET /api/v1/learning/decks` в onboarding error-сценариях, корректно ожидать
   асинхронные обновления `RouterProvider`/`BulkGenerateCardsPage` через RTL и
@@ -176,7 +176,7 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
 
 #### 5.1 Интеграционные задачи
 
-- [ ] Сохранять контекст bulk Results при переходе к созданной карточке через
+- [x] Сохранять контекст bulk Results при переходе к созданной карточке через
   View или Edit: возврат должен вести к результатам генерации текущей колоды,
   включая переходы после Save/Cancel, а прямое открытие Card Details/Edit должно
   безопасно возвращать к deck. Добавить regression tests для обоих сценариев.

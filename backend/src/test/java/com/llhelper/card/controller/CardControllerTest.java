@@ -3,11 +3,13 @@ package com.llhelper.card.controller;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -33,6 +35,7 @@ import com.llhelper.card.dto.response.CardResponse;
 import com.llhelper.card.service.CardService;
 import com.llhelper.common.security.JwtService;
 import com.llhelper.common.security.RestAuthenticationEntryPoint;
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -202,6 +205,36 @@ class CardControllerTest {
                 .content(objectMapper.writeValueAsString(defaultRequest())))
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.message", is("Access denied: not deck owner")));
+    }
+
+    // --- delete ---
+
+    @Test
+    void delete_shouldReturn204_whenServiceCompletes() throws Exception {
+        mockMvc.perform(delete("/api/v1/cards/{id}", CARD_ID))
+            .andExpect(status().isNoContent());
+
+        verify(cardService).delete(CARD_ID);
+    }
+
+    @Test
+    void delete_shouldReturn403_whenUserIsNotOwner() throws Exception {
+        doThrow(new AccessDeniedException("Access denied: not deck owner"))
+            .when(cardService).delete(CARD_ID);
+
+        mockMvc.perform(delete("/api/v1/cards/{id}", CARD_ID))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.message", is("Access denied: not deck owner")));
+    }
+
+    @Test
+    void delete_shouldReturn404_whenCardDoesNotExist() throws Exception {
+        doThrow(new EntityNotFoundException("Card not found: " + CARD_ID))
+            .when(cardService).delete(CARD_ID);
+
+        mockMvc.perform(delete("/api/v1/cards/{id}", CARD_ID))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.message", is("Card not found: " + CARD_ID)));
     }
 
     @Test

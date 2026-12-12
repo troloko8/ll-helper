@@ -107,7 +107,7 @@ export function PublicDeckDetailsPage() {
         return <PublicDeckSkeleton />
     }
 
-    if (error) {
+    if (error && !deck) {
         return (
             <ApiErrorPresentation
                 error={error}

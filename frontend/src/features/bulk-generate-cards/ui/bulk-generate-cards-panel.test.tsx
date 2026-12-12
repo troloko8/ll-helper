@@ -445,7 +445,9 @@ describe('BulkGenerateCardsPanel', () => {
         ).toBeInTheDocument()
 
         finishRequest?.()
-        await router.navigate('/')
+        await act(async () => {
+            await router.navigate('/')
+        })
 
         expect(
             await screen.findByRole('heading', { name: '1 card created' }),
