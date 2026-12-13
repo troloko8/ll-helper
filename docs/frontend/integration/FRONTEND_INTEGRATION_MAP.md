@@ -5,6 +5,7 @@
 > **Phase 0.4B date:** 2026-08-23 (repository baseline: `master` after commit `758a565`). **§2–§7 below are preserved as the historical Phase 0.4B result and are not rewritten**, except where a specific field is explicitly superseded by an accepted §0 decision (marked inline, e.g. the `/decks/:deckId` route replacing the `/discover/decks/:deckId` candidate).
 > **Phase 0.4C date:** 2026-08-24. §0 records the accepted Level 1 vertical MVP decisions; where §0 and §2–§7 disagree, §0 governs.
 > **User-requested scope revision (2026-09-20; ordering revised 2026-10-08):** §0.10 supersedes the original Created/Discover deferral and direct-link-only product path. The resulting Level 1 UI and DTOs are implemented; completion evidence belongs to `docs/roadmap/changelog.md`. The active Full Frontend scope belongs to `docs/roadmap/current-sprint.md`; public deployment remains a later optional release gate.
+> **Current status (reviewed 2026-12-13):** §0.3 and §0.3A own implemented routes and the bulk flow. G-07/LEARN-07 (Progress), G-09/CARD-02 (partial results), and G-10/DECK-07 (Creator Profile) are implemented. §§2–§7 retain historical Phase 0.4B wording, including obsolete `missing`, `partial`, `blocked`, and `deferred` cells; those cells are not current gaps.
 
 ## 0. Phase 0.4C accepted decisions
 
@@ -533,6 +534,10 @@ read; only confirmed `isEnrolled=true` continues as success.
 
 ### 5.10 Add / Edit Card
 
+> **Historical Phase 0.4B contract below:** the bulk success-only response and
+> G-09 gap were superseded by CARD-02 `created[]`/`failed[]`; current bulk
+> runtime and deferred Retry/Cancel controls are in §0.3A.
+
 | Field | Mapping |
 |---|---|
 | Product surface | Manual Add Card, Edit Card, and optional AI generation |
@@ -664,6 +669,10 @@ Implemented required response: public-only DECK-03 returns a page of `PublicDeck
 
 ### 5.14 Progress
 
+> **Historical Phase 0.4B gap analysis below:** LEARN-07 now supplies the
+> per-deck status aggregate and `/progress` is implemented; use §0.3 and the
+> current runtime-status row in this section.
+
 | Field | Mapping |
 |---|---|
 | Product surface | Aggregate Learning Progress |
@@ -710,7 +719,7 @@ This queue was open as of Phase 0.4B. All seven items are now resolved by §0 �
 > This section preserves the historical Phase 0.4B counts and readiness labels (see header note). Inline current-status sentences identify contracts that were implemented later; §0 and the corresponding §5 entries remain the normative runtime status. Historical calls for a future decision (e.g. "Phase 0.4C must...") have since been fulfilled.
 
 - All **26** canonical references are mapped: 14 desktop and 12 mobile.
-- Using contract-local semantics (§2), the map now identifies **8 ready**, **7 partial**, **9 blocked**, and **2 deferred** references after G-06 resolution.
+- At the Phase 0.4B baseline, the table in §4 identified **10 ready**, **5 partial**, **9 blocked**, and **2 deferred** references. These are historical counts, not current readiness.
 - For the surfaces reviewed in the historical snapshot, minimal request/response field sketches were recorded (§5.3, §5.4, §5.12–§5.14), explicitly separating existing fields from missing or unresolved ones. The snapshot originally lacked Creator Profile deck listing and aggregate Progress contracts; both are now implemented by DECK-07 and LEARN-07 respectively. No social/ratings/likes/popularity/bookmark/follower/pagination contract was invented.
 - The Add/Edit Card reference (§5.10) is split into six operations; manual add/read/update/delete and single-card AI are independently `Ready`; bulk AI remains `Partial` because of G-09.
 - No existing endpoint, DTO, route, Stitch screen, or runtime implementation was changed.

@@ -161,9 +161,10 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
   bucket не входит в действующий контракт и не используется production-кодом;
   фиктивный тест удалён без нового API. Evidence: оставшиеся unit tests
   `UserRateLimiterTest`, `backend verify` и полный `check-all.sh`.
-- [ ] Синхронизировать четыре пункта §4.5 с текущей реализацией. Evidence:
-  согласованные нормативные документы, проверка Postman на необходимость
-  изменений и успешный agent-context validator.
+- [x] Синхронизировать текущие статусы §4.5: architecture, backend inventory и
+  integration map согласованы с DECK-07, LEARN-07, CARD-02 и текущими flows;
+  исторические статусы явно отделены. Evidence: существующие Postman requests
+  для creator/progress/bulk не требуют изменения API; agent-context validator.
 - [ ] Принять политику CI artifacts отдельно: оценить полезность отчётов,
   retention и стоимость хранения без повышения bundle budgets. Evidence:
   записанное решение; при выборе artifacts — hosted CI с отчётами об упавших
@@ -182,13 +183,13 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
 
 #### 4.5 Документальная консистентность
 
-- [ ] Обновить implemented scope и дату в
+- [x] Обновить implemented scope и дату в
   `docs/architecture/current-architecture.md`: отразить aggregate Progress,
   Creator Profile, Discover contract и bulk AI partial-result flow.
-- [ ] Синхронизировать current summary/discrepancy sections
+- [x] Синхронизировать current summary/discrepancy sections
   `BACKEND_CONTRACT_INVENTORY.md` с реализованными DECK-07, LEARN-07 и
   CARD-02; не оставлять их одновременно implemented и missing/open.
-- [ ] В `FRONTEND_INTEGRATION_MAP.md` сохранить historical snapshot только с
+- [x] В `FRONTEND_INTEGRATION_MAP.md` сохранить historical snapshot только с
   однозначной маркировкой. Текущий статус G-07/G-09/G-10 и Creator/Profile,
   Progress, bulk AI должен читаться без обращения к противоречащим summary.
 - [ ] После lifecycle, username, progress-provisioning или bootstrap изменений

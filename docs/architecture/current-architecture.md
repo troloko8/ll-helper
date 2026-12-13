@@ -1,7 +1,7 @@
 # Current Architecture
 
 > **Project:** LLHelper — AI Language Cards
-> **Last updated:** 2026-11-01
+> **Last updated:** 2026-12-13
 
 ---
 
@@ -21,6 +21,9 @@
 - ✅ CRUD for cards
 - ✅ AI card generation via OpenAI API
 - ✅ Learning Flow: enroll, study, review with progress tracking
+- ✅ Aggregate Progress for active enrollments (`GET /api/v1/learning/progress`)
+- ✅ Public Discover search/filter/sort/pagination and creator-public-deck list (`GET /api/v1/decks/creator/{username}`)
+- ✅ Bulk AI partial results: persisted `created[]` and safe per-title `failed[]` metadata
 - ✅ Mapper layer, rate limiting, ownership checks completed
 - ✅ Liquibase schema control and Level 0 integrity constraints/cascades (V1–V16 defined; V15 canonicalizes compatible usernames and enforces the URL-safe slug constraint, V16 adds Deck/Card lifecycle tombstones)
 - ⏸ Additional performance indexes deferred to Level 2
@@ -33,6 +36,8 @@
 - ✅ Auth and Complete Profile flow
 - ✅ Created/Discover, Creator Profile with public creator decks, public and owner deck details, create deck and manual card flow
 - ✅ Learning details, Study and persisted per-card progress flow
+- ✅ Aggregate Progress dashboard, Discover collection and Creator Profile integrations
+- ✅ Bulk AI Input/Generating/Results flow with created and failed groups; retry and server cancellation remain open
 - ✅ Browser-verified Level 1 vertical flow, logout/login, refresh, responsive and keyboard/error states
 
 **Not implemented in the current architecture:**
