@@ -151,11 +151,34 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
   устранить предупреждение о отсутствующем `HydrateFallback` в router error
   test setup. Критерий закрытия: `npm run test:run` проходит без этих
   предупреждений и без blanket-подавления `console`.
-- [ ] После CI закрыть остатки аудита без нового product scope: подготовить
-  required PR/checks для `master` (применять только после согласования), убрать
-  frontend warnings, проверить сценарии из §§5.1/6 и disabled rate-limiter test,
-  синхронизировать §4.5; CI artifacts оценить без повышения bundle budgets.
-  Повторно пройти все frontend/backend/agent-context/nginx gates.
+#### Остатки Sprint 2.1 audit после CI
+
+Выполнено: required PR/checks для `master` подтверждены hosted PR и master CI
+выше; известные frontend test warnings устранены отдельным пунктом выше.
+Оставшиеся пункты закрывать по одному, с отдельным PR и evidence:
+
+- [ ] Разобрать отключённый `reset_shouldClearBucket_whenCalled`: проверить
+  использования и контракт rate limiter; включить обоснованный тест либо
+  удалить фиктивный, не добавляя production API только ради теста. Evidence:
+  решение по контракту, focused backend tests и `backend verify`.
+- [ ] Синхронизировать четыре пункта §4.5 с текущей реализацией. Evidence:
+  согласованные нормативные документы, проверка Postman на необходимость
+  изменений и успешный agent-context validator.
+- [ ] Принять политику CI artifacts отдельно: оценить полезность отчётов,
+  retention и стоимость хранения без повышения bundle budgets. Evidence:
+  записанное решение; при выборе artifacts — hosted CI с отчётами об упавших
+  тестах, при отказе — подтверждённые logs/job summary.
+- [ ] Проверить автоматическое покрытие существующих сценариев §§5.1/6 без
+  нового E2E framework и product scope. Evidence: матрица сценарий → тест,
+  focused regression tests для подтверждённых пробелов и список того, что
+  остаётся для ручной проверки.
+- [ ] Пройти ручную desktop/mobile регрессию §6 на чистых данных. Evidence:
+  браузер, viewport, тестовые пользователи, фактические результаты сценариев;
+  каждый найденный дефект — отдельный цикл исправления и повторный проход.
+- [ ] Финально закрыть audit после предыдущих пунктов: повторить полный
+  `bash scripts/check-all.sh`, подтвердить required checks и контрольный CI
+  на `master`, затем обновить соответствующие Done Criteria. Evidence: ссылки
+  на проверки и результаты ручной регрессии; непроверенное не отмечать done.
 
 #### 4.5 Документальная консистентность
 
