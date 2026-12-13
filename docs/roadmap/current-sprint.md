@@ -157,10 +157,10 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
 выше; известные frontend test warnings устранены отдельным пунктом выше.
 Оставшиеся пункты закрывать по одному, с отдельным PR и evidence:
 
-- [ ] Разобрать отключённый `reset_shouldClearBucket_whenCalled`: проверить
-  использования и контракт rate limiter; включить обоснованный тест либо
-  удалить фиктивный, не добавляя production API только ради теста. Evidence:
-  решение по контракту, focused backend tests и `backend verify`.
+- [x] Разобрать отключённый `reset_shouldClearBucket_whenCalled`: ручной сброс
+  bucket не входит в действующий контракт и не используется production-кодом;
+  фиктивный тест удалён без нового API. Evidence: оставшиеся unit tests
+  `UserRateLimiterTest`, `backend verify` и полный `check-all.sh`.
 - [ ] Синхронизировать четыре пункта §4.5 с текущей реализацией. Evidence:
   согласованные нормативные документы, проверка Postman на необходимость
   изменений и успешный agent-context validator.
