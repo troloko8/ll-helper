@@ -144,11 +144,17 @@ def run_context(environment):
             and re.fullmatch(r"[0-9a-fA-F]{40}", sha)):
         return "Evidence: local run; no GitHub run or commit link."
     base = f"{server}/{repo}"
+    check_run_id = environment.get("CI_CHECK_RUN_ID", "")
+    job_log = (
+        f"[Job log]({base}/actions/runs/{run_id}/job/{check_run_id})."
+        if re.fullmatch(r"[1-9][0-9]*", check_run_id)
+        else "Direct job link unavailable; select the job from the run link above."
+    )
     return (
         f"Evidence: [run {run_id}, attempt {attempt}]({base}/actions/runs/{run_id}?attempt={attempt}) · "
         f"[commit {sha[:7]}]({base}/commit/{sha}) · "
         f"{markdown_code(repo)} / {markdown_code(safe_excerpt(ref, limit=100, redact_opaque=False))}. "
-        "For the full job log, open GitHub's source-job link below this summary."
+        f"{job_log}"
     )
 
 

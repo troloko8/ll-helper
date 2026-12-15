@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from job_summary import bundle_section, render, test_section
+from job_summary import bundle_section, render, run_context, test_section
 
 
 class JobSummaryTest(unittest.TestCase):
@@ -168,6 +168,43 @@ class JobSummaryTest(unittest.TestCase):
             self.assertIn("Bundle checker tests: **not run** (after Frontend tests failed)", section)
             self.assertIn("Bundle budgets: **not run** (after Frontend tests failed)", section)
             self.assertIn("Tests: **report unavailable**", section)
+
+    def test_job_links_identify_each_job_and_rerun(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env = {
+                "GITHUB_SERVER_URL": "https://github.com",
+                "GITHUB_REPOSITORY": "owner/repo",
+                "GITHUB_RUN_ID": "123",
+                "GITHUB_RUN_ATTEMPT": "2",
+                "GITHUB_SHA": "a" * 40,
+            }
+            for kind, job_id in (("frontend", "456"), ("backend", "789")):
+                with self.subTest(kind=kind):
+                    section = render(kind, Path(directory), {**env, "CI_CHECK_RUN_ID": job_id})
+                    self.assertIn(f"[Job log](https://github.com/owner/repo/actions/runs/123/job/{job_id})", section)
+                    self.assertIn("/actions/runs/123?attempt=2", section)
+                    self.assertNotIn("source-job link", section)
+                    self.assertNotIn("Direct job link unavailable", section)
+
+    def test_missing_or_invalid_job_id_falls_back_without_a_broken_link(self):
+        env = {
+            "GITHUB_SERVER_URL": "https://github.com",
+            "GITHUB_REPOSITORY": "owner/repo",
+            "GITHUB_RUN_ID": "123",
+            "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_SHA": "a" * 40,
+        }
+        for job_id in ("", "0", "-1", "12/path", "12) [bad](https://example.com)", "１２"):
+            with self.subTest(job_id=job_id):
+                section = run_context({**env, "CI_CHECK_RUN_ID": job_id})
+                self.assertIn("Direct job link unavailable; select the job", section)
+                self.assertIn("/actions/runs/123?attempt=1", section)
+                self.assertNotIn("[Job log]", section)
+                self.assertNotIn("example.com", section)
+        self.assertEqual(
+            run_context({"CI_CHECK_RUN_ID": "456"}),
+            "Evidence: local run; no GitHub run or commit link.",
+        )
 
     def test_bundle_uses_actual_values_and_shows_failure(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -66,6 +66,7 @@ jobs:
       - name: Summarize frontend checks
         if: ${{ !cancelled() }}
         env:
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
           INSTALL_OUTCOME: ${{ steps.install.outcome }}
           RENDERER_OUTCOME: ${{ steps.renderer.outcome }}
           FORMAT_OUTCOME: ${{ steps.formatting.outcome }}
@@ -105,6 +106,7 @@ jobs:
       - name: Summarize backend tests
         if: ${{ !cancelled() }}
         env:
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
           VERIFY_OUTCOME: ${{ steps.verify.outcome }}
         run: python3 -B ../scripts/ci/job_summary.py backend
 
