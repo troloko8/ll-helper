@@ -46,9 +46,10 @@ run_stage 'Frontend lint' npm run lint
 run_stage 'Frontend tests' npm run test:run -- --reporter=default --reporter=junit --outputFile.junit=ci-vitest.xml
 run_stage 'Bundle checker tests' npm run test:bundle
 run_stage 'Production build and bundle budgets' env BUNDLE_METRICS_FILE=ci-bundle-metrics.json npm run build
-run_stage 'Frontend job summary' env TEST_OUTCOME=success BUILD_OUTCOME=success python3 -B ../scripts/ci/job_summary.py frontend
+run_stage 'Frontend job summary' env INSTALL_OUTCOME=success RENDERER_OUTCOME=success FORMAT_OUTCOME=success LINT_OUTCOME=success TEST_OUTCOME=success BUNDLE_CHECK_OUTCOME=success BUILD_OUTCOME=success python3 -B ../scripts/ci/job_summary.py frontend
 
 cd "$repo_root/backend"
+run_stage 'Clear stale backend test reports' rm -f target/surefire-reports/TEST-*.xml
 run_stage 'Backend verify' ./mvnw --batch-mode --no-transfer-progress verify
 run_stage 'Backend job summary' env VERIFY_OUTCOME=success python3 -B ../scripts/ci/job_summary.py backend
 

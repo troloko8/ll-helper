@@ -36,17 +36,22 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
+        id: install
         run: npm ci
       - name: Test CI summary renderer
+        id: renderer
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s ../scripts/ci -p 'test_*.py'
       - name: Check formatting
+        id: formatting
         run: npm run format:check
       - name: Lint
+        id: lint
         run: npm run lint
       - name: Run frontend tests
         id: tests
         run: npm run test:run -- --reporter=default --reporter=junit --outputFile.junit=ci-vitest.xml
       - name: Test bundle budget checker
+        id: bundle_checker
         run: npm run test:bundle
       - name: Build production bundle and enforce budgets
         id: build
@@ -54,7 +59,12 @@ jobs:
       - name: Summarize frontend checks
         if: ${{ !cancelled() }}
         env:
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          RENDERER_OUTCOME: ${{ steps.renderer.outcome }}
+          FORMAT_OUTCOME: ${{ steps.formatting.outcome }}
+          LINT_OUTCOME: ${{ steps.lint.outcome }}
           TEST_OUTCOME: ${{ steps.tests.outcome }}
+          BUNDLE_CHECK_OUTCOME: ${{ steps.bundle_checker.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
         run: python3 -B ../scripts/ci/job_summary.py frontend
 
