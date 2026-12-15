@@ -8,11 +8,6 @@ on:
     branches:
       - master
   workflow_dispatch:
-    inputs:
-      failure_probe:
-        description: Run controlled frontend and backend test failures
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -54,8 +49,6 @@ jobs:
         run: npm run lint
       - name: Run frontend tests
         id: tests
-        env:
-          VITE_CI_SUMMARY_FAILURE_PROBE: ${{ inputs.failure_probe }}
         run: npm run test:run -- --reporter=default --reporter=junit --outputFile.junit=ci-vitest.xml
       - name: Test bundle budget checker
         id: bundle_checker
@@ -100,8 +93,6 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Verify backend
         id: verify
-        env:
-          CI_SUMMARY_FAILURE_PROBE: ${{ inputs.failure_probe }}
         run: ./mvnw --batch-mode --no-transfer-progress verify
       - name: Summarize backend tests
         if: ${{ !cancelled() }}

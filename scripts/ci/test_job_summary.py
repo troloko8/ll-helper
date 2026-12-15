@@ -44,17 +44,17 @@ class JobSummaryTest(unittest.TestCase):
             report = Path(directory) / "ci-vitest.xml"
             report.write_text(
                 '<testsuites><testsuite tests="2" failures="1" errors="0" skipped="0">'
-                '<testcase classname="src/shared/lib/test/ci-summary-failure-probe.test.ts" name="renders result">'
+                '<testcase classname="src/example.test.ts" name="renders result">'
                 '<failure type="AssertionError" '
                 'message="expected &apos;private-value&apos; to be &apos;ok&apos;&#10;at source.ts:8">'
                 'full stack trace with private-value</failure></testcase>'
-                '<testcase classname="src/shared/lib/test/ci-summary-failure-probe.test.ts" name="other test"/>'
+                '<testcase classname="src/example.test.ts" name="other test"/>'
                 '</testsuite></testsuites>',
                 encoding="utf-8",
             )
             section = test_section("failure", [report])
             self.assertIn("1 passed, 1 failed, 0 errors, 0 skipped (2 total)", section)
-            self.assertIn("`src/shared/lib/test/ci-summary-failure-probe.test.ts > renders result`", section)
+            self.assertIn("`src/example.test.ts > renders result`", section)
             self.assertIn("`AssertionError: expected [value] to be [value]`", section)
             self.assertNotIn("private-value", section)
             self.assertNotIn("full stack trace", section)
