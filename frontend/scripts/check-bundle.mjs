@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import {
@@ -35,9 +35,11 @@ try {
     const gzipTotal = (files) =>
         [...files].reduce((sum, file) => sum + sizes.get(file).gzip, 0)
     let failed = false
+    const checks = []
     function check(label, bytes, limit) {
         const over = exceedsBudget(bytes, limit)
         failed ||= over
+        checks.push({ label, bytes, limit, passed: !over })
         console.log(
             `${over ? 'FAIL' : 'PASS'} ${label}: ${(bytes / 1000).toFixed(2)} / ${(limit / 1000).toFixed(2)} kB`,
         )
@@ -57,6 +59,9 @@ try {
     }
     for (const [file, size] of sizes) {
         check(`Chunk ${file} (raw)`, size.raw, limits.chunkRawBytes)
+    }
+    if (process.env.BUNDLE_METRICS_FILE) {
+        writeFileSync(process.env.BUNDLE_METRICS_FILE, JSON.stringify(checks))
     }
     if (failed) process.exitCode = 1
 } catch (error) {

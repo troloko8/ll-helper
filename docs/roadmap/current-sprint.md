@@ -165,6 +165,11 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
   integration map согласованы с DECK-07, LEARN-07, CARD-02 и текущими flows;
   исторические статусы явно отделены. Evidence: существующие Postman requests
   для creator/progress/bulk не требуют изменения API; agent-context validator.
+- [ ] Добавить GitHub Actions Job Summary для CI до решения об artifacts:
+  показывать результаты frontend/backend tests и фактические bundle sizes рядом
+  с действующими budgets, включая полезную сводку при падении соответствующего
+  шага. Не менять тестовые требования и bundle budgets. Evidence: читаемые
+  summaries в hosted PR и `master` runs, совпадающие с логами проверок.
 - [ ] Принять политику CI artifacts отдельно: оценить полезность отчётов,
   retention и стоимость хранения без повышения bundle budgets. Evidence:
   записанное решение; при выборе artifacts — hosted CI с отчётами об упавших

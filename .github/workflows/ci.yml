@@ -36,17 +36,55 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
+        id: install
         run: npm ci
+      - name: Test CI summary renderer
+        id: renderer
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s ../scripts/ci -p 'test_*.py'
       - name: Check formatting
+        id: formatting
         run: npm run format:check
       - name: Lint
+        id: lint
         run: npm run lint
       - name: Run frontend tests
-        run: npm run test:run
+        id: tests
+        run: npm run test:run -- --reporter=default --reporter=junit --outputFile.junit=ci-vitest.xml
       - name: Test bundle budget checker
+        id: bundle_checker
         run: npm run test:bundle
       - name: Build production bundle and enforce budgets
-        run: npm run build
+        id: build
+        run: BUNDLE_METRICS_FILE=ci-bundle-metrics.json npm run build
+      - name: Summarize frontend checks
+        if: ${{ !cancelled() }}
+        env:
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          RENDERER_OUTCOME: ${{ steps.renderer.outcome }}
+          FORMAT_OUTCOME: ${{ steps.formatting.outcome }}
+          LINT_OUTCOME: ${{ steps.lint.outcome }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          BUNDLE_CHECK_OUTCOME: ${{ steps.bundle_checker.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: python3 -B ../scripts/ci/job_summary.py frontend
+
+      - name: Prepare frontend reports
+        id: artifacts
+        if: ${{ !cancelled() }}
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: python3 -B ../scripts/ci/prepare_artifacts.py frontend
+      - name: Upload frontend reports
+        if: ${{ !cancelled() && steps.artifacts.outputs.available == 'true' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: frontend-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frontend-reports/
+          retention-days: 14
+          if-no-files-found: error
+          include-hidden-files: false
 
   backend:
     name: Backend
@@ -71,7 +109,30 @@ jobs:
             backend/.mvn/wrapper/maven-wrapper.properties
           cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Verify backend
+        id: verify
         run: ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Summarize backend tests
+        if: ${{ !cancelled() }}
+        env:
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
+        run: python3 -B ../scripts/ci/job_summary.py backend
+
+      - name: Prepare backend reports
+        id: artifacts
+        if: ${{ !cancelled() }}
+        env:
+          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
+        run: python3 -B ../scripts/ci/prepare_artifacts.py backend
+      - name: Upload backend reports
+        if: ${{ !cancelled() && steps.artifacts.outputs.available == 'true' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: backend-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/backend-reports/
+          retention-days: 14
+          if-no-files-found: error
+          include-hidden-files: false
 
   agent-context:
     name: Agent context
