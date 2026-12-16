@@ -235,9 +235,7 @@ inside `AddCardForm`.
   Show submitted, saved and not-created counts; persisted cards and failures are
   separate groups without repeated per-row status badges. Show filters only for
   mixed results. Move focus to the announced result heading when generation
-  finishes, and keep View/Edit actions touch-sized. Retry-one and Retry-all
-  controls from the Stitch reference are intentionally deferred and tracked in
-  `docs/roadmap/current-sprint.md`.
+  finishes, and keep View/Edit actions touch-sized. Offer Retry on recoverable rows and Retry all failed for the recoverable subset. Keep results visible and disable retry controls while the request runs.
 - Successful AI output is save-first: there is no draft review. Runtime deck
   title, language pair and card content come from backend data, never prototype
   literals.

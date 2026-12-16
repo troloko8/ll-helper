@@ -42,7 +42,7 @@ and cannot substitute for manual-card acceptance. Runtime status belongs only to
 | `/decks/:deckId` | accepted (**replaces `/discover/decks/:deckId` candidate in §5.8**) | `deck_details_public_llhelper_refined` | JWT-protected Public Deck Details; Discover now provides the implemented collection entry, while direct links remain valid. |
 | `/decks/:deckId/manage` | accepted | `deck_details_owner_llhelper_refined` | Owner Deck Details |
 | `/decks/:deckId/cards/new` | implemented | `add_edit_card_llhelper_refined` / `add_card_mobile` | Manual and single-card AI creation. The mode switch links to the separate bulk route. |
-| `/decks/:deckId/cards/bulk` | implemented | `Bulk Card Generation — Input` / `Generating` / `Results`; responsive mobile adaptation | Owner-only save-first batch flow. Input, indeterminate pending and created/failed result are implemented; retry and backend cancellation are deferred and tracked in `docs/roadmap/current-sprint.md`. |
+| `/decks/:deckId/cards/bulk` | implemented | `Bulk Card Generation — Input` / `Generating` / `Results`; responsive mobile adaptation | Owner-only save-first batch flow. Input, indeterminate pending and created/failed result are implemented; recoverable failures support retry-one and retry-all. |
 | `/decks/:deckId/cards/:cardId` | implemented | `card_details_owner` / responsive mobile adaptation | Owner Deck Details card → read-only Card Details → Edit, with owner and route-consistency guards. |
 | `/study/:deckId` | accepted | `study_english_b1_llhelper_refined` / mobile | reached contextually from Learning Deck Details or Start Learning on Public/Owner Deck Details; a deck-less `/study` is not needed at Level 1 |
 | `/created` | implemented | `created_decks_llhelper_refined_mvp` / `created_decks_mobile_with_bottom_nav` | Desktop/mobile navigation → owned public/private decks → Owner Deck Details; §0.10 |
@@ -65,14 +65,14 @@ Product routes are owned by this map, not by `frontend/CONVENTIONS.md` (which ow
 | Request / response DTO | `BulkCardGenerateRequest` accepts 1–100 non-blank titles of at most 100 characters. `BulkCardGenerationResponse` returns `created[]` and `failed[] {inputIndex, title, code, message, retryable}`; `inputIndex` is zero-based in submitted `titles[]`. |
 | States | Parsed input; one indeterminate whole-batch pending state without per-title streaming; mixed/all-created/all-failed result; request-level error returns to input and preserves the draft. |
 | Persistence | Cards in a successful response's `created[]` are already persisted. Persistence/unexpected failures remain request-level and roll back the transaction. |
-| Deferred controls | Retry-one/retry-all and backend cancellation are deferred and tracked in `docs/roadmap/current-sprint.md`. Cancel is omitted until a backend cancellation contract can stop server work. |
+| Deferred controls | Cancel is omitted until a backend cancellation contract can stop server work. |
 | Mobile | No dedicated Stitch resource; responsive single-column adaptation under the canonical shell. |
 
 | Platform | Canonical reference | Stitch ID | State references | Integration status |
 |---|---|---|---|---|
 | Desktop | `Bulk Card Generation — Input` | See manifest | Input/parsed entries | **implemented** |
 | Desktop | `Bulk Card Generation — Generating` | See manifest | Indeterminate synchronous batch | **implemented** |
-| Desktop | `Bulk Card Generation — Results` | See manifest | Created and failed groups; retry controls deferred | **implemented with documented adaptation** |
+| Desktop | `Bulk Card Generation — Results` | See manifest | Created and failed groups; retry controls for recoverable rows | **implemented with documented adaptation** |
 | Mobile | Responsive adaptation of the desktop bulk flow | — | Single-column panels and full-width actions | **implemented responsive adaptation** |
 
 ### 0.4 Blocker categorization (supersedes the flat gap list in §3 for sequencing purposes)
@@ -110,9 +110,8 @@ G-05 was **not** a vertical-implementation necessity for the local single-user s
 - [x] **Card Details — Owner** — accepted entry point is a card in Owner Deck Details; the implemented read-only route is `/decks/:deckId/cards/:cardId`, and Edit continues to the implemented full Card Editor at `/decks/:deckId/cards/:cardId/edit`. Their exact Stitch resources are owned by `docs/frontend/design-reference/MANIFEST.md`; mobile uses the documented responsive adaptations under the canonical `DESIGN.md` theme.
 - [x] **Bulk Card Generation** — the three desktop Input/Generating/Results
   references are canonical for `/decks/:deckId/cards/bulk`. Mobile uses the
-  documented responsive adaptation. Retry controls and real cancellation are
-  deferred and tracked in `docs/roadmap/current-sprint.md` rather than exposing
-  non-working prototype actions.
+  documented responsive adaptation. Retry controls send recoverable entries. Server cancellation is
+  tracked in `docs/roadmap/current-sprint.md`.
 
 ### 0.6 Accepted backend → Stitch → frontend order
 
@@ -536,7 +535,7 @@ read; only confirmed `isEnrolled=true` continues as success.
 
 > **Historical Phase 0.4B contract below:** the bulk success-only response and
 > G-09 gap were superseded by CARD-02 `created[]`/`failed[]`; current bulk
-> runtime and deferred Retry/Cancel controls are in §0.3A.
+> runtime, retry actions and deferred cancellation are in §0.3A.
 
 | Field | Mapping |
 |---|---|

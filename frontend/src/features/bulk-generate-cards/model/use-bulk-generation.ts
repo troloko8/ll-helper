@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { SerializedError } from '@reduxjs/toolkit'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch, useSelector, useStore } from 'react-redux'
 import type { ApiError } from '@/shared/api'
 import { useGenerateCardsBulkMutation } from '../api/bulk-generate-cards-api'
 import {
@@ -8,6 +8,7 @@ import {
     bulkEntryRemoved,
     bulkGenerationFailed,
     bulkGenerationRequested,
+    bulkRetryRequested,
     bulkGenerationStartedOver,
     bulkGenerationSucceeded,
     bulkValidationFailed,
@@ -17,6 +18,7 @@ import {
 import { prepareBulkTitles } from './prepare-bulk-titles'
 
 export function useBulkGeneration(deckId: number) {
+    const store = useStore<BulkGenerationRootState>()
     const dispatch = useDispatch()
     const bulkGenerationState = useSelector((state: BulkGenerationRootState) =>
         selectBulkGenerationForDeck(state, deckId),
@@ -59,17 +61,35 @@ export function useBulkGeneration(deckId: number) {
         }
 
         const submittedTitles = preparedTitles.entries.map(({ title }) => title)
-        const generationRequest = requestBulkCardGeneration({
-            deckId,
-            titles: submittedTitles,
-        })
+        send(submittedTitles)
+    }
 
+    const retry = (inputIndex?: number) => {
+        const current = selectBulkGenerationForDeck(store.getState(), deckId)
+        if (!current.result || current.activeRequestId) return
+
+        const indices = current.result.failed
+            .filter(
+                (failure) =>
+                    failure.retryable &&
+                    (inputIndex === undefined ||
+                        inputIndex === failure.inputIndex),
+            )
+            .map((failure) => failure.inputIndex)
+        if (indices.length)
+            send(
+                indices.map((index) => current.submittedTitles[index]),
+                indices,
+            )
+    }
+
+    const send = (titles: string[], indices?: number[]) => {
+        const generationRequest = requestBulkCardGeneration({ deckId, titles })
+        const request = { deckId, requestId: generationRequest.requestId }
         dispatch(
-            bulkGenerationRequested({
-                deckId,
-                titles: submittedTitles,
-                requestId: generationRequest.requestId,
-            }),
+            indices
+                ? bulkRetryRequested({ ...request, indices })
+                : bulkGenerationRequested({ ...request, titles }),
         )
 
         void generationRequest
@@ -105,6 +125,7 @@ export function useBulkGeneration(deckId: number) {
         removeEntry: removeTitleEntry,
         clear: clearRawTitlesText,
         generate: submitBulkGeneration,
+        retry,
         startAnotherBatch: startNewBatch,
     }
 }
