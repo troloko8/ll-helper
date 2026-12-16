@@ -184,7 +184,7 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
   нового E2E framework и product scope. Evidence: матрица сценарий → тест,
   focused regression tests для подтверждённых пробелов и список того, что
   остаётся для ручной проверки.
-- [ ] Пройти ручную desktop/mobile регрессию §6 на чистых данных. Evidence:
+- [x] Пройти ручную desktop/mobile регрессию §6 на чистых данных. Evidence:
   браузер, viewport, тестовые пользователи, фактические результаты сценариев;
   каждый найденный дефект — отдельный цикл исправления и повторный проход.
 - [ ] Финально закрыть audit после предыдущих пунктов: повторить полный
@@ -370,16 +370,29 @@ Redux actions и их consumers обновлять атомарно.
 
 ### 6. Ручная desktop/mobile регрессия
 
-- [ ] На чистых данных пройти desktop и mobile цепочку:
+- [x] На чистых данных пройти desktop и mobile цепочку:
   Editors → Discover → Creator Profile → Progress → Bulk AI.
-- [ ] Проверить loading, empty/no-results, API error/retry, validation,
+- [x] Проверить loading, empty/no-results, API error/retry, validation,
   submitting, conflict, ownership и destructive confirmation states.
-- [ ] Отдельно проверить enrollment → последующее manual/single-AI/bulk-AI
+- [x] Отдельно проверить enrollment → последующее manual/single-AI/bulk-AI
   добавление карточек → появление карточек в Study и Progress.
-- [ ] Проверить refresh/direct-entry/back-navigation для Creator Profile,
+- [x] Проверить refresh/direct-entry/back-navigation для Creator Profile,
   Card Details/Edit и bulk Results.
-- [ ] Записать проверенные браузеры/viewports и найденные исключения в sprint
+- [x] Записать проверенные браузеры/viewports и найденные исключения в sprint
   evidence; непроверенное поведение не отмечать завершённым.
+
+Проверено 16 декабря 2026 на `0cad915`: встроенный Chromium, production-сборка,
+1440×900 и 390×844 CSS px. Отдельный пустой PostgreSQL 16 прошёл Liquibase.
+Тестовые профили — `audit_owner` (автор), `audit_reader` (ученик) и
+`audit_late` (создан при проверке retry).
+
+| Проход | Фактический результат |
+|---|---|
+| Editors → Discover → Creator → Progress → Bulk AI | В обоих размерах все пять экранов открылись. На каждом экране ширина содержимого совпала с шириной области прокрутки. На mobile работала нижняя навигация. |
+| Состояния | До зачисления Learning показал загрузку и пустой список. Поиск без совпадений вернул No matching decks. После 404 профиля действие Try again загрузило созданного автора. Конкурентное зачисление до нажатия Enroll вызвало конфликт, UI сверил состояние и оставил Start Learning. |
+| Редакторы | Колода, созданная через UI и переименованная в UI audit updated, сохранила имя после refresh и появилась в Discover. Пустая форма показала ошибки названия и перевода. Во время AI-запроса поля и кнопки блокировались. Прямой вход ученика в чужой редактор показал Owner access only. Cancel закрыл диалог удаления и сохранил карточку. После подтверждения отдельная тестовая карточка исчезла из инвентаря. |
+| Enrollment → пополнение → Study и Progress | В момент зачисления была одна карточка. Автор добавил dos вручную, tres через single-AI, cuatro и cinco в двух bulk-запросах. Ученику Progress показал Total 5 и New 5. В Learning Details появились все пять названий. В Study все пять ответов приняты и сессия завершена. |
+| Навигация и обновление | Профиль автора открылся напрямую, после refresh и через ссылку колоды. Back вернул к колоде. Прямой вход в Card Details/Edit вернул в обычный маршрут колоды/карточки. Из Bulk Results действия View/Back и Edit/Save/Cancel вернули сохранённый результат, как и браузерный Back. Полная перезагрузка очищала runtime-состояние bulk согласно [контракту](../features/ai-generation-flow.md), созданные карточки сохранялись. |
 
 ## ✅ Критерии завершения Sprint 2.1
 
