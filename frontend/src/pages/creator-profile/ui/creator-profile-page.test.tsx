@@ -91,9 +91,11 @@ describe('CreatorProfilePage', () => {
             await screen.findByRole('heading', { name: 'Test Creator' }),
         ).toBeInTheDocument()
         expect(screen.getByText('@polyglot')).toBeInTheDocument()
-        expect(
-            screen.getByRole('link', { name: 'Open Spanish Core 1000' }),
-        ).toHaveAttribute('href', '/decks/12')
+        const card = screen.getByRole('link', {
+            name: 'Open Spanish Core 1000',
+        })
+        expect(card).toHaveAttribute('href', '/decks/12')
+        expect(card).not.toHaveTextContent('@polyglot')
         expect(screen.getByText('842 cards')).toBeInTheDocument()
         expect(screen.queryByText('Enrolled')).not.toBeInTheDocument()
         expect(screen.queryByText(/follow/i)).not.toBeInTheDocument()

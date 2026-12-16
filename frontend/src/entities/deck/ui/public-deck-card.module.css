@@ -27,7 +27,7 @@
     outline-offset: 3px;
 }
 
-.deckCard h2 {
+.title {
     color: var(--on-surface);
     font-size: 1.25rem;
     font-weight: 650;

@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom'
-import {
-    getDeckLanguageLabel,
-    type PublicDeckListResponseDto,
-} from '@/entities/deck'
-import styles from './discover-deck-item.module.css'
+import { getDeckLanguageLabel } from '../lib/language-options'
+import type { PublicDeckListResponseDto } from '../model/types'
+import styles from './public-deck-card.module.css'
 
 function OwnerAvatar({ deck }: { deck: PublicDeckListResponseDto }) {
     if (deck.owner.avatarUrl)
@@ -25,11 +23,16 @@ function OwnerAvatar({ deck }: { deck: PublicDeckListResponseDto }) {
     )
 }
 
-export function DiscoverDeckItem({
+export function PublicDeckCard({
     deck,
+    showOwner,
+    headingLevel = 2,
 }: {
     deck: PublicDeckListResponseDto
+    showOwner: boolean
+    headingLevel?: 2 | 3
 }) {
+    const Heading = headingLevel === 2 ? 'h2' : 'h3'
     const sourceLanguage = getDeckLanguageLabel(deck.sourceLanguage)
     const targetLanguage = getDeckLanguageLabel(deck.targetLanguage)
 
@@ -45,7 +48,7 @@ export function DiscoverDeckItem({
                     <span className={styles.enrolledBadge}>Enrolled</span>
                 )}
             </div>
-            <h2>{deck.title}</h2>
+            <Heading className={styles.title}>{deck.title}</Heading>
             <p
                 className={styles.languages}
                 aria-label={`${sourceLanguage} to ${targetLanguage}`}
@@ -55,10 +58,12 @@ export function DiscoverDeckItem({
                 {targetLanguage}
             </p>
             <div className={styles.cardFooter}>
-                <span className={styles.owner}>
-                    <OwnerAvatar deck={deck} />
-                    <span>@{deck.owner.username}</span>
-                </span>
+                {showOwner && (
+                    <span className={styles.owner}>
+                        <OwnerAvatar deck={deck} />
+                        <span>@{deck.owner.username}</span>
+                    </span>
+                )}
                 <span className={styles.cardCount}>
                     {deck.cardCount} {deck.cardCount === 1 ? 'card' : 'cards'}
                 </span>

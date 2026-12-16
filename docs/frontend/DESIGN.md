@@ -173,7 +173,7 @@ contextual route rather than a shell destination.
   Open → Owner Deck Details; Create New Deck works for empty/populated lists.
   Owner Deck Details may show Enroll and Start Learning controls, including for
   an owner-private deck, but it must not show learning-progress counters.
-- Discover cards: title, owner identity, language pair, backend card count,
+- Discover and Creator Profile use `PublicDeckCard` from `entities/deck`. Profile omits the owner footer identity and uses a level-three title inside its public-decks section. Discover cards: title, owner identity, language pair, backend card count,
   Public/Enrolled indication and a link to Public Deck Details. The first
   response carries the full owner; replacing it with a compact owner shape is a
   follow-up. Public details offer Start Learning when the deck has cards; before
