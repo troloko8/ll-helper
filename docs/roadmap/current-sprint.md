@@ -211,7 +211,7 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
 
 Тесты страниц и компонентов находятся в `frontend/src`, сервисов и репозиториев —
 в `backend/src/test/java`. Регрессия относится к реализованным сценариям.
-Retry для отдельных bulk titles, серверная отмена и общая PublicDeckCard остаются
+Серверная отмена и общая PublicDeckCard остаются
 отдельными задачами §5.1.
 
 **Порядок выполнения четырёх задач аудита**
@@ -272,7 +272,7 @@ Retry для отдельных bulk titles, серверная отмена и 
   View или Edit: возврат должен вести к результатам генерации текущей колоды,
   включая переходы после Save/Cancel, а прямое открытие Card Details/Edit должно
   безопасно возвращать к deck. Добавить regression tests для обоих сценариев.
-- [ ] Добавить Retry для одного failed title и Retry all failed в bulk results,
+- [x] Добавить Retry для одного failed title и Retry all failed в bulk results,
   уважая `inputIndex`, `code`, `message` и `retryable`.
 - [ ] Cancel для bulk generation добавлять только вместе с backend-контрактом,
   который реально останавливает серверную работу; frontend abort не считать

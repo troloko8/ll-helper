@@ -37,7 +37,7 @@
 - ✅ Created/Discover, Creator Profile with public creator decks, public and owner deck details, create deck and manual card flow
 - ✅ Learning details, Study and persisted per-card progress flow
 - ✅ Aggregate Progress dashboard, Discover collection and Creator Profile integrations
-- ✅ Bulk AI Input/Generating/Results flow with created and failed groups; retry and server cancellation remain open
+- ✅ Bulk AI Input/Generating/Results flow with created and failed groups; retry-one and retry-all for recoverable entries; server cancellation remains open
 - ✅ Browser-verified Level 1 vertical flow, logout/login, refresh, responsive and keyboard/error states
 
 **Not implemented in the current architecture:**

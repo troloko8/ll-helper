@@ -327,9 +327,7 @@ Rough heuristic: ~4 characters per token + 500 overhead for prompt/response.
 - **No preview:** AI output is saved directly to DB — bad AI output persists without user review.
 - **Bulk total timeout:** `requestTimeoutSeconds=120` applies per OpenAI call. For 100 titles: up to 100×120s = ~3.3 hours per single client request. No global bulk timeout exists. Fix planned for Level 1 — see `IMPROVEMENTS.md`.
 - **Bulk transaction:** All titles share one `@Transactional`. Recoverable AI/rate-limit failures can produce a partial `201` result; any persistence or unexpected failure aborts and rolls back the whole request.
-- **No retry logic:** Failed OpenAI calls are not retried yet. CARD-02 already
-  marks recoverable entries `retryable=true`; retry-one/retry-all UI is deferred
-  and tracked in `docs/roadmap/current-sprint.md`.
+- **User-initiated retry:** Bulk Results resubmits one or all entries marked `retryable=true` for the same deck. Each response indexes the submitted subset. Results map back to original positions, preserving previous successes and untouched failures. A request error leaves prior results visible and offers another attempt.
 - **No cancellation:** CARD-02 is a synchronous batch without a cancellation
   contract. The frontend intentionally omits Cancel because aborting its HTTP
   wait would not stop server-side generation. Backend-supported cancellation is

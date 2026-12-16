@@ -40,6 +40,9 @@ export function BulkGenerateCardsPanel({
             <BulkGenerationResult
                 submittedCount={bulkGeneration.submittedTitles.length}
                 result={bulkGenerationResult}
+                retrying={Boolean(bulkGeneration.activeRequestId)}
+                retryFailed={Boolean(bulkGeneration.requestError)}
+                onRetry={bulkGeneration.retry}
                 onViewCard={onViewCard}
                 onEditCard={onEditCard}
                 onGenerateMore={bulkGeneration.startAnotherBatch}
