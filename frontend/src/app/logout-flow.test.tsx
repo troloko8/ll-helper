@@ -106,18 +106,22 @@ describe('Logout orchestration', () => {
     })
 
     it('does not expose the previous user cache after logging in as another user', async () => {
+        const profileAuthorizations: (string | null)[] = []
         server.use(
             http.post('http://localhost/api/v1/auth/login', () =>
                 HttpResponse.json({ accessToken: 'second-user-token' }),
             ),
             http.get('http://localhost/api/v1/users/me', ({ request }) => {
-                expect(request.headers.get('Authorization')).toBe(
-                    'Bearer second-user-token',
-                )
+                const authorization = request.headers.get('Authorization')
+                profileAuthorizations.push(authorization)
+                const isPrevious =
+                    authorization === 'Bearer previous-user-token'
                 return HttpResponse.json({
-                    id: 84,
-                    username: 'second-learner',
-                    firstName: 'Second',
+                    id: isPrevious ? 42 : 84,
+                    username: isPrevious
+                        ? 'previous-learner'
+                        : 'second-learner',
+                    firstName: isPrevious ? 'Previous' : 'Second',
                     lastName: 'Learner',
                     nativeLanguage: 'EN',
                     targetLanguage: 'JA',
@@ -173,6 +177,8 @@ describe('Logout orchestration', () => {
             name: 'Log out',
         })
         await user.click(logoutButtons[0])
+        expect(profileAuthorizations).toContain('Bearer previous-user-token')
+        profileAuthorizations.length = 0
 
         await user.type(
             await screen.findByRole('textbox', { name: 'Email' }),
@@ -186,6 +192,9 @@ describe('Logout orchestration', () => {
                 name: 'Second user Japanese',
             }),
         ).toBeInTheDocument()
+        expect(new Set(profileAuthorizations)).toEqual(
+            new Set(['Bearer second-user-token']),
+        )
         expect(
             screen.queryByRole('heading', { name: 'Previous user Spanish' }),
         ).not.toBeInTheDocument()

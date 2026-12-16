@@ -253,9 +253,16 @@ Retry для отдельных bulk titles, серверная отмена и 
 - [x] В `FRONTEND_INTEGRATION_MAP.md` сохранить historical snapshot только с
   однозначной маркировкой. Текущий статус G-07/G-09/G-10 и Creator/Profile,
   Progress, bulk AI должен читаться без обращения к противоречащим summary.
-- [ ] После lifecycle, username, progress-provisioning или bootstrap изменений
+- [x] После lifecycle, username, progress-provisioning или bootstrap изменений
   синхронно обновить соответствующего нормативного владельца, Postman и
   integration docs по repository routing rules.
+
+| Сценарий | Реализация и регрессия | Документ и запрос |
+|---|---|---|
+| Удаление Deck/Card | `DeckServiceImpl.delete`, `CardServiceImpl.delete`; обе ветки в `DeckServiceImplTest` и `CardServiceImplTest` | [Политика сохранения learner data](../database/relationships.md), [DECK-05 и CARD-06](../frontend/integration/BACKEND_CONTRACT_INVENTORY.md); Postman Cleanup → Delete Deck / Delete Card |
+| Username и Creator Profile | `UsernameSlug`, `UsernameSlugTest`, `DeckControllerTest.getCreatorPublicDecks_shouldDecodeValidEncodedSlug`, `router.test.tsx` | [Маршрут /creators/:username](../frontend/integration/FRONTEND_INTEGRATION_MAP.md), USER-03 и DECK-07; Postman передаёт `encodedTestUsername` в оба запроса |
+| Карточка после enrollment | `CardServiceImpl` вызывает `ActiveEnrollmentCardProgressProvisioner`; `LearningRepositoryTest.insertMissingForActiveEnrollments_shouldCreateNewProgressIdempotently` | [Создание NEW progress](../features/learning-flow.md); результат доступен через Postman Get Learning Deck Details |
+| Bootstrap | [bootstrapSession](../../frontend/src/app/session-bootstrap.ts) и [тесты success, 404, 401, network/5xx и retry](../../frontend/src/app/session-bootstrap.test.ts) | [Состояния сессии](../frontend/integration/FRONTEND_INTEGRATION_MAP.md), USER-07; Postman GET /users/me |
 
 ### 5. Оставшаяся интеграция и cleanup
 
@@ -408,7 +415,7 @@ Redux actions и их consumers обновлять атомарно.
   адаптивное поведение, loading/empty/error states и честный API-контракт.
 - [x] Создание и редактирование колод/карточек, Discover, Creator Profile,
   aggregate Progress и Study работают как цельный пользовательский продукт.
-- [ ] Все пункты Sprint 2.1 integration/stability gate закрыты: learning data
+- [x] Все пункты Sprint 2.1 integration/stability gate закрыты: learning data
   согласованы, bootstrap имеет terminal/retryable outcomes, lifecycle и username
   contracts приняты, quality gates воспроизводятся в CI, нормативные документы
   синхронизированы.
