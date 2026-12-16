@@ -187,10 +187,16 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
 - [x] Пройти ручную desktop/mobile регрессию §6 на чистых данных. Evidence:
   браузер, viewport, тестовые пользователи, фактические результаты сценариев;
   каждый найденный дефект — отдельный цикл исправления и повторный проход.
-- [ ] Финально закрыть audit после предыдущих пунктов: повторить полный
+- [x] Финально закрыть audit после предыдущих пунктов: повторить полный
   `bash scripts/check-all.sh`, подтвердить required checks и контрольный CI
   на `master`, затем обновить соответствующие Done Criteria. Evidence: ссылки
-  на проверки и результаты ручной регрессии; непроверенное не отмечать done.
+  на проверки и результаты ручной регрессии в §6. После слияния
+  [PR с браузерной проверкой](https://github.com/troloko8/ll-helper/pull/10)
+  полный локальный gate прошёл в отдельном чистом клоне `072ff48` с Node 24
+  и Java 21: 376 frontend-тестов, 215 backend-тестов, bundle budgets,
+  валидатор agent-context и nginx. Все четыре обязательных job прошли в
+  [PR CI](https://github.com/troloko8/ll-helper/actions/runs/49855194918) и
+  [контрольном master CI](https://github.com/troloko8/ll-helper/actions/runs/49855765952).
 
 **Матрица существующих сценариев §§5.1 и 6**
 
@@ -400,13 +406,13 @@ Redux actions и их consumers обновлять атомарно.
   проверены, либо явно исключены отдельным продуктовым решением.
 - [ ] Все основные frontend-маршруты доступны через видимую навигацию и имеют
   адаптивное поведение, loading/empty/error states и честный API-контракт.
-- [ ] Создание и редактирование колод/карточек, Discover, Creator Profile,
+- [x] Создание и редактирование колод/карточек, Discover, Creator Profile,
   aggregate Progress и Study работают как цельный пользовательский продукт.
 - [ ] Все пункты Sprint 2.1 integration/stability gate закрыты: learning data
   согласованы, bootstrap имеет terminal/retryable outcomes, lifecycle и username
   contracts приняты, quality gates воспроизводятся в CI, нормативные документы
   синхронизированы.
-- [ ] Автоматические проверки и ручная desktop/mobile регрессия проходят на
+- [x] Автоматические проверки и ручная desktop/mobile регрессия проходят на
   чистом checkout; frontend/backend/nginx/agent-context jobs зелёные в CI.
 - [ ] После закрытия спринта отдельно решено, нужен ли публичный release gate;
   незавершённый deployment не мешает закрытию Sprint 2.1.
