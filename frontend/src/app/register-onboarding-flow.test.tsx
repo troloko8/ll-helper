@@ -130,6 +130,11 @@ describe('Register to Complete Profile orchestration', () => {
         await waitFor(() => {
             expect(router.state.location.pathname).toBe('/learning')
         })
+        expect(
+            await screen.findByRole('heading', {
+                name: 'No learning decks yet',
+            }),
+        ).toBeInTheDocument()
         expect(currentUserRequestCount).toBe(0)
         expect(
             userApi.endpoints.getCurrentUser.select()(store.getState()).data,
@@ -205,6 +210,11 @@ describe('Register to Complete Profile orchestration', () => {
             await waitFor(() => {
                 expect(router.state.location.pathname).toBe('/learning')
             })
+            expect(
+                await screen.findByRole('heading', {
+                    name: 'No learning decks yet',
+                }),
+            ).toBeInTheDocument()
             expect(profileRequestCount).toBe(2)
             expect(getToken()).toBe('register-token')
         },

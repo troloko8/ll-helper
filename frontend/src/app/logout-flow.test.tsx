@@ -63,7 +63,7 @@ describe('Logout orchestration', () => {
             expect(router.state.location.pathname).toBe('/login')
         })
         expect(
-            screen.getByRole('button', { name: 'Sign In' }),
+            await screen.findByRole('button', { name: 'Sign In' }),
         ).toBeInTheDocument()
         expect(
             screen.queryByRole('navigation', { name: 'Primary navigation' }),
@@ -98,7 +98,7 @@ describe('Logout orchestration', () => {
             expect(refreshedRouter.state.location.pathname).toBe('/login')
         })
         expect(
-            screen.getByRole('button', { name: 'Sign In' }),
+            await screen.findByRole('button', { name: 'Sign In' }),
         ).toBeInTheDocument()
         expect(
             screen.queryByRole('navigation', { name: 'Primary navigation' }),

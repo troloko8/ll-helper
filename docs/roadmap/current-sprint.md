@@ -211,8 +211,8 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
 
 Тесты страниц и компонентов находятся в `frontend/src`, сервисов и репозиториев —
 в `backend/src/test/java`. Регрессия относится к реализованным сценариям.
-Серверная отмена и общая PublicDeckCard остаются
-отдельными задачами §5.1.
+Серверная отмена остаётся
+отдельной задачей §5.1.
 
 **Порядок выполнения четырёх задач аудита**
 
@@ -277,7 +277,7 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
 - [ ] Cancel для bulk generation добавлять только вместе с backend-контрактом,
   который реально останавливает серверную работу; frontend abort не считать
   cancellation.
-- [ ] Устранить дублирование карточки публичной колоды между Discover и Creator
+- [x] Устранить дублирование карточки публичной колоды между Discover и Creator
   Profile: вынести общую `PublicDeckCard` в `entities/deck/ui` с булевым
   `showOwner`, едиными Public/Enrolled badges, языками, card count, detail-link,
   стилями и тестами; page-specific grid и request states оставить в страницах.

@@ -1,9 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import {
-    getDeckLanguageLabel,
-    type PublicDeckListResponseDto,
-    useGetCreatorPublicDecksQuery,
-} from '@/entities/deck'
+import { PublicDeckCard, useGetCreatorPublicDecksQuery } from '@/entities/deck'
 import { isUsernameSlug, useGetUserByUsernameQuery } from '@/entities/user'
 import { ApiErrorPresentation, Button, PageState, Skeleton } from '@/shared/ui'
 import styles from './creator-profile-page.module.css'
@@ -60,34 +56,6 @@ function CreatorAvatar({
         <span className={styles.avatarFallback} aria-hidden="true">
             {username.slice(0, 2).toUpperCase()}
         </span>
-    )
-}
-
-function CreatorDeckItem({ deck }: { deck: PublicDeckListResponseDto }) {
-    const sourceLanguage = getDeckLanguageLabel(deck.sourceLanguage)
-    const targetLanguage = getDeckLanguageLabel(deck.targetLanguage)
-
-    return (
-        <Link
-            className={styles.deckCard}
-            to={`/decks/${deck.id}`}
-            aria-label={`Open ${deck.title}`}
-        >
-            <div className={styles.badges}>
-                <span className={styles.publicBadge}>Public</span>
-                {deck.isEnrolled && (
-                    <span className={styles.enrolledBadge}>Enrolled</span>
-                )}
-            </div>
-            <h3>{deck.title}</h3>
-            <p aria-label={`${sourceLanguage} to ${targetLanguage}`}>
-                {sourceLanguage} <span aria-hidden="true">→</span>{' '}
-                {targetLanguage}
-            </p>
-            <span className={styles.cardCount}>
-                {deck.cardCount} {deck.cardCount === 1 ? 'card' : 'cards'}
-            </span>
-        </Link>
     )
 }
 
@@ -177,7 +145,12 @@ export function CreatorProfilePage() {
                 ) : decksQuery.data?.length ? (
                     <div className={styles.deckGrid}>
                         {decksQuery.data.map((deck) => (
-                            <CreatorDeckItem deck={deck} key={deck.id} />
+                            <PublicDeckCard
+                                showOwner={false}
+                                headingLevel={3}
+                                deck={deck}
+                                key={deck.id}
+                            />
                         ))}
                     </div>
                 ) : (

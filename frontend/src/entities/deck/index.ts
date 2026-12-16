@@ -28,3 +28,4 @@ export type {
     PublicDeckQuery,
     PublicDeckSort,
 } from './model/types'
+export { PublicDeckCard } from './ui/public-deck-card'

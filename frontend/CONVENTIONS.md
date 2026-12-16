@@ -2,6 +2,8 @@
 
 ## Architecture — Pragmatic Feature-Sliced Design
 
+Discover and Creator Profile import `PublicDeckCard` from the public API of `entities/deck`. Pages own their collection layout and request states.
+
 **Target layer structure:**
 
 ```text

@@ -139,9 +139,11 @@ describe('DiscoverPage', () => {
         expect(screen.getByText('@polyglot')).toBeInTheDocument()
         expect(screen.getByText('@tokyo_vocab')).toBeInTheDocument()
         expect(screen.getByLabelText('Spanish to English')).toBeInTheDocument()
-        expect(
-            screen.getByRole('link', { name: 'Open Spanish Core 1000' }),
-        ).toHaveAttribute('href', '/decks/12')
+        const card = screen.getByRole('link', {
+            name: 'Open Spanish Core 1000',
+        })
+        expect(card).toHaveAttribute('href', '/decks/12')
+        expect(card).toHaveTextContent('@polyglot')
         expect(screen.getByRole('searchbox')).toBeInTheDocument()
         expect(
             screen.queryByRole('button', { name: /load more/i }),

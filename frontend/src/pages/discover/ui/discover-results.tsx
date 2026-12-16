@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ApiErrorPresentation, Button, Skeleton } from '@/shared/ui'
-import type { PublicDeckListResponseDto } from '@/entities/deck'
-import { DiscoverDeckItem } from './discover-deck-item'
+import { PublicDeckCard, type PublicDeckListResponseDto } from '@/entities/deck'
 import styles from './discover-results.module.css'
 
 // TODO(discover-results): Replace these independent request-state booleans with
@@ -152,7 +151,7 @@ export function DiscoverResults({
             </div>
             <div className={styles.deckGrid}>
                 {decks.map((deck) => (
-                    <DiscoverDeckItem deck={deck} key={deck.id} />
+                    <PublicDeckCard showOwner deck={deck} key={deck.id} />
                 ))}
             </div>
             {isRefreshError && (
