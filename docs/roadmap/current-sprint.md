@@ -180,7 +180,7 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
   проверены SHA-256 обоих ZIP и элементы failure в XML. Vitest указал
   `reports a controlled test failure when the CI probe is enabled`,
   Surefire — `summaryProbe_shouldFail_whenEnabled`.
-- [ ] Проверить автоматическое покрытие существующих сценариев §§5.1/6 без
+- [x] Проверить автоматическое покрытие существующих сценариев §§5.1/6 без
   нового E2E framework и product scope. Evidence: матрица сценарий → тест,
   focused regression tests для подтверждённых пробелов и список того, что
   остаётся для ручной проверки.
@@ -191,6 +191,22 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
   `bash scripts/check-all.sh`, подтвердить required checks и контрольный CI
   на `master`, затем обновить соответствующие Done Criteria. Evidence: ссылки
   на проверки и результаты ручной регрессии; непроверенное не отмечать done.
+
+**Матрица существующих сценариев §§5.1 и 6**
+
+| Сценарий | Автоматическая проверка | Что подтвердить в браузере |
+|---|---|---|
+| Editors: изменение, валидация, отправка, удаление, чужой контент | `edit-card-page.test.tsx`, `edit-deck-page.test.tsx`: блокировка при сохранении, ошибки полей, отмена, подтверждение перед запросом, запрет действий для чужого объекта | Доступность действий и диалога на двух ширинах |
+| Discover → Public Deck → Creator | `discover-page.test.tsx`: загрузка, пустой поиск и retry. `app/router/router.test.tsx`: открытие колоды, переход по username, повтор загрузки профиля после 503 и Back к колоде | Поиск, прямой URL и перезагрузка профиля |
+| Enrollment и Progress | `public-deck-details-page.test.tsx`: подтверждённый и неподтверждённый 409. `progress-page.test.tsx`: счётчики, ссылка на колоду, loading/empty/retry | Две сессии, фактические данные Progress и обработка конфликта |
+| Enrollment → новые manual/single-AI/bulk-AI карточки → Study/Progress | `add-card-form.test.tsx`, `CardServiceImplTest`: создание и частичный успех. `LearningRepositoryTest.insertMissingForActiveEnrollments_shouldCreateNewProgressIdempotently`: NEW, Study, агрегаты, повтор без дубликатов | Пройти цепочку с автором и учеником через реальный API |
+| Bulk Results и возврат из View/Edit | `bulk-generate-cards-panel.test.tsx`: смешанный результат и возврат после навигации. `card-details-page.test.tsx`, `edit-card-page.test.tsx`: Back/Save/Cancel и безопасный прямой вход | Refresh, история браузера, видимость результата на mobile |
+| Desktop/mobile навигация | `app-shell.test.tsx`: активный раздел, переход и сворачивание меню. `router.test.tsx`: прямой вход в Progress и редакторы | Полная цепочка §6, расположение и доступность контролов |
+
+Тесты страниц и компонентов находятся в `frontend/src`, сервисов и репозиториев —
+в `backend/src/test/java`. Регрессия относится к реализованным сценариям.
+Retry для отдельных bulk titles, серверная отмена и общая PublicDeckCard остаются
+отдельными задачами §5.1.
 
 **Порядок выполнения четырёх задач аудита**
 

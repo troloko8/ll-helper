@@ -1,7 +1,7 @@
 import { Provider } from 'react-redux'
 import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import { HttpResponse, http } from 'msw'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -401,6 +401,49 @@ describe('router session boundaries', () => {
         ).toBeInTheDocument()
         expect(
             screen.getByRole('button', { name: 'Start Learning' }),
+        ).toBeInTheDocument()
+    })
+
+    it('opens the creator from deck details, retries the profile, and returns with Back', async () => {
+        const profileUrl = 'http://localhost/api/v1/users/username/learner'
+        server.use(
+            http.get(profileUrl, () => new HttpResponse(null, { status: 503 })),
+            http.get('http://localhost/api/v1/decks/creator/learner', () =>
+                HttpResponse.json([]),
+            ),
+        )
+        const user = userEvent.setup()
+        const { router } = renderRoute('/decks/12', 'authenticated')
+
+        await user.click(await screen.findByRole('link', { name: '@learner' }))
+        expect(
+            await screen.findByRole('heading', {
+                name: 'Could not load creator profile',
+            }),
+        ).toBeInTheDocument()
+        server.use(
+            http.get(profileUrl, () =>
+                HttpResponse.json({
+                    id: 42,
+                    username: 'learner',
+                    firstName: 'Test',
+                    lastName: 'Learner',
+                    nativeLanguage: 'en',
+                    targetLanguage: 'es',
+                    uiLanguage: 'en',
+                    avatarUrl: null,
+                    createdAt: '2026-09-01T10:00:00Z',
+                    updatedAt: '2026-09-01T10:00:00Z',
+                }),
+            ),
+        )
+        await user.click(screen.getByRole('button', { name: 'Try again' }))
+        expect(
+            await screen.findByRole('heading', { name: 'Test Learner' }),
+        ).toBeInTheDocument()
+        await act(() => router.navigate(-1))
+        expect(
+            await screen.findByRole('heading', { name: 'Spanish Core 1000' }),
         ).toBeInTheDocument()
     })
 
