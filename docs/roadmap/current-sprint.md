@@ -307,7 +307,7 @@ Redux actions и их consumers обновлять атомарно.
 
 **Frontend**
 
-1. [ ] Bulk Card Generation — `features/bulk-generate-cards` и связанные page
+1. [x] Bulk Card Generation — `features/bulk-generate-cards` и связанные page
    tests: уточнить `draft`, `parsed`, `text`, `line`, `seen`, `result`, props,
    actions и boolean-предикаты. Различать индекс исходной строки и индекс
    отправленного элемента; серверный `inputIndex` не менять. Сохранить per-deck

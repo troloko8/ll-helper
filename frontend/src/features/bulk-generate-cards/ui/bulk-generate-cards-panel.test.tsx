@@ -177,7 +177,9 @@ describe('BulkGenerateCardsPanel', () => {
             renderPanel()
             const user = userEvent.setup()
             fireEvent.change(screen.getByRole('textbox'), {
-                target: { value: 'Ephemeral\nLuminous\nFixed\nLater' },
+                target: {
+                    value: 'Ephemeral\n\nephemeral\nLuminous\nFixed\nLater',
+                },
             })
             await user.click(
                 screen.getByRole('button', { name: 'Generate 4 cards' }),

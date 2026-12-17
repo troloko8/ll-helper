@@ -22,15 +22,13 @@ export function BulkGenerateCardsPanel({
     onBackToDeck,
 }: BulkGenerateCardsPanelProps) {
     const bulkGeneration = useBulkGeneration(deckId)
-    const submittedTitleEntries = bulkGeneration.submittedTitles.map(
-        (title, sourceLineIndex) => ({
-            title,
-            lineIndex: sourceLineIndex,
-        }),
-    )
 
     if (bulkGeneration.phase === 'generating') {
-        return <BulkGenerationPending entries={submittedTitleEntries} />
+        return (
+            <BulkGenerationPending
+                submittedTitles={bulkGeneration.submittedTitles}
+            />
+        )
     }
 
     if (bulkGeneration.phase === 'result' && bulkGeneration.result) {
@@ -40,8 +38,8 @@ export function BulkGenerateCardsPanel({
             <BulkGenerationResult
                 submittedCount={bulkGeneration.submittedTitles.length}
                 result={bulkGenerationResult}
-                retrying={Boolean(bulkGeneration.activeRequestId)}
-                retryFailed={Boolean(bulkGeneration.requestError)}
+                isRetrying={Boolean(bulkGeneration.activeRequestId)}
+                hasRetryError={Boolean(bulkGeneration.requestError)}
                 onRetry={bulkGeneration.retry}
                 onViewCard={onViewCard}
                 onEditCard={onEditCard}
@@ -53,14 +51,14 @@ export function BulkGenerateCardsPanel({
 
     return (
         <BulkGenerationInput
-            draft={bulkGeneration.draft}
-            parsed={bulkGeneration.parsed}
+            rawTitlesText={bulkGeneration.rawTitlesText}
+            preparedTitles={bulkGeneration.preparedTitles}
             sourceLanguageLabel={sourceLanguageLabel}
             targetLanguageLabel={targetLanguageLabel}
             validationError={bulkGeneration.validationError}
             requestError={bulkGeneration.requestError}
-            onDraftChange={bulkGeneration.updateDraft}
-            onRemoveEntry={bulkGeneration.removeEntry}
+            onDraftChange={bulkGeneration.updateRawTitlesText}
+            onRemoveEntry={bulkGeneration.removeTitleEntry}
             onClear={bulkGeneration.clear}
             onGenerate={() => void bulkGeneration.generate()}
         />

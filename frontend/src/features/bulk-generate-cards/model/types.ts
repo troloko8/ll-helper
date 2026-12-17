@@ -26,7 +26,7 @@ export interface BulkCardGenerationResponseDto {
 }
 
 export interface BulkTitleEntry {
-    lineIndex: number
+    sourceLineIndex: number
     title: string
 }
 

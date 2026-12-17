@@ -10,13 +10,13 @@ import type { BulkCardGenerationResponseDto } from './types'
 export type BulkGenerationPhase = 'input' | 'generating' | 'result'
 
 export interface DeckBulkGenerationState {
-    draft: string
+    rawTitlesText: string
     phase: BulkGenerationPhase
     submittedTitles: string[]
     validationError?: string
     requestError?: ApiError | SerializedError
     result?: BulkCardGenerationResponseDto
-    retryIndices?: number[]
+    retryInputIndices?: number[]
     activeRequestId?: string
 }
 
@@ -29,7 +29,7 @@ export interface BulkGenerationRootState {
 }
 
 const createInitialDeckState = (): DeckBulkGenerationState => ({
-    draft: '',
+    rawTitlesText: '',
     phase: 'input',
     submittedTitles: [],
 })
@@ -48,7 +48,10 @@ function getOrCreateDeckState(
 }
 
 // CARD-02 emits successes in submission order and identifies failures by index.
-function indexedResults(result: BulkCardGenerationResponseDto, count: number) {
+function resultsInSubmissionOrder(
+    result: BulkCardGenerationResponseDto,
+    count: number,
+) {
     const failures = new Map(
         result.failed.map((failure) => [failure.inputIndex, failure]),
     )
@@ -63,26 +66,26 @@ const bulkGenerationSlice = createSlice({
     name: 'bulkGeneration',
     initialState,
     reducers: {
-        bulkDraftUpdated(
+        bulkTitlesTextUpdated(
             state,
-            action: PayloadAction<{ deckId: number; draft: string }>,
+            action: PayloadAction<{ deckId: number; rawTitlesText: string }>,
         ) {
             const deckState = getOrCreateDeckState(state, action.payload.deckId)
 
-            deckState.draft = action.payload.draft
+            deckState.rawTitlesText = action.payload.rawTitlesText
             deckState.validationError = undefined
             deckState.requestError = undefined
         },
-        bulkEntryRemoved(
+        bulkTitleEntryRemoved(
             state,
-            action: PayloadAction<{ deckId: number; lineIndex: number }>,
+            action: PayloadAction<{ deckId: number; sourceLineIndex: number }>,
         ) {
             const deckState = getOrCreateDeckState(state, action.payload.deckId)
 
-            const lines = deckState.draft.split(/\r?\n/)
-            lines.splice(action.payload.lineIndex, 1)
+            const lines = deckState.rawTitlesText.split(/\r?\n/)
+            lines.splice(action.payload.sourceLineIndex, 1)
 
-            deckState.draft = lines.join('\n')
+            deckState.rawTitlesText = lines.join('\n')
             deckState.validationError = undefined
             deckState.requestError = undefined
         },
@@ -115,12 +118,12 @@ const bulkGenerationSlice = createSlice({
             state,
             action: PayloadAction<{
                 deckId: number
-                indices: number[]
+                retryInputIndices: number[]
                 requestId: string
             }>,
         ) {
             const deck = state.byDeckId[action.payload.deckId]
-            deck.retryIndices = action.payload.indices
+            deck.retryInputIndices = action.payload.retryInputIndices
             deck.activeRequestId = action.payload.requestId
             deck.requestError = undefined
         },
@@ -140,23 +143,23 @@ const bulkGenerationSlice = createSlice({
             }
 
             deckState.phase = 'result'
-            if (deckState.retryIndices && deckState.result) {
-                const original = indexedResults(
+            if (deckState.retryInputIndices && deckState.result) {
+                const originalResults = resultsInSubmissionOrder(
                     deckState.result,
                     deckState.submittedTitles.length,
                 )
-                const retried = indexedResults(
+                const retryResults = resultsInSubmissionOrder(
                     result,
-                    deckState.retryIndices.length,
+                    deckState.retryInputIndices.length,
                 )
-                deckState.retryIndices.forEach((index, offset) => {
-                    original[index] = retried[offset]
+                deckState.retryInputIndices.forEach((index, retryPosition) => {
+                    originalResults[index] = retryResults[retryPosition]
                 })
                 const merged: BulkCardGenerationResponseDto = {
                     created: [],
                     failed: [],
                 }
-                original.forEach((item, inputIndex) => {
+                originalResults.forEach((item, inputIndex) => {
                     if ('retryable' in item)
                         merged.failed.push({ ...item, inputIndex })
                     else merged.created.push(item)
@@ -165,7 +168,7 @@ const bulkGenerationSlice = createSlice({
             } else {
                 deckState.result = result
             }
-            deckState.retryIndices = undefined
+            deckState.retryInputIndices = undefined
             deckState.activeRequestId = undefined
         },
         bulkGenerationFailed(
@@ -184,7 +187,7 @@ const bulkGenerationSlice = createSlice({
             }
 
             deckState.phase = deckState.result ? 'result' : 'input'
-            deckState.retryIndices = undefined
+            deckState.retryInputIndices = undefined
             deckState.requestError = error
             deckState.activeRequestId = undefined
         },
@@ -202,8 +205,8 @@ const bulkGenerationSlice = createSlice({
 })
 
 export const {
-    bulkDraftUpdated,
-    bulkEntryRemoved,
+    bulkTitlesTextUpdated,
+    bulkTitleEntryRemoved,
     bulkValidationFailed,
     bulkGenerationRequested,
     bulkGenerationSucceeded,

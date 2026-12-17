@@ -187,9 +187,9 @@ describe('BulkGenerateCardsPage', () => {
         })
 
         await user.type(input, 'Ephemeral')
-        expect(store.getState().bulkGeneration.byDeckId[12]?.draft).toBe(
-            'Ephemeral',
-        )
+        expect(
+            store.getState().bulkGeneration.byDeckId[12]?.rawTitlesText,
+        ).toBe('Ephemeral')
 
         server.use(
             http.get('http://localhost/api/v1/decks/12', () =>
@@ -221,9 +221,9 @@ describe('BulkGenerateCardsPage', () => {
         })
 
         await user.type(input, 'Ephemeral')
-        expect(store.getState().bulkGeneration.byDeckId[12]?.draft).toBe(
-            'Ephemeral',
-        )
+        expect(
+            store.getState().bulkGeneration.byDeckId[12]?.rawTitlesText,
+        ).toBe('Ephemeral')
 
         server.use(
             http.get('http://localhost/api/v1/decks/12', () =>

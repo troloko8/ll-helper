@@ -6,21 +6,21 @@ import styles from './bulk-generate-cards.module.css'
 const ENTRY_PREVIEW_LIMIT = 10
 
 interface BulkGenerationInputProps {
-    draft: string
-    parsed: ParsedBulkTitles
+    rawTitlesText: string
+    preparedTitles: ParsedBulkTitles
     sourceLanguageLabel: string
     targetLanguageLabel: string
     validationError?: string
     requestError?: unknown
     onDraftChange: (value: string) => void
-    onRemoveEntry: (lineIndex: number) => void
+    onRemoveEntry: (sourceLineIndex: number) => void
     onClear: () => void
     onGenerate: () => void
 }
 
 export function BulkGenerationInput({
-    draft,
-    parsed,
+    rawTitlesText,
+    preparedTitles,
     sourceLanguageLabel,
     targetLanguageLabel,
     validationError,
@@ -30,22 +30,23 @@ export function BulkGenerationInput({
     onClear,
     onGenerate,
 }: BulkGenerationInputProps) {
-    const [showAllEntries, setShowAllEntries] = useState(false)
+    const [shouldShowAllEntries, setShouldShowAllEntries] = useState(false)
 
-    const limitExceeded = parsed.entries.length > BULK_MAX_TITLES
+    const isTitleLimitExceeded = preparedTitles.entries.length > BULK_MAX_TITLES
 
-    const visibleEntries = showAllEntries
-        ? parsed.entries
-        : parsed.entries.slice(0, ENTRY_PREVIEW_LIMIT)
-    const hasCollapsedEntries = parsed.entries.length > ENTRY_PREVIEW_LIMIT
+    const visibleEntries = shouldShowAllEntries
+        ? preparedTitles.entries
+        : preparedTitles.entries.slice(0, ENTRY_PREVIEW_LIMIT)
+    const hasCollapsedEntries =
+        preparedTitles.entries.length > ENTRY_PREVIEW_LIMIT
 
     const handleDraftChange = (value: string) => {
-        setShowAllEntries(false)
+        setShouldShowAllEntries(false)
         onDraftChange(value)
     }
 
     const handleClear = () => {
-        setShowAllEntries(false)
+        setShouldShowAllEntries(false)
         onClear()
     }
 
@@ -74,10 +75,10 @@ export function BulkGenerationInput({
                 <FormField
                     label={`Words or phrases in ${sourceLanguageLabel}`}
                     description={`AI will generate ${targetLanguageLabel} translations. Blank lines are ignored. Duplicate entries are excluded from the request.`}
-                    error={validationError ?? parsed.error}
+                    error={validationError ?? preparedTitles.error}
                 >
                     <Textarea
-                        value={draft}
+                        value={rawTitlesText}
                         rows={8}
                         placeholder={'ephemeral\nluminous\nserendipity'}
                         onChange={(event) =>
@@ -89,17 +90,19 @@ export function BulkGenerationInput({
                 <div className={styles.parseStats} aria-live="polite">
                     <strong
                         className={
-                            limitExceeded ? styles.limitExceeded : undefined
+                            isTitleLimitExceeded
+                                ? styles.limitExceeded
+                                : undefined
                         }
                     >
-                        {limitExceeded
-                            ? `${parsed.entries.length} / ${BULK_MAX_TITLES} entries`
-                            : `${parsed.entries.length} ${parsed.entries.length === 1 ? 'entry' : 'entries'}`}
+                        {isTitleLimitExceeded
+                            ? `${preparedTitles.entries.length} / ${BULK_MAX_TITLES} entries`
+                            : `${preparedTitles.entries.length} ${preparedTitles.entries.length === 1 ? 'entry' : 'entries'}`}
                     </strong>
-                    {parsed.duplicateCount > 0 && (
+                    {preparedTitles.duplicateCount > 0 && (
                         <span>
-                            {parsed.duplicateCount}{' '}
-                            {parsed.duplicateCount === 1
+                            {preparedTitles.duplicateCount}{' '}
+                            {preparedTitles.duplicateCount === 1
                                 ? 'duplicate'
                                 : 'duplicates'}{' '}
                             removed
@@ -110,30 +113,30 @@ export function BulkGenerationInput({
                 <div className={styles.stickyActions}>
                     <Button
                         disabled={
-                            parsed.entries.length === 0 ||
-                            parsed.error !== undefined
+                            preparedTitles.entries.length === 0 ||
+                            preparedTitles.error !== undefined
                         }
                         onClick={onGenerate}
                     >
-                        {parsed.entries.length > 0
-                            ? `Generate ${parsed.entries.length} ${parsed.entries.length === 1 ? 'card' : 'cards'}`
+                        {preparedTitles.entries.length > 0
+                            ? `Generate ${preparedTitles.entries.length} ${preparedTitles.entries.length === 1 ? 'card' : 'cards'}`
                             : 'Generate cards'}
                     </Button>
                 </div>
 
                 <div className={styles.entriesHeading}>
-                    <h3>Cards to generate ({parsed.entries.length})</h3>
-                    {draft.trim() && (
+                    <h3>Cards to generate ({preparedTitles.entries.length})</h3>
+                    {rawTitlesText.trim() && (
                         <button type="button" onClick={handleClear}>
                             Clear all
                         </button>
                     )}
                 </div>
 
-                {parsed.entries.length > 0 ? (
+                {preparedTitles.entries.length > 0 ? (
                     <ol id="bulk-entry-list" className={styles.entryList}>
                         {visibleEntries.map((entry, index) => (
-                            <li key={`${entry.lineIndex}-${entry.title}`}>
+                            <li key={`${entry.sourceLineIndex}-${entry.title}`}>
                                 <span>
                                     {String(index + 1).padStart(2, '0')}
                                 </span>
@@ -143,7 +146,7 @@ export function BulkGenerationInput({
                                     className={styles.removeEntryButton}
                                     aria-label={`Remove ${entry.title}`}
                                     onClick={() =>
-                                        onRemoveEntry(entry.lineIndex)
+                                        onRemoveEntry(entry.sourceLineIndex)
                                     }
                                 >
                                     ×
@@ -162,12 +165,14 @@ export function BulkGenerationInput({
                         type="button"
                         className={styles.previewToggle}
                         aria-controls="bulk-entry-list"
-                        aria-expanded={showAllEntries}
-                        onClick={() => setShowAllEntries((current) => !current)}
+                        aria-expanded={shouldShowAllEntries}
+                        onClick={() =>
+                            setShouldShowAllEntries((current) => !current)
+                        }
                     >
-                        {showAllEntries
+                        {shouldShowAllEntries
                             ? 'Show less'
-                            : `Show all ${parsed.entries.length}`}
+                            : `Show all ${preparedTitles.entries.length}`}
                     </button>
                 )}
             </section>

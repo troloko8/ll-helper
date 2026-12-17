@@ -7,8 +7,8 @@ describe('prepareBulkTitles', () => {
             prepareBulkTitles('  Ephemeral  \n\nluminous\nEPHEMERAL'),
         ).toEqual({
             entries: [
-                { lineIndex: 0, title: 'Ephemeral' },
-                { lineIndex: 2, title: 'luminous' },
+                { sourceLineIndex: 0, title: 'Ephemeral' },
+                { sourceLineIndex: 2, title: 'luminous' },
             ],
             duplicateCount: 1,
         })
