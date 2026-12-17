@@ -32,14 +32,14 @@ function applyFieldErrors(
     setError: UseFormSetError<CardFormValues>,
 ): boolean {
     const fieldErrors = getApiFieldErrors(error)
-    let applied = false
+    let hasMappedFieldError = false
     for (const field of CARD_FIELDS) {
         if (fieldErrors[field]) {
             setError(field as FieldPath<CardFormValues>, {
                 type: 'server',
                 message: fieldErrors[field],
             })
-            applied = true
+            hasMappedFieldError = true
         }
     }
     const examplesError = Object.entries(fieldErrors).find(
@@ -47,9 +47,9 @@ function applyFieldErrors(
     )?.[1]
     if (examplesError) {
         setError('examples', { type: 'server', message: examplesError })
-        applied = true
+        hasMappedFieldError = true
     }
-    return applied
+    return hasMappedFieldError
 }
 
 interface EditCardFormProps {
@@ -94,12 +94,12 @@ export function EditCardForm({
         clearErrors()
         setSubmitError(undefined)
         try {
-            const response = await updateCard({
+            const updatedCard = await updateCard({
                 cardId: card.id,
                 deckId: card.deckId,
                 body: cardFormValuesToRequest(formValues),
             }).unwrap()
-            onSaved(response)
+            onSaved(updatedCard)
         } catch (error) {
             if (!applyFieldErrors(error, setError)) {
                 setSubmitError(error)

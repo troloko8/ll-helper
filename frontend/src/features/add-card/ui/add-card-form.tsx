@@ -46,7 +46,7 @@ export interface AddCardFormProps {
     deckId: number
     sourceLanguageLabel: string
     targetLanguageLabel: string
-    onSuccess?: (response: CardResponseDto) => void | Promise<void>
+    onCardCreated?: (createdCard: CardResponseDto) => void | Promise<void>
     onCancel?: () => void
 }
 
@@ -55,7 +55,7 @@ function applyFieldErrors(
     setError: UseFormSetError<CardFormValues>,
 ): boolean {
     const fieldErrors = getApiFieldErrors(error)
-    let applied = false
+    let hasMappedFieldError = false
 
     for (const field of CARD_FIELDS) {
         const message = fieldErrors[field]
@@ -64,7 +64,7 @@ function applyFieldErrors(
                 type: 'server',
                 message,
             })
-            applied = true
+            hasMappedFieldError = true
         }
     }
 
@@ -76,17 +76,17 @@ function applyFieldErrors(
             type: 'server',
             message: examplesMessage,
         })
-        applied = true
+        hasMappedFieldError = true
     }
 
-    return applied
+    return hasMappedFieldError
 }
 
 export function AddCardForm({
     deckId,
     sourceLanguageLabel,
     targetLanguageLabel,
-    onSuccess,
+    onCardCreated,
     onCancel,
 }: AddCardFormProps) {
     const [submitFailure, setSubmitFailure] = useState<SubmitFailure>()
@@ -130,10 +130,10 @@ export function AddCardForm({
         setActiveAction(action)
 
         try {
-            let response: CardResponseDto
+            let createdCard: CardResponseDto
 
             try {
-                response = await save()
+                createdCard = await save()
             } catch (error) {
                 if (!applyFieldErrors(error, setError)) {
                     setSubmitFailure({ action, error })
@@ -141,7 +141,7 @@ export function AddCardForm({
                 return
             }
 
-            await onSuccess?.(response)
+            await onCardCreated?.(createdCard)
         } finally {
             setActiveAction(undefined)
         }
