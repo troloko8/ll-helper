@@ -16,7 +16,7 @@ Show the target branch, ordered tasks, deadline and batch-wide stop conditions i
 - **Goal and scope** — observable end result, affected areas, constraints and exclusions.
 - **Acceptance** — concrete examples of what must pass, including a relevant failure or boundary case.
 - **Implementation and evidence** — likely changes and dependencies; for each criterion, the test or manual observation, expected result and evidence to report.
-- **Permissions** — list common authorized actions once, including deletion of each merged task branch locally and on its PR remote. Identify any extra action by task, including its target, purpose and effect. User authorization and tool access are separate.
+- **Permissions** — list common authorized actions once, including deletion of each merged task branch locally and on its PR remote, and removal of a linked worktree created exclusively for that item. Identify any extra action by task, including its target, purpose and effect. User authorization and tool access are separate.
 
 Resolve factual questions from the repository. Group remaining decisions that change the expected outcome, scope, acceptance evidence or necessary permissions under **🔴 Требуется решение**. Explain the alternatives and the consequence of each. Mark each outstanding grant **🔴 Требуется дополнительное разрешение**. If declined, propose a viable revised scope or leave the affected task blocked.
 
@@ -27,17 +27,19 @@ Present the consolidated **Финальный план** after material question
 ## Deliver each item
 
 1. Fetch the target branch. For a resumed batch, inspect existing work, PRs and post-merge runs first. Resume the earliest incomplete step. Preserve unrelated changes.
-2. Start one branch from the verified target tip. State the behavior and planned test. Implement only this item, run targeted checks, and update the documentation owners affected by the change.
+2. Start one branch from the verified target tip. If creating a linked worktree exclusively for this item, record its absolute path and branch in the task record. State the behavior and planned test. Implement only this item, run targeted checks, and update the documentation owners affected by the change.
 3. Apply the repository's pre-commit-review skill, including its full local gate. After success, commit, push and open the PR against the target. Check required reviews and checks for the latest head SHA. If the head changes, verify the new revision.
 4. On failure, read the failing job summary and logs. For test failures inspect available reports from the same run and attempt. Fix the cause, rerun checks, and preserve acceptance assertions and budgets.
 5. Once branch protection is satisfied, merge through the normal PR workflow. Capture the actual merge SHA and wait for the separate push workflow on the target branch for that SHA. Only its successful conclusion completes the item, including the last item.
 6. If post-merge CI fails, pause the batch, diagnose it, and deliver the correction through a protected PR under the same rules. Verify the corrective merge on the target before continuing.
 
 7. After the target-branch push CI succeeds, clean up the branch created for this item under the approved plan, including for the last PR. Verify the merged PR's base, head repository, branch name and final head SHA. Delete only matching task refs. Treat an already absent ref as cleaned. Preserve a branch with newer commits, a protected branch, or one used by another worktree.
-8. If the task branch is checked out here, check for staged, unstaged and untracked work. Preserve a dirty checkout and report cleanup pending. For a clean checkout, detach at the verified target merge commit before deleting the local branch with the safe merged-branch check. For the remote deletion use an explicit lease on the PR head SHA so a concurrent push is preserved. If a safety check refuses deletion, retain the ref and report why. Verify local and remote cleanup independently.
+8. Before local branch deletion, check whether this item created a dedicated linked worktree. Match its recorded path, branch and PR head SHA against `git worktree list --porcelain`. Keep the main checkout and pre-existing or shared worktrees. Remove the recorded worktree only after confirming it is unlocked, has no staged, unstaged or untracked changes, and is no longer used by a person, chat, process or pending task. Inspect ignored files for local data that must be kept. If ownership, contents or usage are uncertain, retain the worktree and report the reason.
+9. From a surviving checkout, run `git worktree remove <recorded-path>` without force and verify the path is gone from the worktree list. Keep the local branch if its worktree is retained or removal fails. For ordinary branch cleanup in a reused checkout, follow the branch checks below.
+10. If the task branch is checked out here, check for staged, unstaged and untracked work. Preserve a dirty checkout and report cleanup pending. For a clean checkout, detach at the verified target merge commit before deleting the local branch with the safe merged-branch check. For the remote deletion use an explicit lease on the PR head SHA so a concurrent push is preserved. If a safety check refuses deletion, retain the ref and report why. Verify local and remote cleanup independently.
 
 ## Stop and report
 
 Stop when all items pass post-merge CI, when the shared deadline expires, or at a user-defined checkpoint. Pause when a product choice, an unauthorized side effect, or a required service still unavailable after diagnosis prevents progress. While a review or CI run is pending, monitor it within the remaining time. A timeout never authorizes a merge.
 
-Report one line per item with outcome, local checks, PR, target-branch CI and branch cleanup status, plus total elapsed time. On interruption include current branch, SHA, uncommitted changes, pending run link if available, and one precise next action.
+Report one line per item with outcome, local checks, PR, target-branch CI and separate branch/worktree cleanup results, plus total elapsed time. On interruption include current branch, SHA, uncommitted changes, pending run link if available, and one precise next action.
