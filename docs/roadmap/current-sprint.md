@@ -312,7 +312,7 @@ Redux actions и их consumers обновлять атомарно.
    actions и boolean-предикаты. Различать индекс исходной строки и индекс
    отправленного элемента; серверный `inputIndex` не менять. Сохранить per-deck
    state, защиту от stale `requestId` и результаты при route navigation.
-2. [ ] Add/Edit Card — `features/add-card`, `features/edit-card`,
+2. [x] Add/Edit Card — `features/add-card`, `features/edit-card`,
    `entities/card` и связанные страницы: проверить форму, normalization и
    callbacks; уточнить `applied`, локальные `response`, `value`, `item` и их
    смысловые аналоги, не меняя wire DTO и валидацию.
