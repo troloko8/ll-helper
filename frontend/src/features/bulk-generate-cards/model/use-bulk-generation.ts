@@ -4,8 +4,8 @@ import { useDispatch, useSelector, useStore } from 'react-redux'
 import type { ApiError } from '@/shared/api'
 import { useGenerateCardsBulkMutation } from '../api/bulk-generate-cards-api'
 import {
-    bulkDraftUpdated,
-    bulkEntryRemoved,
+    bulkTitlesTextUpdated,
+    bulkTitleEntryRemoved,
     bulkGenerationFailed,
     bulkGenerationRequested,
     bulkRetryRequested,
@@ -23,7 +23,7 @@ export function useBulkGeneration(deckId: number) {
     const bulkGenerationState = useSelector((state: BulkGenerationRootState) =>
         selectBulkGenerationForDeck(state, deckId),
     )
-    const rawTitlesText = bulkGenerationState.draft
+    const rawTitlesText = bulkGenerationState.rawTitlesText
     const [requestBulkCardGeneration] = useGenerateCardsBulkMutation()
     const preparedTitles = useMemo(
         () => prepareBulkTitles(rawTitlesText),
@@ -31,11 +31,13 @@ export function useBulkGeneration(deckId: number) {
     )
 
     const updateRawTitlesText = (nextRawTitlesText: string) => {
-        dispatch(bulkDraftUpdated({ deckId, draft: nextRawTitlesText }))
+        dispatch(
+            bulkTitlesTextUpdated({ deckId, rawTitlesText: nextRawTitlesText }),
+        )
     }
 
     const removeTitleEntry = (sourceLineIndex: number) => {
-        dispatch(bulkEntryRemoved({ deckId, lineIndex: sourceLineIndex }))
+        dispatch(bulkTitleEntryRemoved({ deckId, sourceLineIndex }))
     }
 
     const clearRawTitlesText = () => updateRawTitlesText('')
@@ -61,14 +63,14 @@ export function useBulkGeneration(deckId: number) {
         }
 
         const submittedTitles = preparedTitles.entries.map(({ title }) => title)
-        send(submittedTitles)
+        requestGeneration(submittedTitles)
     }
 
     const retry = (inputIndex?: number) => {
         const current = selectBulkGenerationForDeck(store.getState(), deckId)
         if (!current.result || current.activeRequestId) return
 
-        const indices = current.result.failed
+        const retryInputIndices = current.result.failed
             .filter(
                 (failure) =>
                     failure.retryable &&
@@ -76,19 +78,24 @@ export function useBulkGeneration(deckId: number) {
                         inputIndex === failure.inputIndex),
             )
             .map((failure) => failure.inputIndex)
-        if (indices.length)
-            send(
-                indices.map((index) => current.submittedTitles[index]),
-                indices,
+        if (retryInputIndices.length)
+            requestGeneration(
+                retryInputIndices.map(
+                    (index) => current.submittedTitles[index],
+                ),
+                retryInputIndices,
             )
     }
 
-    const send = (titles: string[], indices?: number[]) => {
+    const requestGeneration = (
+        titles: string[],
+        retryInputIndices?: number[],
+    ) => {
         const generationRequest = requestBulkCardGeneration({ deckId, titles })
         const request = { deckId, requestId: generationRequest.requestId }
         dispatch(
-            indices
-                ? bulkRetryRequested({ ...request, indices })
+            retryInputIndices
+                ? bulkRetryRequested({ ...request, retryInputIndices })
                 : bulkGenerationRequested({ ...request, titles }),
         )
 
@@ -120,9 +127,9 @@ export function useBulkGeneration(deckId: number) {
 
     return {
         ...bulkGenerationState,
-        parsed: preparedTitles,
-        updateDraft: updateRawTitlesText,
-        removeEntry: removeTitleEntry,
+        preparedTitles,
+        updateRawTitlesText,
+        removeTitleEntry,
         clear: clearRawTitlesText,
         generate: submitBulkGeneration,
         retry,

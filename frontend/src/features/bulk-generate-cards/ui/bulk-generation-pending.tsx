@@ -1,12 +1,13 @@
-import type { BulkTitleEntry } from '../model/types'
 import styles from './bulk-generate-cards.module.css'
 
 interface BulkGenerationPendingProps {
-    entries: BulkTitleEntry[]
+    submittedTitles: string[]
 }
 
-export function BulkGenerationPending({ entries }: BulkGenerationPendingProps) {
-    const entryCount = entries.length
+export function BulkGenerationPending({
+    submittedTitles,
+}: BulkGenerationPendingProps) {
+    const entryCount = submittedTitles.length
     const cardLabel = entryCount === 1 ? 'card' : 'cards'
 
     return (
@@ -36,10 +37,12 @@ export function BulkGenerationPending({ entries }: BulkGenerationPendingProps) {
                 <ol
                     className={`${styles.entryList} ${styles.submittedEntryList}`}
                 >
-                    {entries.map((entry, index) => (
-                        <li key={`${entry.lineIndex}-${entry.title}`}>
-                            <span>{String(index + 1).padStart(2, '0')}</span>
-                            <strong>{entry.title}</strong>
+                    {submittedTitles.map((title, submittedIndex) => (
+                        <li key={title}>
+                            <span>
+                                {String(submittedIndex + 1).padStart(2, '0')}
+                            </span>
+                            <strong>{title}</strong>
                         </li>
                     ))}
                 </ol>
