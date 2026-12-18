@@ -36,7 +36,7 @@ export function CreateDeckPage() {
 
                 <div className={styles.panelBody}>
                     <CreateDeckForm
-                        onSuccess={(deck) =>
+                        onDeckCreated={(deck) =>
                             navigate(`/decks/${deck.id}/manage`)
                         }
                         onCancel={() => navigate('/created')}

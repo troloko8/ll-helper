@@ -127,21 +127,21 @@ export function OwnerDeckDetailsPage() {
     const navigate = useNavigate()
     const { deckId: deckIdParam } = useParams()
     const deckId = Number(deckIdParam)
-    const validDeckId = Number.isSafeInteger(deckId) && deckId > 0
+    const isValidDeckId = Number.isSafeInteger(deckId) && deckId > 0
     const {
         data: deck,
         error: deckError,
         isLoading: isDeckLoading,
         refetch: refetchDeck,
-    } = useGetDeckByIdQuery(deckId, { skip: !validDeckId })
+    } = useGetDeckByIdQuery(deckId, { skip: !isValidDeckId })
     const {
         data: currentUser,
         error: userError,
         isLoading: isUserLoading,
         refetch: refetchUser,
-    } = useGetCurrentUserQuery(undefined, { skip: !validDeckId })
+    } = useGetCurrentUserQuery(undefined, { skip: !isValidDeckId })
 
-    if (!validDeckId) {
+    if (!isValidDeckId) {
         return (
             <PageState
                 variant="error"

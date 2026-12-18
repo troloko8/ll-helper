@@ -316,7 +316,7 @@ Redux actions и их consumers обновлять атомарно.
    `entities/card` и связанные страницы: проверить форму, normalization и
    callbacks; уточнить `applied`, локальные `response`, `value`, `item` и их
    смысловые аналоги, не меняя wire DTO и валидацию.
-3. [ ] Create/Edit Deck и Deck Details — `features/create-deck`,
+3. [x] Create/Edit Deck и Deck Details — `features/create-deck`,
    `features/edit-deck`, `entities/deck`, owner/public deck pages: проверить
    form state, visibility, callbacks и имена результатов. Сохранить внешние
    `isPublic`, `enrolled` и параметры API.

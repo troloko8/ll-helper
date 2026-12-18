@@ -29,7 +29,7 @@ const DECK_FIELDS = [
 ] as const
 
 export interface CreateDeckFormProps {
-    onSuccess?: (response: DeckResponseDto) => void | Promise<void>
+    onDeckCreated?: (createdDeck: DeckResponseDto) => void | Promise<void>
     onCancel?: () => void
 }
 
@@ -38,20 +38,23 @@ function applyFieldErrors(
     setError: UseFormSetError<DeckFormValues>,
 ): boolean {
     const fieldErrors = getApiFieldErrors(error)
-    let applied = false
+    let hasFieldErrors = false
 
     for (const field of DECK_FIELDS) {
         const message = fieldErrors[field]
         if (message) {
             setError(field, { type: 'server', message })
-            applied = true
+            hasFieldErrors = true
         }
     }
 
-    return applied
+    return hasFieldErrors
 }
 
-export function CreateDeckForm({ onSuccess, onCancel }: CreateDeckFormProps) {
+export function CreateDeckForm({
+    onDeckCreated,
+    onCancel,
+}: CreateDeckFormProps) {
     const [submitError, setSubmitError] = useState<unknown>()
     const [createDeck, { isLoading }] = useCreateDeckMutation()
     const {
@@ -73,15 +76,15 @@ export function CreateDeckForm({ onSuccess, onCancel }: CreateDeckFormProps) {
     })
     const isBusy = isLoading || isSubmitting
 
-    const onSubmit = handleSubmit(async (values) => {
+    const onSubmit = handleSubmit(async (formValues) => {
         clearErrors()
         setSubmitError(undefined)
 
         try {
-            const response = await createDeck(
-                deckFormValuesToRequest(values),
+            const createdDeck = await createDeck(
+                deckFormValuesToRequest(formValues),
             ).unwrap()
-            await onSuccess?.(response)
+            await onDeckCreated?.(createdDeck)
         } catch (error) {
             if (!applyFieldErrors(error, setError)) {
                 setSubmitError(error)

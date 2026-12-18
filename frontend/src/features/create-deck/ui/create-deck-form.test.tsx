@@ -72,7 +72,7 @@ describe('CreateDeckForm', () => {
     })
 
     it('creates a deck and inverts Private Deck to isPublic', async () => {
-        const onSuccess = vi.fn()
+        const onDeckCreated = vi.fn()
         server.use(
             http.post('http://localhost/api/v1/decks', async ({ request }) => {
                 expect(request.headers.get('Authorization')).toBe(
@@ -88,14 +88,14 @@ describe('CreateDeckForm', () => {
                 return HttpResponse.json(createdDeck, { status: 201 })
             }),
         )
-        renderWithProviders(<CreateDeckForm onSuccess={onSuccess} />)
+        renderWithProviders(<CreateDeckForm onDeckCreated={onDeckCreated} />)
         const user = await fillDeckForm()
 
         await user.click(screen.getByRole('checkbox', { name: /Private Deck/ }))
         await user.click(screen.getByRole('button', { name: 'Create Deck' }))
 
         await waitFor(() => {
-            expect(onSuccess).toHaveBeenCalledWith(createdDeck)
+            expect(onDeckCreated).toHaveBeenCalledWith(createdDeck)
         })
     })
 
