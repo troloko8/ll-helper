@@ -7,6 +7,7 @@ Frontend gates: `frontend/AGENTS.md`.
 
 - Read `docs/roadmap/current-sprint.md` fresh; its `## Sprint X.Y` header alone defines the current sprint. Never change it based on other docs or memory.
 - Do not commit, push, delete branches, or modify remote resources unless explicitly requested.
+- Include cleanup in one-PR branch permissions. After green merge-commit CI, remove authorized local/remote refs at the merged PR head. Preserve protected, shared, advanced or in-use branches and dirty worktrees.
 - Warn early and before commit/push/deploy/execution about concrete hard-to-reverse effects with `## 🚨 Трудно или невозможно откатить`: name the trigger, affected data/users/systems, why code rollback fails, and recovery/compensation (or its absence). Examples: lossy migration/backfill, durable data/backup deletion, external payments/messages, secret publication, shared Git history rewrite. Do not flag ordinary reversible edits, local commits, additive migrations, or deployments with verified rollback by default. Keep commit and deployment risk distinct.
 - Do not assume ideal architecture or DB design. Read `docs/architecture/current-architecture.md` for architecture facts and `docs/database/relationships.md` for relationship, constraint, index, or delete-policy facts only when needed.
 - Do not expand beyond the currently documented level unless the user explicitly requests future planning.
