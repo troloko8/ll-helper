@@ -15,8 +15,8 @@ function CreatedDecksSkeleton() {
             aria-busy="true"
             role="status"
         >
-            {[0, 1, 2].map((item) => (
-                <div className={styles.skeletonCard} key={item}>
+            {[0, 1, 2].map((skeletonIndex) => (
+                <div className={styles.skeletonCard} key={skeletonIndex}>
                     <Skeleton width="32%" />
                     <Skeleton width="68%" height={28} />
                     <Skeleton width="46%" />
@@ -91,7 +91,12 @@ function CreatedDeckItem({ deck }: { deck: OwnedDeckListResponseDto }) {
 }
 
 export function CreatedPage() {
-    const { data, error, isLoading, refetch } = useGetOwnedDecksQuery()
+    const {
+        data: ownedDecks,
+        error,
+        isLoading,
+        refetch,
+    } = useGetOwnedDecksQuery()
 
     return (
         <div className={styles.page}>
@@ -114,15 +119,15 @@ export function CreatedPage() {
                 />
             )}
 
-            {!error && data?.length === 0 && <EmptyCreatedState />}
+            {!error && ownedDecks?.length === 0 && <EmptyCreatedState />}
 
-            {!error && data && data.length > 0 && (
+            {!error && ownedDecks && ownedDecks.length > 0 && (
                 <section
                     className={styles.deckSection}
                     aria-label="Created decks"
                 >
                     <div className={styles.deckGrid}>
-                        {data.map((deck) => (
+                        {ownedDecks.map((deck) => (
                             <CreatedDeckItem deck={deck} key={deck.id} />
                         ))}
                         <CreateDeckItem />

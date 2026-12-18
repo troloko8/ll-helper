@@ -320,7 +320,7 @@ Redux actions и их consumers обновлять атомарно.
    `features/edit-deck`, `entities/deck`, owner/public deck pages: проверить
    form state, visibility, callbacks и имена результатов. Сохранить внешние
    `isPublic`, `enrolled` и параметры API.
-4. [ ] Discover, Created и Creator Profile — `pages/discover`, `pages/created`,
+4. [x] Discover, Created и Creator Profile — `pages/discover`, `pages/created`,
    `pages/creator-profile`: проверить search/filter/sort/pagination и имена
    элементов; уточнить локальные `draft`, `value`, `item`, `filtered`, не меняя
    URL search params и API-поля. Согласовать работу с отдельной задачей об общей

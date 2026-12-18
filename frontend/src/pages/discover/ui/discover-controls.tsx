@@ -12,42 +12,45 @@ export interface DiscoverControlsProps {
 }
 
 function DiscoverSearch({
-    value,
+    urlSearch,
     onChange,
 }: {
-    value: string
+    urlSearch: string
     onChange: (value: string) => void
 }) {
-    const [draftState, setDraftState] = useState(() => ({
-        sourceValue: value,
-        value,
+    const [searchDraft, setSearchDraft] = useState(() => ({
+        sourceSearch: urlSearch,
+        inputText: urlSearch,
     }))
 
-    const draft = draftState.sourceValue === value ? draftState.value : value
+    const searchText =
+        searchDraft.sourceSearch === urlSearch
+            ? searchDraft.inputText
+            : urlSearch
 
     useEffect(() => {
-        const normalized = draft.trim()
+        const trimmedSearch = searchText.trim()
 
-        if (normalized === value) return
+        if (trimmedSearch === urlSearch) return
 
         const timer = window.setTimeout(() => {
-            onChange(normalized)
+            onChange(trimmedSearch)
         }, 300)
 
         return () => window.clearTimeout(timer)
-    }, [draft, onChange, value])
+    }, [searchText, onChange, urlSearch])
 
     return (
         <label className={styles.search}>
             <span>Search by deck or creator</span>
             <Input
                 type="search"
-                value={draft}
+                value={searchText}
                 maxLength={100}
                 onChange={(event) =>
-                    setDraftState({
-                        sourceValue: value,
-                        value: event.target.value,
+                    setSearchDraft({
+                        sourceSearch: urlSearch,
+                        inputText: event.target.value,
                     })
                 }
                 placeholder="Search decks by title or creator..."
@@ -64,7 +67,7 @@ export function DiscoverControls({
 }: DiscoverControlsProps) {
     return (
         <section className={styles.controls} aria-label="Discover controls">
-            <DiscoverSearch value={searchValue} onChange={onSearchChange} />
+            <DiscoverSearch urlSearch={searchValue} onChange={onSearchChange} />
 
             <details className={styles.filters} open>
                 <summary>Filters and sorting</summary>
@@ -81,9 +84,12 @@ export function DiscoverControls({
                             }
                         >
                             <option value="">All languages</option>
-                            {DECK_LANGUAGE_OPTIONS.map((item) => (
-                                <option key={item.value} value={item.value}>
-                                    {item.label}
+                            {DECK_LANGUAGE_OPTIONS.map((languageOption) => (
+                                <option
+                                    key={languageOption.value}
+                                    value={languageOption.value}
+                                >
+                                    {languageOption.label}
                                 </option>
                             ))}
                         </Select>
@@ -100,9 +106,12 @@ export function DiscoverControls({
                             }
                         >
                             <option value="">All languages</option>
-                            {DECK_LANGUAGE_OPTIONS.map((item) => (
-                                <option key={item.value} value={item.value}>
-                                    {item.label}
+                            {DECK_LANGUAGE_OPTIONS.map((languageOption) => (
+                                <option
+                                    key={languageOption.value}
+                                    value={languageOption.value}
+                                >
+                                    {languageOption.label}
                                 </option>
                             ))}
                         </Select>
