@@ -406,6 +406,14 @@ describe('PublicDeckDetailsPage', () => {
             'Something went wrong on our side. Try again later.',
         )
         expect(
+            screen.getByRole('heading', {
+                name: 'Medical Spanish Terminology',
+            }),
+        ).toBeInTheDocument()
+        expect(
+            screen.queryByRole('heading', { name: 'Unable to load deck' }),
+        ).not.toBeInTheDocument()
+        expect(
             screen.queryByRole('heading', {
                 name: 'Study session destination',
             }),

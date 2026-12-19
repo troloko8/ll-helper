@@ -21,7 +21,7 @@ run_stage() {
 }
 
 [[ "$#" -eq 0 ]] || fail 'Usage: bash scripts/check-all.sh (no skip options)'
-for command_name in git node npm java docker; do
+for command_name in git node npm python3 java docker; do
   command -v "$command_name" >/dev/null 2>&1 || fail "Required command is missing: $command_name"
 done
 
@@ -40,14 +40,18 @@ run_stage 'Git whitespace (staged)' git diff --cached --check
 
 cd "$repo_root/frontend"
 run_stage 'Frontend install' npm ci
+run_stage 'CI summary renderer tests' env PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s ../scripts/ci -p 'test_*.py'
 run_stage 'Frontend format' npm run format:check
 run_stage 'Frontend lint' npm run lint
-run_stage 'Frontend tests' npm run test:run
+run_stage 'Frontend tests' npm run test:run -- --reporter=default --reporter=junit --outputFile.junit=ci-vitest.xml
 run_stage 'Bundle checker tests' npm run test:bundle
-run_stage 'Production build and bundle budgets' npm run build
+run_stage 'Production build and bundle budgets' env BUNDLE_METRICS_FILE=ci-bundle-metrics.json npm run build
+run_stage 'Frontend job summary' env INSTALL_OUTCOME=success RENDERER_OUTCOME=success FORMAT_OUTCOME=success LINT_OUTCOME=success TEST_OUTCOME=success BUNDLE_CHECK_OUTCOME=success BUILD_OUTCOME=success python3 -B ../scripts/ci/job_summary.py frontend
 
 cd "$repo_root/backend"
+run_stage 'Clear stale backend test reports' rm -f target/surefire-reports/TEST-*.xml
 run_stage 'Backend verify' ./mvnw --batch-mode --no-transfer-progress verify
+run_stage 'Backend job summary' env VERIFY_OUTCOME=success python3 -B ../scripts/ci/job_summary.py backend
 
 cd "$repo_root"
 run_stage 'Agent context' bash scripts/check-agent-context.sh

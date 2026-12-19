@@ -97,7 +97,7 @@ describe('AddCardForm', () => {
     })
 
     it('creates a manual card with normalized list fields', async () => {
-        const onSuccess = vi.fn()
+        const onCardCreated = vi.fn()
         server.use(
             http.post(
                 'http://localhost/api/v1/decks/12/cards',
@@ -116,18 +116,20 @@ describe('AddCardForm', () => {
                 },
             ),
         )
-        renderWithProviders(<AddCardForm deckId={12} onSuccess={onSuccess} />)
+        renderWithProviders(
+            <AddCardForm deckId={12} onCardCreated={onCardCreated} />,
+        )
         const user = await fillCardForm()
 
         await user.click(screen.getByRole('button', { name: 'Save card' }))
 
         await waitFor(() => {
-            expect(onSuccess).toHaveBeenCalledWith(createdCard)
+            expect(onCardCreated).toHaveBeenCalledWith(createdCard)
         })
     })
 
     it('creates and saves a card with AI from the source-language entry only', async () => {
-        const onSuccess = vi.fn()
+        const onCardCreated = vi.fn()
         server.use(
             http.post(
                 'http://localhost/api/v1/card-generations',
@@ -140,7 +142,9 @@ describe('AddCardForm', () => {
                 },
             ),
         )
-        renderWithProviders(<AddCardForm deckId={12} onSuccess={onSuccess} />)
+        renderWithProviders(
+            <AddCardForm deckId={12} onCardCreated={onCardCreated} />,
+        )
         const user = userEvent.setup()
 
         await user.type(
@@ -154,7 +158,7 @@ describe('AddCardForm', () => {
         )
 
         await waitFor(() => {
-            expect(onSuccess).toHaveBeenCalledWith(createdCard)
+            expect(onCardCreated).toHaveBeenCalledWith(createdCard)
         })
     })
 
@@ -201,7 +205,7 @@ describe('AddCardForm', () => {
 
     it('shows AI-specific provider errors and allows retry', async () => {
         let requestCount = 0
-        const onSuccess = vi.fn()
+        const onCardCreated = vi.fn()
         server.use(
             http.post('http://localhost/api/v1/card-generations', () => {
                 requestCount += 1
@@ -213,7 +217,9 @@ describe('AddCardForm', () => {
                     : HttpResponse.json(createdCard, { status: 201 })
             }),
         )
-        renderWithProviders(<AddCardForm deckId={12} onSuccess={onSuccess} />)
+        renderWithProviders(
+            <AddCardForm deckId={12} onCardCreated={onCardCreated} />,
+        )
         const user = userEvent.setup()
 
         await user.type(
@@ -234,12 +240,14 @@ describe('AddCardForm', () => {
         await user.click(
             screen.getByRole('button', { name: /Generate with AI/i }),
         )
-        await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(createdCard))
+        await waitFor(() =>
+            expect(onCardCreated).toHaveBeenCalledWith(createdCard),
+        )
     })
 
     it('keeps the AI action busy until success orchestration finishes', async () => {
         let finishSuccess: (() => void) | undefined
-        const onSuccess = vi.fn(
+        const onCardCreated = vi.fn(
             () =>
                 new Promise<void>((resolve) => {
                     finishSuccess = resolve
@@ -250,7 +258,9 @@ describe('AddCardForm', () => {
                 HttpResponse.json(createdCard, { status: 201 }),
             ),
         )
-        renderWithProviders(<AddCardForm deckId={12} onSuccess={onSuccess} />)
+        renderWithProviders(
+            <AddCardForm deckId={12} onCardCreated={onCardCreated} />,
+        )
         const user = userEvent.setup()
 
         await user.type(
@@ -263,7 +273,9 @@ describe('AddCardForm', () => {
             screen.getByRole('button', { name: /Generate with AI/i }),
         )
 
-        await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(createdCard))
+        await waitFor(() =>
+            expect(onCardCreated).toHaveBeenCalledWith(createdCard),
+        )
         expect(
             screen.getByRole('button', { name: 'Generating card' }),
         ).toBeDisabled()

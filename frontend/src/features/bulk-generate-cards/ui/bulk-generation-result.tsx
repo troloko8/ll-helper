@@ -7,6 +7,9 @@ import styles from './bulk-generate-cards.module.css'
 type ResultFilter = 'all' | 'created' | 'failed'
 
 interface BulkGenerationResultProps {
+    isRetrying: boolean
+    hasRetryError: boolean
+    onRetry: (index?: number) => void
     submittedCount: number
     result: BulkCardGenerationResponseDto
     onViewCard: (card: CardResponseDto) => void
@@ -16,6 +19,9 @@ interface BulkGenerationResultProps {
 }
 
 export function BulkGenerationResult({
+    isRetrying,
+    hasRetryError,
+    onRetry,
     submittedCount,
     result,
     onViewCard,
@@ -28,9 +34,9 @@ export function BulkGenerationResult({
     const createdCount = result.created.length
     const failedCount = result.failed.length
     const hasMixedResult = createdCount > 0 && failedCount > 0
-    const allCreated = createdCount > 0 && failedCount === 0
-    const showCreated = filter !== 'failed'
-    const showFailed = filter !== 'created'
+    const hasOnlyCreatedCards = createdCount > 0 && failedCount === 0
+    const shouldShowCreated = !hasMixedResult || filter !== 'failed'
+    const shouldShowFailed = !hasMixedResult || filter !== 'created'
     const resultTitle =
         createdCount === 0
             ? 'No cards were created'
@@ -52,7 +58,7 @@ export function BulkGenerationResult({
             >
                 <span
                     className={`${styles.resultHeaderIcon} ${
-                        allCreated
+                        hasOnlyCreatedCards
                             ? styles.resultHeaderIconSuccess
                             : hasMixedResult
                               ? styles.resultHeaderIconWarning
@@ -60,7 +66,7 @@ export function BulkGenerationResult({
                     }`}
                     aria-hidden="true"
                 >
-                    {allCreated ? '✓' : hasMixedResult ? '!' : '×'}
+                    {hasOnlyCreatedCards ? '✓' : hasMixedResult ? '!' : '×'}
                 </span>
                 <div>
                     <h2
@@ -118,7 +124,7 @@ export function BulkGenerationResult({
                 </div>
             )}
 
-            {showCreated && result.created.length > 0 && (
+            {shouldShowCreated && result.created.length > 0 && (
                 <div className={styles.resultGroup}>
                     <div className={styles.resultGroupHeading}>
                         <h3>Created ({createdCount})</h3>
@@ -148,10 +154,25 @@ export function BulkGenerationResult({
                 </div>
             )}
 
-            {showFailed && result.failed.length > 0 && (
+            {hasRetryError && (
+                <p role="alert">
+                    Retry request failed. Previous results are shown. Check your
+                    deck before trying again.
+                </p>
+            )}
+            {isRetrying && <p role="status">Retrying failed entries…</p>}
+            {shouldShowFailed && result.failed.length > 0 && (
                 <div className={styles.resultGroup}>
                     <div className={styles.resultGroupHeading}>
                         <h3>Failed ({failedCount})</h3>
+                        {result.failed.some((failure) => failure.retryable) && (
+                            <Button
+                                disabled={isRetrying}
+                                onClick={() => onRetry()}
+                            >
+                                Retry all failed
+                            </Button>
+                        )}
                     </div>
                     <ul
                         className={`${styles.resultList} ${styles.failureList}`}
@@ -160,6 +181,18 @@ export function BulkGenerationResult({
                             <li key={`${failure.inputIndex}-${failure.title}`}>
                                 <strong>{failure.title}</strong>
                                 <span>{failure.message}</span>
+                                {failure.retryable && (
+                                    <button
+                                        type="button"
+                                        aria-label={`Retry ${failure.title}`}
+                                        disabled={isRetrying}
+                                        onClick={() =>
+                                            onRetry(failure.inputIndex)
+                                        }
+                                    >
+                                        Retry
+                                    </button>
+                                )}
                             </li>
                         ))}
                     </ul>
@@ -167,7 +200,11 @@ export function BulkGenerationResult({
             )}
 
             <div className={styles.resultActions}>
-                <Button variant="secondary" onClick={onGenerateMore}>
+                <Button
+                    variant="secondary"
+                    disabled={isRetrying}
+                    onClick={onGenerateMore}
+                >
                     Generate more
                 </Button>
                 <Button onClick={onBackToDeck}>Back to deck</Button>

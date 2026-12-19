@@ -128,7 +128,7 @@ export function AddCardPage() {
                 sourceLanguageLabel={sourceLanguageLabel}
                 targetLanguageLabel={targetLanguageLabel}
                 onCancel={() => navigate(managePath)}
-                onSuccess={() => navigate(managePath)}
+                onCardCreated={() => navigate(managePath)}
             />
         </div>
     )

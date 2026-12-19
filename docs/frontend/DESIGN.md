@@ -173,7 +173,7 @@ contextual route rather than a shell destination.
   Open → Owner Deck Details; Create New Deck works for empty/populated lists.
   Owner Deck Details may show Enroll and Start Learning controls, including for
   an owner-private deck, but it must not show learning-progress counters.
-- Discover cards: title, owner identity, language pair, backend card count,
+- Discover and Creator Profile use `PublicDeckCard` from `entities/deck`. Profile omits the owner footer identity and uses a level-three title inside its public-decks section. Discover cards: title, owner identity, language pair, backend card count,
   Public/Enrolled indication and a link to Public Deck Details. The first
   response carries the full owner; replacing it with a compact owner shape is a
   follow-up. Public details offer Start Learning when the deck has cards; before
@@ -235,9 +235,7 @@ inside `AddCardForm`.
   Show submitted, saved and not-created counts; persisted cards and failures are
   separate groups without repeated per-row status badges. Show filters only for
   mixed results. Move focus to the announced result heading when generation
-  finishes, and keep View/Edit actions touch-sized. Retry-one and Retry-all
-  controls from the Stitch reference are intentionally deferred and tracked in
-  `docs/roadmap/current-sprint.md`.
+  finishes, and keep View/Edit actions touch-sized. Offer Retry on recoverable rows and Retry all failed for the recoverable subset. Keep results visible and disable retry controls while the request runs.
 - Successful AI output is save-first: there is no draft review. Runtime deck
   title, language pair and card content come from backend data, never prototype
   literals.

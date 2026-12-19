@@ -6,6 +6,7 @@ import { useGetCurrentUserQuery } from '@/entities/user'
 import {
     BulkGenerateCardsPanel,
     bulkGenerationDiscarded,
+    createBulkResultsNavigationState,
 } from '@/features/bulk-generate-cards'
 import { ApiErrorPresentation, Button, PageState, Skeleton } from '@/shared/ui'
 import styles from './bulk-generate-cards-page.module.css'
@@ -110,6 +111,7 @@ export function BulkGenerateCardsPage() {
     }
 
     const managePath = `/decks/${deckId}/manage`
+    const bulkResultsNavigationState = createBulkResultsNavigationState(deckId)
     const sourceLanguageLabel = getDeckLanguageLabel(deck.sourceLanguage)
     const targetLanguageLabel = getDeckLanguageLabel(deck.targetLanguage)
     const languagePair = `${sourceLanguageLabel} → ${targetLanguageLabel}`
@@ -162,10 +164,14 @@ export function BulkGenerateCardsPage() {
                 sourceLanguageLabel={sourceLanguageLabel}
                 targetLanguageLabel={targetLanguageLabel}
                 onViewCard={(card) =>
-                    navigate(`/decks/${deckId}/cards/${card.id}`)
+                    navigate(`/decks/${deckId}/cards/${card.id}`, {
+                        state: bulkResultsNavigationState,
+                    })
                 }
                 onEditCard={(card) =>
-                    navigate(`/decks/${deckId}/cards/${card.id}/edit`)
+                    navigate(`/decks/${deckId}/cards/${card.id}/edit`, {
+                        state: bulkResultsNavigationState,
+                    })
                 }
                 onBackToDeck={() => navigate(managePath)}
             />

@@ -4,9 +4,11 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -137,6 +139,36 @@ class DeckControllerTest {
         mockMvc.perform(get("/api/v1/decks/{id}", DECK_ID))
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.message", is("Access denied: private deck")));
+    }
+
+    // --- delete ---
+
+    @Test
+    void delete_shouldReturn204_whenServiceCompletes() throws Exception {
+        mockMvc.perform(delete("/api/v1/decks/{id}", DECK_ID))
+            .andExpect(status().isNoContent());
+
+        verify(deckService).delete(DECK_ID);
+    }
+
+    @Test
+    void delete_shouldReturn403_whenUserIsNotOwner() throws Exception {
+        doThrow(new AccessDeniedException("Access denied: not deck owner"))
+            .when(deckService).delete(DECK_ID);
+
+        mockMvc.perform(delete("/api/v1/decks/{id}", DECK_ID))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.message", is("Access denied: not deck owner")));
+    }
+
+    @Test
+    void delete_shouldReturn404_whenDeckDoesNotExist() throws Exception {
+        doThrow(new EntityNotFoundException("Deck not found: " + DECK_ID))
+            .when(deckService).delete(DECK_ID);
+
+        mockMvc.perform(delete("/api/v1/decks/{id}", DECK_ID))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.message", is("Deck not found: " + DECK_ID)));
     }
 
     // --- getPublicDecks ---

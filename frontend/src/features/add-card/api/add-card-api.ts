@@ -17,12 +17,12 @@ export const addCardApi = baseApi.injectEndpoints({
             }),
             // TODO: Patch the cached owner deck and visible collection card counts
             // from the returned card; keep Learning/Study invalidation server-authoritative.
-            invalidatesTags: (result, error, { deckId }) =>
+            invalidatesTags: (createdCard, error, { deckId }) =>
                 error
                     ? []
                     : [
                           { type: 'Deck', id: deckId },
-                          { type: 'Card', id: result?.id ?? 'LIST' },
+                          { type: 'Card', id: createdCard?.id ?? 'LIST' },
                           { type: 'LearningDeck', id: deckId },
                           { type: 'LearningDeck', id: 'LIST' },
                           { type: 'LearningProgress', id: 'LIST' },
@@ -38,12 +38,12 @@ export const addCardApi = baseApi.injectEndpoints({
                     body,
                 }),
                 // TODO: Apply the same targeted content-cache patch as addCard.
-                invalidatesTags: (result, error, { deckId }) =>
+                invalidatesTags: (createdCard, error, { deckId }) =>
                     error
                         ? []
                         : [
                               { type: 'Deck', id: deckId },
-                              { type: 'Card', id: result?.id ?? 'LIST' },
+                              { type: 'Card', id: createdCard?.id ?? 'LIST' },
                               { type: 'LearningDeck', id: deckId },
                               { type: 'LearningDeck', id: 'LIST' },
                               { type: 'LearningProgress', id: 'LIST' },

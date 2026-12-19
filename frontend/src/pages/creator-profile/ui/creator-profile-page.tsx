@@ -1,9 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import {
-    getDeckLanguageLabel,
-    type PublicDeckListResponseDto,
-    useGetCreatorPublicDecksQuery,
-} from '@/entities/deck'
+import { PublicDeckCard, useGetCreatorPublicDecksQuery } from '@/entities/deck'
 import { isUsernameSlug, useGetUserByUsernameQuery } from '@/entities/user'
 import { ApiErrorPresentation, Button, PageState, Skeleton } from '@/shared/ui'
 import styles from './creator-profile-page.module.css'
@@ -25,8 +21,8 @@ function CreatorProfileSkeleton() {
                 className={styles.deckGrid}
                 aria-label="Loading public decks"
             >
-                {[0, 1, 2].map((item) => (
-                    <div className={styles.deckSkeleton} key={item}>
+                {[0, 1, 2].map((skeletonIndex) => (
+                    <div className={styles.deckSkeleton} key={skeletonIndex}>
                         <Skeleton width="32%" />
                         <Skeleton width="72%" height={28} />
                         <Skeleton width="46%" />
@@ -63,42 +59,18 @@ function CreatorAvatar({
     )
 }
 
-function CreatorDeckItem({ deck }: { deck: PublicDeckListResponseDto }) {
-    const sourceLanguage = getDeckLanguageLabel(deck.sourceLanguage)
-    const targetLanguage = getDeckLanguageLabel(deck.targetLanguage)
-
-    return (
-        <Link
-            className={styles.deckCard}
-            to={`/decks/${deck.id}`}
-            aria-label={`Open ${deck.title}`}
-        >
-            <div className={styles.badges}>
-                <span className={styles.publicBadge}>Public</span>
-                {deck.isEnrolled && (
-                    <span className={styles.enrolledBadge}>Enrolled</span>
-                )}
-            </div>
-            <h3>{deck.title}</h3>
-            <p aria-label={`${sourceLanguage} to ${targetLanguage}`}>
-                {sourceLanguage} <span aria-hidden="true">→</span>{' '}
-                {targetLanguage}
-            </p>
-            <span className={styles.cardCount}>
-                {deck.cardCount} {deck.cardCount === 1 ? 'card' : 'cards'}
-            </span>
-        </Link>
-    )
-}
-
 export function CreatorProfilePage() {
     const { username: usernameParam } = useParams()
     const username = usernameParam ?? ''
-    const skip = !isUsernameSlug(username)
-    const profileQuery = useGetUserByUsernameQuery(username, { skip })
-    const decksQuery = useGetCreatorPublicDecksQuery(username, { skip })
+    const hasInvalidUsername = !isUsernameSlug(username)
+    const profileQuery = useGetUserByUsernameQuery(username, {
+        skip: hasInvalidUsername,
+    })
+    const publicDecksQuery = useGetCreatorPublicDecksQuery(username, {
+        skip: hasInvalidUsername,
+    })
 
-    if (skip) {
+    if (hasInvalidUsername) {
         return (
             <PageState
                 variant="error"
@@ -109,7 +81,7 @@ export function CreatorProfilePage() {
         )
     }
 
-    if (profileQuery.isLoading || decksQuery.isLoading) {
+    if (profileQuery.isLoading || publicDecksQuery.isLoading) {
         return <CreatorProfileSkeleton />
     }
 
@@ -155,29 +127,34 @@ export function CreatorProfilePage() {
                         <p className={styles.eyebrow}>Shared for learning</p>
                         <h2 id="public-decks-title">Public decks</h2>
                     </div>
-                    {!decksQuery.error && decksQuery.data ? (
-                        <span>{decksQuery.data.length} decks</span>
+                    {!publicDecksQuery.error && publicDecksQuery.data ? (
+                        <span>{publicDecksQuery.data.length} decks</span>
                     ) : null}
                 </header>
 
-                {decksQuery.error ? (
+                {publicDecksQuery.error ? (
                     <ApiErrorPresentation
-                        error={decksQuery.error}
+                        error={publicDecksQuery.error}
                         mode="page"
                         title="Could not load public decks"
                         action={
                             <Button
                                 variant="secondary"
-                                onClick={() => decksQuery.refetch()}
+                                onClick={() => publicDecksQuery.refetch()}
                             >
                                 Try again
                             </Button>
                         }
                     />
-                ) : decksQuery.data?.length ? (
+                ) : publicDecksQuery.data?.length ? (
                     <div className={styles.deckGrid}>
-                        {decksQuery.data.map((deck) => (
-                            <CreatorDeckItem deck={deck} key={deck.id} />
+                        {publicDecksQuery.data.map((deck) => (
+                            <PublicDeckCard
+                                showOwner={false}
+                                headingLevel={3}
+                                deck={deck}
+                                key={deck.id}
+                            />
                         ))}
                     </div>
                 ) : (

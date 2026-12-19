@@ -1,11 +1,13 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { HttpResponse, http } from 'msw'
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { renderWithProviders } from '@/app/test'
+import type { CardResponseDto } from '@/entities/card'
 import type { DeckDetailsResponseDto } from '@/entities/deck'
 import type { UserResponseDto } from '@/entities/user'
+import { getBulkResultsReturnPath } from '@/features/bulk-generate-cards'
 import { baseApi, setToken } from '@/shared/api'
 import { server } from '@/shared/lib/test'
 import { BulkGenerateCardsPage } from './bulk-generate-cards-page'
@@ -37,12 +39,45 @@ const deck: DeckDetailsResponseDto = {
     cards: [],
 }
 
+const createdCard: CardResponseDto = {
+    id: 91,
+    deckId: 12,
+    title: 'Ephemeral',
+    definition: 'Lasting for a very short time.',
+    translation: 'Efímero',
+    synonyms: ['fleeting'],
+    examples: ['The moment was ephemeral.'],
+    createdAt: '2026-09-09T10:00:00Z',
+    updatedAt: '2026-09-09T10:00:00Z',
+}
+
+function CardDestination({ title }: { title: string }) {
+    const location = useLocation()
+    const { deckId } = useParams()
+    const returnPath = getBulkResultsReturnPath(location.state, Number(deckId))
+
+    return (
+        <>
+            <h1>{title}</h1>
+            <p>{returnPath ?? 'Missing return context'}</p>
+        </>
+    )
+}
+
 function renderPage() {
     return renderWithProviders(
         <Routes>
             <Route
                 path="/decks/:deckId/cards/bulk"
                 element={<BulkGenerateCardsPage />}
+            />
+            <Route
+                path="/decks/:deckId/cards/:cardId"
+                element={<CardDestination title="Card details destination" />}
+            />
+            <Route
+                path="/decks/:deckId/cards/:cardId/edit"
+                element={<CardDestination title="Card editor destination" />}
             />
         </Routes>,
         { route: '/decks/12/cards/bulk' },
@@ -86,6 +121,42 @@ describe('BulkGenerateCardsPage', () => {
         ).toHaveAttribute('href', '/decks/12/cards/new')
     })
 
+    it.each([
+        ['View', 'Card details destination'],
+        ['Edit', 'Card editor destination'],
+    ])(
+        'preserves bulk results context when opening a generated card through %s',
+        async (action, destination) => {
+            server.use(
+                http.post('http://localhost/api/v1/card-generations/bulk', () =>
+                    HttpResponse.json(
+                        { created: [createdCard], failed: [] },
+                        { status: 201 },
+                    ),
+                ),
+            )
+            const user = userEvent.setup()
+            renderPage()
+
+            await user.type(
+                await screen.findByRole('textbox', {
+                    name: 'Words or phrases in Spanish',
+                }),
+                'Ephemeral',
+            )
+            await user.click(
+                screen.getByRole('button', { name: 'Generate 1 card' }),
+            )
+            await screen.findByRole('heading', { name: '1 card created' })
+            await user.click(screen.getByRole('button', { name: action }))
+
+            expect(
+                await screen.findByRole('heading', { name: destination }),
+            ).toBeInTheDocument()
+            expect(screen.getByText('/decks/12/cards/bulk')).toBeInTheDocument()
+        },
+    )
+
     it("does not expose bulk generation for another user's deck", async () => {
         server.use(
             http.get('http://localhost/api/v1/decks/12', () =>
@@ -116,9 +187,9 @@ describe('BulkGenerateCardsPage', () => {
         })
 
         await user.type(input, 'Ephemeral')
-        expect(store.getState().bulkGeneration.byDeckId[12]?.draft).toBe(
-            'Ephemeral',
-        )
+        expect(
+            store.getState().bulkGeneration.byDeckId[12]?.rawTitlesText,
+        ).toBe('Ephemeral')
 
         server.use(
             http.get('http://localhost/api/v1/decks/12', () =>
@@ -128,7 +199,9 @@ describe('BulkGenerateCardsPage', () => {
                 ),
             ),
         )
-        store.dispatch(baseApi.util.resetApiState())
+        act(() => {
+            store.dispatch(baseApi.util.resetApiState())
+        })
 
         expect(
             await screen.findByRole('heading', {
@@ -148,9 +221,9 @@ describe('BulkGenerateCardsPage', () => {
         })
 
         await user.type(input, 'Ephemeral')
-        expect(store.getState().bulkGeneration.byDeckId[12]?.draft).toBe(
-            'Ephemeral',
-        )
+        expect(
+            store.getState().bulkGeneration.byDeckId[12]?.rawTitlesText,
+        ).toBe('Ephemeral')
 
         server.use(
             http.get('http://localhost/api/v1/decks/12', () =>
@@ -160,7 +233,9 @@ describe('BulkGenerateCardsPage', () => {
                 }),
             ),
         )
-        store.dispatch(baseApi.util.resetApiState())
+        act(() => {
+            store.dispatch(baseApi.util.resetApiState())
+        })
 
         expect(
             await screen.findByRole('heading', { name: 'Owner access only' }),

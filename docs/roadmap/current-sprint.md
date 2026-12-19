@@ -144,48 +144,140 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
   локальном рабочем дереве: hosted
   [PR](https://github.com/troloko8/ll-helper/actions/runs/41607400596) и
   [master](https://github.com/troloko8/ll-helper/actions/runs/41864798148).
-- [ ] Очистить обязательный frontend test run от известных неожиданных
+- [x] Очистить обязательный frontend test run от известных неожиданных
   `stderr`-предупреждений: добавить отсутствующие MSW handlers для
   `GET /api/v1/learning/decks` в onboarding error-сценариях, корректно ожидать
   асинхронные обновления `RouterProvider`/`BulkGenerateCardsPage` через RTL и
   устранить предупреждение о отсутствующем `HydrateFallback` в router error
   test setup. Критерий закрытия: `npm run test:run` проходит без этих
   предупреждений и без blanket-подавления `console`.
-- [ ] После CI закрыть остатки аудита без нового product scope: подготовить
-  required PR/checks для `master` (применять только после согласования), убрать
-  frontend warnings, проверить сценарии из §§5.1/6 и disabled rate-limiter test,
-  синхронизировать §4.5; CI artifacts оценить без повышения bundle budgets.
-  Повторно пройти все frontend/backend/agent-context/nginx gates.
+#### Остатки Sprint 2.1 audit после CI
+
+Выполнено: required PR/checks для `master` подтверждены hosted PR и master CI
+выше; известные frontend test warnings устранены отдельным пунктом выше.
+Оставшиеся пункты закрывать по одному, с отдельным PR и evidence:
+
+- [x] Разобрать отключённый `reset_shouldClearBucket_whenCalled`: ручной сброс
+  bucket не входит в действующий контракт и не используется production-кодом;
+  фиктивный тест удалён без нового API. Evidence: оставшиеся unit tests
+  `UserRateLimiterTest`, `backend verify` и полный `check-all.sh`.
+- [x] Синхронизировать текущие статусы §4.5: architecture, backend inventory и
+  integration map согласованы с DECK-07, LEARN-07, CARD-02 и текущими flows;
+  исторические статусы явно отделены. Evidence: существующие Postman requests
+  для creator/progress/bulk не требуют изменения API; agent-context validator.
+- [x] Добавить GitHub Actions Job Summary для CI до решения об artifacts:
+  показывать результаты frontend/backend tests и фактические bundle sizes рядом
+  с действующими budgets, включая полезную сводку при падении соответствующего
+  шага. Не менять тестовые требования и bundle budgets. Evidence: читаемые
+  summaries в [PR](https://github.com/troloko8/ll-helper/actions/runs/49847098300),
+  на [master](https://github.com/troloko8/ll-helper/actions/runs/49847512135) и
+  в [контрольном красном запуске](https://github.com/troloko8/ll-helper/actions/runs/49775754410).
+- [x] Принять политику CI artifacts отдельно: оценить полезность отчётов,
+  retention и стоимость хранения без повышения bundle budgets. Evidence:
+  записанное решение; при выборе artifacts — hosted CI с отчётами об упавших
+  тестах. Принята [политика хранения на 14 дней](../testing/testing-strategy.md).
+  В [красном CI](https://github.com/troloko8/ll-helper/actions/runs/49775754410)
+  проверены SHA-256 обоих ZIP и элементы failure в XML. Vitest указал
+  `reports a controlled test failure when the CI probe is enabled`,
+  Surefire — `summaryProbe_shouldFail_whenEnabled`.
+- [x] Проверить автоматическое покрытие существующих сценариев §§5.1/6 без
+  нового E2E framework и product scope. Evidence: матрица сценарий → тест,
+  focused regression tests для подтверждённых пробелов и список того, что
+  остаётся для ручной проверки.
+- [x] Пройти ручную desktop/mobile регрессию §6 на чистых данных. Evidence:
+  браузер, viewport, тестовые пользователи, фактические результаты сценариев;
+  каждый найденный дефект — отдельный цикл исправления и повторный проход.
+- [x] Финально закрыть audit после предыдущих пунктов: повторить полный
+  `bash scripts/check-all.sh`, подтвердить required checks и контрольный CI
+  на `master`, затем обновить соответствующие Done Criteria. Evidence: ссылки
+  на проверки и результаты ручной регрессии в §6. После слияния
+  [PR с браузерной проверкой](https://github.com/troloko8/ll-helper/pull/10)
+  полный локальный gate прошёл в отдельном чистом клоне `072ff48` с Node 24
+  и Java 21: 376 frontend-тестов, 215 backend-тестов, bundle budgets,
+  валидатор agent-context и nginx. Все четыре обязательных job прошли в
+  [PR CI](https://github.com/troloko8/ll-helper/actions/runs/49855194918) и
+  [контрольном master CI](https://github.com/troloko8/ll-helper/actions/runs/49855765952).
+
+**Матрица существующих сценариев §§5.1 и 6**
+
+| Сценарий | Автоматическая проверка | Что подтвердить в браузере |
+|---|---|---|
+| Editors: изменение, валидация, отправка, удаление, чужой контент | `edit-card-page.test.tsx`, `edit-deck-page.test.tsx`: блокировка при сохранении, ошибки полей, отмена, подтверждение перед запросом, запрет действий для чужого объекта | Доступность действий и диалога на двух ширинах |
+| Discover → Public Deck → Creator | `discover-page.test.tsx`: загрузка, пустой поиск и retry. `app/router/router.test.tsx`: открытие колоды, переход по username, повтор загрузки профиля после 503 и Back к колоде | Поиск, прямой URL и перезагрузка профиля |
+| Enrollment и Progress | `public-deck-details-page.test.tsx`: подтверждённый и неподтверждённый 409. `progress-page.test.tsx`: счётчики, ссылка на колоду, loading/empty/retry | Две сессии, фактические данные Progress и обработка конфликта |
+| Enrollment → новые manual/single-AI/bulk-AI карточки → Study/Progress | `add-card-form.test.tsx`, `CardServiceImplTest`: создание и частичный успех. `LearningRepositoryTest.insertMissingForActiveEnrollments_shouldCreateNewProgressIdempotently`: NEW, Study, агрегаты, повтор без дубликатов | Пройти цепочку с автором и учеником через реальный API |
+| Bulk Results и возврат из View/Edit | `bulk-generate-cards-panel.test.tsx`: смешанный результат и возврат после навигации. `card-details-page.test.tsx`, `edit-card-page.test.tsx`: Back/Save/Cancel и безопасный прямой вход | Refresh, история браузера, видимость результата на mobile |
+| Desktop/mobile навигация | `app-shell.test.tsx`: активный раздел, переход и сворачивание меню. `router.test.tsx`: прямой вход в Progress и редакторы | Полная цепочка §6, расположение и доступность контролов |
+
+Тесты страниц и компонентов находятся в `frontend/src`, сервисов и репозиториев —
+в `backend/src/test/java`. Регрессия относится к реализованным сценариям.
+Серверная отмена остаётся
+отдельной задачей §5.1.
+
+**Порядок выполнения четырёх задач аудита**
+
+1. Подтвердить Job Summary и политику artifacts в одном PR. Сопоставить красные
+   jobs с проваленными тестами в ZIP, проверить отчёты зелёных PR и master.
+2. Для каждого существующего сценария §§5.1/6 зафиксировать действие, ожидаемый
+   результат, путь к тесту и проверяемое утверждение. Для пробелов добавить
+   минимальные регрессионные тесты и выполнить их. Визуальные состояния,
+   требующие браузера, передать в список ручного прохода.
+3. Поднять локальное приложение с изолированными тестовыми данными. Выполнить
+   цепочки §6 на desktop и mobile, записать браузер, размеры viewport, роли,
+   ожидаемый и фактический результат. Для каждого дефекта воспроизвести сбой,
+   исправить его, проверить тестом и повторить затронутый маршрут.
+4. Сверить матрицу и ручные результаты, выполнить полный локальный gate на
+   чистом checkout, проверить обязательные checks и контрольный запуск master.
+   Отметить только подтверждённые критерии с привязкой к коммиту и запуску.
+
+Для каждой задачи выполнить локальные проверки и `bash scripts/check-all.sh`,
+проверить diff, отправить отдельную ветку, открыть PR и дождаться CI последнего
+коммита. При ошибке сопоставить Summary, логи и XML того же запуска, устранить
+причину и повторить локальную и hosted проверки. После зелёного CI и обязательных ревью слить PR,
+проверить CI на master и перейти к следующей задаче от этого коммита.
+
+Остановить текущую сессию через 30 минут от старта, включая ожидание CI.
+Другие основания остановки — все четыре задачи подтверждены, требуется решение
+владельца о продуктовом поведении или действиях с реальными данными,
+либо необходимый доступ или сервис недоступен после диагностики. При остановке
+записать ветку, PR, последний результат и ближайшее незавершённое действие.
 
 #### 4.5 Документальная консистентность
 
-- [ ] Обновить implemented scope и дату в
+- [x] Обновить implemented scope и дату в
   `docs/architecture/current-architecture.md`: отразить aggregate Progress,
   Creator Profile, Discover contract и bulk AI partial-result flow.
-- [ ] Синхронизировать current summary/discrepancy sections
+- [x] Синхронизировать current summary/discrepancy sections
   `BACKEND_CONTRACT_INVENTORY.md` с реализованными DECK-07, LEARN-07 и
   CARD-02; не оставлять их одновременно implemented и missing/open.
-- [ ] В `FRONTEND_INTEGRATION_MAP.md` сохранить historical snapshot только с
+- [x] В `FRONTEND_INTEGRATION_MAP.md` сохранить historical snapshot только с
   однозначной маркировкой. Текущий статус G-07/G-09/G-10 и Creator/Profile,
   Progress, bulk AI должен читаться без обращения к противоречащим summary.
-- [ ] После lifecycle, username, progress-provisioning или bootstrap изменений
+- [x] После lifecycle, username, progress-provisioning или bootstrap изменений
   синхронно обновить соответствующего нормативного владельца, Postman и
   integration docs по repository routing rules.
+
+| Сценарий | Реализация и регрессия | Документ и запрос |
+|---|---|---|
+| Удаление Deck/Card | `DeckServiceImpl.delete`, `CardServiceImpl.delete`; обе ветки в `DeckServiceImplTest` и `CardServiceImplTest` | [Политика сохранения learner data](../database/relationships.md), [DECK-05 и CARD-06](../frontend/integration/BACKEND_CONTRACT_INVENTORY.md); Postman Cleanup → Delete Deck / Delete Card |
+| Username и Creator Profile | `UsernameSlug`, `UsernameSlugTest`, `DeckControllerTest.getCreatorPublicDecks_shouldDecodeValidEncodedSlug`, `router.test.tsx` | [Маршрут /creators/:username](../frontend/integration/FRONTEND_INTEGRATION_MAP.md), USER-03 и DECK-07; Postman передаёт `encodedTestUsername` в оба запроса |
+| Карточка после enrollment | `CardServiceImpl` вызывает `ActiveEnrollmentCardProgressProvisioner`; `LearningRepositoryTest.insertMissingForActiveEnrollments_shouldCreateNewProgressIdempotently` | [Создание NEW progress](../features/learning-flow.md); результат доступен через Postman Get Learning Deck Details |
+| Bootstrap | [bootstrapSession](../../frontend/src/app/session-bootstrap.ts) и [тесты success, 404, 401, network/5xx и retry](../../frontend/src/app/session-bootstrap.test.ts) | [Состояния сессии](../frontend/integration/FRONTEND_INTEGRATION_MAP.md), USER-07; Postman GET /users/me |
 
 ### 5. Оставшаяся интеграция и cleanup
 
 #### 5.1 Интеграционные задачи
 
-- [ ] Сохранять контекст bulk Results при переходе к созданной карточке через
+- [x] Сохранять контекст bulk Results при переходе к созданной карточке через
   View или Edit: возврат должен вести к результатам генерации текущей колоды,
   включая переходы после Save/Cancel, а прямое открытие Card Details/Edit должно
   безопасно возвращать к deck. Добавить regression tests для обоих сценариев.
-- [ ] Добавить Retry для одного failed title и Retry all failed в bulk results,
+- [x] Добавить Retry для одного failed title и Retry all failed в bulk results,
   уважая `inputIndex`, `code`, `message` и `retryable`.
 - [ ] Cancel для bulk generation добавлять только вместе с backend-контрактом,
   который реально останавливает серверную работу; frontend abort не считать
   cancellation.
-- [ ] Устранить дублирование карточки публичной колоды между Discover и Creator
+- [x] Устранить дублирование карточки публичной колоды между Discover и Creator
   Profile: вынести общую `PublicDeckCard` в `entities/deck/ui` с булевым
   `showOwner`, едиными Public/Enrolled badges, языками, card count, detail-link,
   стилями и тестами; page-specific grid и request states оставить в страницах.
@@ -215,20 +307,20 @@ Redux actions и их consumers обновлять атомарно.
 
 **Frontend**
 
-1. [ ] Bulk Card Generation — `features/bulk-generate-cards` и связанные page
+1. [x] Bulk Card Generation — `features/bulk-generate-cards` и связанные page
    tests: уточнить `draft`, `parsed`, `text`, `line`, `seen`, `result`, props,
    actions и boolean-предикаты. Различать индекс исходной строки и индекс
    отправленного элемента; серверный `inputIndex` не менять. Сохранить per-deck
    state, защиту от stale `requestId` и результаты при route navigation.
-2. [ ] Add/Edit Card — `features/add-card`, `features/edit-card`,
+2. [x] Add/Edit Card — `features/add-card`, `features/edit-card`,
    `entities/card` и связанные страницы: проверить форму, normalization и
    callbacks; уточнить `applied`, локальные `response`, `value`, `item` и их
    смысловые аналоги, не меняя wire DTO и валидацию.
-3. [ ] Create/Edit Deck и Deck Details — `features/create-deck`,
+3. [x] Create/Edit Deck и Deck Details — `features/create-deck`,
    `features/edit-deck`, `entities/deck`, owner/public deck pages: проверить
    form state, visibility, callbacks и имена результатов. Сохранить внешние
    `isPublic`, `enrolled` и параметры API.
-4. [ ] Discover, Created и Creator Profile — `pages/discover`, `pages/created`,
+4. [x] Discover, Created и Creator Profile — `pages/discover`, `pages/created`,
    `pages/creator-profile`: проверить search/filter/sort/pagination и имена
    элементов; уточнить локальные `draft`, `value`, `item`, `filtered`, не меняя
    URL search params и API-поля. Согласовать работу с отдельной задачей об общей
@@ -291,16 +383,29 @@ Redux actions и их consumers обновлять атомарно.
 
 ### 6. Ручная desktop/mobile регрессия
 
-- [ ] На чистых данных пройти desktop и mobile цепочку:
+- [x] На чистых данных пройти desktop и mobile цепочку:
   Editors → Discover → Creator Profile → Progress → Bulk AI.
-- [ ] Проверить loading, empty/no-results, API error/retry, validation,
+- [x] Проверить loading, empty/no-results, API error/retry, validation,
   submitting, conflict, ownership и destructive confirmation states.
-- [ ] Отдельно проверить enrollment → последующее manual/single-AI/bulk-AI
+- [x] Отдельно проверить enrollment → последующее manual/single-AI/bulk-AI
   добавление карточек → появление карточек в Study и Progress.
-- [ ] Проверить refresh/direct-entry/back-navigation для Creator Profile,
+- [x] Проверить refresh/direct-entry/back-navigation для Creator Profile,
   Card Details/Edit и bulk Results.
-- [ ] Записать проверенные браузеры/viewports и найденные исключения в sprint
+- [x] Записать проверенные браузеры/viewports и найденные исключения в sprint
   evidence; непроверенное поведение не отмечать завершённым.
+
+Проверено 16 декабря 2026 на `0cad915`: встроенный Chromium, production-сборка,
+1440×900 и 390×844 CSS px. Отдельный пустой PostgreSQL 16 прошёл Liquibase.
+Тестовые профили — `audit_owner` (автор), `audit_reader` (ученик) и
+`audit_late` (создан при проверке retry).
+
+| Проход | Фактический результат |
+|---|---|
+| Editors → Discover → Creator → Progress → Bulk AI | В обоих размерах все пять экранов открылись. На каждом экране ширина содержимого совпала с шириной области прокрутки. На mobile работала нижняя навигация. |
+| Состояния | До зачисления Learning показал загрузку и пустой список. Поиск без совпадений вернул No matching decks. После 404 профиля действие Try again загрузило созданного автора. Конкурентное зачисление до нажатия Enroll вызвало конфликт, UI сверил состояние и оставил Start Learning. |
+| Редакторы | Колода, созданная через UI и переименованная в UI audit updated, сохранила имя после refresh и появилась в Discover. Пустая форма показала ошибки названия и перевода. Во время AI-запроса поля и кнопки блокировались. Прямой вход ученика в чужой редактор показал Owner access only. Cancel закрыл диалог удаления и сохранил карточку. После подтверждения отдельная тестовая карточка исчезла из инвентаря. |
+| Enrollment → пополнение → Study и Progress | В момент зачисления была одна карточка. Автор добавил dos вручную, tres через single-AI, cuatro и cinco в двух bulk-запросах. Ученику Progress показал Total 5 и New 5. В Learning Details появились все пять названий. В Study все пять ответов приняты и сессия завершена. |
+| Навигация и обновление | Профиль автора открылся напрямую, после refresh и через ссылку колоды. Back вернул к колоде. Прямой вход в Card Details/Edit вернул в обычный маршрут колоды/карточки. Из Bulk Results действия View/Back и Edit/Save/Cancel вернули сохранённый результат, как и браузерный Back. Полная перезагрузка очищала runtime-состояние bulk согласно [контракту](../features/ai-generation-flow.md), созданные карточки сохранялись. |
 
 ## ✅ Критерии завершения Sprint 2.1
 
@@ -308,13 +413,13 @@ Redux actions и их consumers обновлять атомарно.
   проверены, либо явно исключены отдельным продуктовым решением.
 - [ ] Все основные frontend-маршруты доступны через видимую навигацию и имеют
   адаптивное поведение, loading/empty/error states и честный API-контракт.
-- [ ] Создание и редактирование колод/карточек, Discover, Creator Profile,
+- [x] Создание и редактирование колод/карточек, Discover, Creator Profile,
   aggregate Progress и Study работают как цельный пользовательский продукт.
-- [ ] Все пункты Sprint 2.1 integration/stability gate закрыты: learning data
+- [x] Все пункты Sprint 2.1 integration/stability gate закрыты: learning data
   согласованы, bootstrap имеет terminal/retryable outcomes, lifecycle и username
   contracts приняты, quality gates воспроизводятся в CI, нормативные документы
   синхронизированы.
-- [ ] Автоматические проверки и ручная desktop/mobile регрессия проходят на
+- [x] Автоматические проверки и ручная desktop/mobile регрессия проходят на
   чистом checkout; frontend/backend/nginx/agent-context jobs зелёные в CI.
 - [ ] После закрытия спринта отдельно решено, нужен ли публичный release gate;
   незавершённый deployment не мешает закрытию Sprint 2.1.

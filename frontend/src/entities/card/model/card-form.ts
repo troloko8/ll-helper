@@ -14,14 +14,15 @@ export const CARD_LIMITS = {
 const synonymListSchema = z
     .string()
     .refine(
-        (value) =>
-            parseSynonyms(value).length <= CARD_LIMITS.SYNONYMS_MAX_COUNT,
+        (synonymsText) =>
+            parseSynonyms(synonymsText).length <=
+            CARD_LIMITS.SYNONYMS_MAX_COUNT,
         `Add at most ${CARD_LIMITS.SYNONYMS_MAX_COUNT} synonyms`,
     )
     .refine(
-        (value) =>
-            parseSynonyms(value).every(
-                (item) => item.length <= CARD_LIMITS.SYNONYM_MAX_LENGTH,
+        (synonymsText) =>
+            parseSynonyms(synonymsText).every(
+                (synonym) => synonym.length <= CARD_LIMITS.SYNONYM_MAX_LENGTH,
             ),
         `Each synonym must be at most ${CARD_LIMITS.SYNONYM_MAX_LENGTH} characters`,
     )
@@ -81,15 +82,17 @@ export interface CardRequestDto {
     translation: string
 }
 
-export function parseSynonyms(value: string): string[] {
-    return value
+export function parseSynonyms(synonymsText: string): string[] {
+    return synonymsText
         .split(',')
-        .map((item) => item.trim())
+        .map((synonym) => synonym.trim())
         .filter(Boolean)
 }
 
 export function parseExamples(examples: CardFormValues['examples']): string[] {
-    return examples.map(({ value }) => value.trim()).filter(Boolean)
+    return examples
+        .map(({ value: exampleText }) => exampleText.trim())
+        .filter(Boolean)
 }
 
 export function cardFormValuesToRequest(
@@ -115,7 +118,7 @@ export function cardToFormValues(card: CardResponseDto): CardFormValues {
         synonyms: card.synonyms?.join(', ') ?? '',
         examples:
             card.examples && card.examples.length > 0
-                ? card.examples.map((value) => ({ value }))
+                ? card.examples.map((exampleText) => ({ value: exampleText }))
                 : [{ value: '' }],
     }
 }

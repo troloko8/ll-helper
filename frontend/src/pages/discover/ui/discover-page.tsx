@@ -10,12 +10,12 @@ export function DiscoverPage() {
     const query = useGetPublicDecksInfiniteQuery(params.query)
 
     const decks = query.data?.pages.flatMap((page) => page.items) ?? []
-    const total = query.data?.pages[0]?.totalElements ?? 0
+    const totalMatchingDecks = query.data?.pages[0]?.totalElements ?? 0
 
     // TODO: After upgrading Redux Toolkit, use query.isFetchNextPageError once
     // generated React infinite-query hooks expose it in their public result type.
     const isNextPageError = query.isError && query.direction === 'forward'
-    const refreshError =
+    const isRefreshError =
         query.isError && Boolean(query.data) && !isNextPageError
 
     const { fetchNextPage } = query
@@ -37,14 +37,14 @@ export function DiscoverPage() {
             />
             <DiscoverResults
                 decks={decks}
-                total={total}
+                total={totalMatchingDecks}
                 hasActiveFilters={params.hasActiveFilters}
                 error={query.error}
                 isLoading={query.isLoading}
                 isError={query.isError}
                 isInitialError={query.isError && !query.data}
                 isNextPageError={isNextPageError}
-                isRefreshError={refreshError}
+                isRefreshError={isRefreshError}
                 hasNextPage={query.hasNextPage}
                 isFetchingNextPage={query.isFetchingNextPage}
                 onRetry={query.refetch}

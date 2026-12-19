@@ -27,3 +27,5 @@ reports/
 # Generated CI reports
 /ci-bundle-metrics.json
 /ci-vitest.xml
+ci-vitest.xml
+ci-bundle-metrics.json

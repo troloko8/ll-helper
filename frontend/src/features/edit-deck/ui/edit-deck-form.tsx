@@ -34,15 +34,15 @@ function applyFieldErrors(
     error: unknown,
     setError: UseFormSetError<DeckFormValues>,
 ) {
-    const errors = getApiFieldErrors(error)
-    let applied = false
+    const fieldErrors = getApiFieldErrors(error)
+    let hasFieldErrors = false
     for (const field of DECK_FIELDS) {
-        if (errors[field]) {
-            setError(field, { type: 'server', message: errors[field] })
-            applied = true
+        if (fieldErrors[field]) {
+            setError(field, { type: 'server', message: fieldErrors[field] })
+            hasFieldErrors = true
         }
     }
-    return applied
+    return hasFieldErrors
 }
 
 interface EditDeckFormProps {
@@ -62,7 +62,7 @@ export function EditDeckForm({
 }: EditDeckFormProps) {
     const [submitError, setSubmitError] = useState<unknown>()
     const [deleteError, setDeleteError] = useState<unknown>()
-    const [confirmingDelete, setConfirmingDelete] = useState(false)
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
     const [updateDeck, updateState] = useUpdateDeckMutation()
     const [deleteDeck, deleteState] = useDeleteDeckMutation()
     const {
@@ -175,7 +175,7 @@ export function EditDeckForm({
                         <Button
                             type="button"
                             variant="danger"
-                            onClick={() => setConfirmingDelete(true)}
+                            onClick={() => setIsDeleteDialogOpen(true)}
                         >
                             Delete deck
                         </Button>
@@ -199,7 +199,7 @@ export function EditDeckForm({
                 </fieldset>
             </form>
             <ConfirmationDialog
-                open={confirmingDelete}
+                open={isDeleteDialogOpen}
                 title="Delete this deck?"
                 description="This removes the deck and its cards from the app. Existing learner progress is preserved, but you cannot undo this action."
                 confirmLabel="Delete deck"
@@ -215,7 +215,7 @@ export function EditDeckForm({
                     ) : undefined
                 }
                 onCancel={() => {
-                    setConfirmingDelete(false)
+                    setIsDeleteDialogOpen(false)
                     setDeleteError(undefined)
                 }}
                 onConfirm={() => void handleDelete()}

@@ -130,6 +130,102 @@ describe('BulkGenerateCardsPanel', () => {
         expect(callbacks.onBackToDeck).toHaveBeenCalledOnce()
     })
 
+    it.each(['all', 'single', 'request error'])(
+        'retries %s with request-local indices',
+        async (mode) => {
+            const requests: unknown[] = []
+            const initial = {
+                created: [createdCard],
+                failed: [
+                    failedLuminous,
+                    {
+                        ...failedLuminous,
+                        inputIndex: 2,
+                        title: 'Fixed',
+                        retryable: false,
+                    },
+                    { ...failedLuminous, inputIndex: 3, title: 'Later' },
+                ],
+            }
+            server.use(
+                http.post('*/card-generations/bulk', async ({ request }) => {
+                    requests.push(await request.json())
+                    if (requests.length === 1)
+                        return HttpResponse.json(initial, { status: 201 })
+                    await delay(50)
+                    if (mode === 'request error')
+                        return new HttpResponse(null, { status: 503 })
+                    return HttpResponse.json(
+                        {
+                            created: [secondCreatedCard],
+                            failed:
+                                mode === 'all'
+                                    ? [
+                                          {
+                                              ...failedLuminous,
+                                              inputIndex: 1,
+                                              title: 'Later',
+                                              message: 'Still unavailable',
+                                          },
+                                      ]
+                                    : [],
+                        },
+                        { status: 201 },
+                    )
+                }),
+            )
+            renderPanel()
+            const user = userEvent.setup()
+            fireEvent.change(screen.getByRole('textbox'), {
+                target: {
+                    value: 'Ephemeral\n\nephemeral\nLuminous\nFixed\nLater',
+                },
+            })
+            await user.click(
+                screen.getByRole('button', { name: 'Generate 4 cards' }),
+            )
+            expect(
+                screen.queryByRole('button', { name: 'Retry Fixed' }),
+            ).not.toBeInTheDocument()
+            const retry = await screen.findByRole('button', {
+                name: mode === 'all' ? 'Retry all failed' : 'Retry Luminous',
+            })
+            await user.dblClick(retry)
+            if (mode === 'request error') {
+                expect(await screen.findByRole('alert')).toHaveTextContent(
+                    'Previous results',
+                )
+                expect(
+                    screen.getByRole('button', { name: 'Retry Luminous' }),
+                ).toBeEnabled()
+            } else {
+                expect(
+                    await screen.findByText('Светящийся'),
+                ).toBeInTheDocument()
+            }
+            if (mode === 'all')
+                expect(
+                    screen.getByText('Still unavailable'),
+                ).toBeInTheDocument()
+            expect(requests).toEqual([
+                {
+                    deckId: 12,
+                    titles: ['Ephemeral', 'Luminous', 'Fixed', 'Later'],
+                },
+                {
+                    deckId: 12,
+                    titles:
+                        mode === 'all' ? ['Luminous', 'Later'] : ['Luminous'],
+                },
+            ])
+            expect(
+                screen
+                    .getAllByRole('listitem')
+                    .map((row) => row.querySelector('strong')?.textContent),
+            ).toEqual(['Ephemeral', 'Luminous', 'Fixed', 'Later'])
+        },
+    )
+
     it('collapses long previews and does not report zero duplicates', async () => {
         renderPanel()
         const user = userEvent.setup()
@@ -445,7 +541,9 @@ describe('BulkGenerateCardsPanel', () => {
         ).toBeInTheDocument()
 
         finishRequest?.()
-        await router.navigate('/')
+        await act(async () => {
+            await router.navigate('/')
+        })
 
         expect(
             await screen.findByRole('heading', { name: '1 card created' }),

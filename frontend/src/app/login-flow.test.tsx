@@ -81,6 +81,11 @@ describe('Login orchestration', () => {
         await waitFor(() => {
             expect(router.state.location.pathname).toBe('/learning')
         })
+        expect(
+            await screen.findByRole('heading', {
+                name: 'No learning decks yet',
+            }),
+        ).toBeInTheDocument()
         expect(getToken()).toBe('login-token')
     })
 
@@ -104,6 +109,11 @@ describe('Login orchestration', () => {
         await waitFor(() => {
             expect(router.state.location.pathname).toBe('/learning')
         })
+        expect(
+            await screen.findByRole('heading', {
+                name: 'No learning decks yet',
+            }),
+        ).toBeInTheDocument()
         expect(
             userApi.endpoints.getCurrentUser.select()(store.getState()).data,
         ).toEqual(currentUser)

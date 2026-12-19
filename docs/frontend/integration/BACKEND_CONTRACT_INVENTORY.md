@@ -4,6 +4,7 @@
 > **Scope:** Documentation/analysis only. No frontend runtime code, no backend runtime code, no DTOs/endpoints/routes/components, no Stitch changes.
 > **Date:** 2026-08-30
 > **Repository baseline:** G-06 Learning Decks implementation state documented on 2026-08-30.
+> **Current contract status reviewed:** 2026-12-13. The original Phase 0.4A baseline counts in §3 are historical; §4 and §§8–12 reflect subsequent implemented contracts.
 > **Lifecycle (recorded Phase 0.4C):** This document stays active as the repository-grounded HTTP-contract snapshot until OpenAPI adoption (`backend/IMPROVEMENTS.md` § Documentation). After OpenAPI is adopted, it reduces to security semantics, integration warnings, and known gaps; the generated contract detail moves to OpenAPI. OpenAPI adoption itself is out of scope for Level 1/Phase 0.4C. Screen-specific vertical-implementation vs. public-deployment/security blocker categorization for the gaps below is owned by `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` §0.4, not duplicated here.
 
 ## 1. Method and source precedence
@@ -26,6 +27,9 @@ Every row in the tables below traces to a repository path. No endpoint is marked
 | **unclear** | Behavior cannot be fully resolved from code/tests/migrations alone (see §10 Unresolved Questions). |
 
 ## 3. Recalculated baselines
+
+The expected/recalculated comparison below records the original Phase 0.4A
+inventory. Use the current 30-operation status in §4 and §12 for present scope.
 
 | Baseline | Expected | Recalculated | Match |
 |---|---|---|---|
@@ -233,7 +237,7 @@ Only fields with non-trivial validation/default/nesting are annotated; trivial `
 | K | `getStudySession()` previously excluded REVIEWING | **resolved** | `LearningServiceImpl.getStudySession()` now ranks eligible cards `LEARNING` → `REVIEWING` → `NEW`, sorts by `card.id ASC` inside each status, limits the result to 10, and excludes only `MASTERED`. Covered by service unit tests. | `REVIEWING` cards can re-surface in Study and progress to `MASTERED`; an empty response no longer hides pending `REVIEWING` cards. |
 | L | UI contract uses `isPrivate`, `DeckRequest` uses `isPublic` | **resolved** | The shared `entities/deck` form mapping implements `isPublic = !isPrivate` for requests and `isPrivate = !isPublic` for prefill in `deckFormValuesToRequest` / `deckToFormValues`; `deck-form.test.ts` protects both visibility values. `frontend/CONVENTIONS.md` and `FRONTEND_INTEGRATION_MAP.md` document the boundary. | Create Deck and Edit Deck consume the same entity-owned mapping, so the UI/wire inversion has one implemented and documented owner. |
 | M | Creator Profile previously had User lookup endpoints but no creator-owned/public Decks endpoint | **resolved** | DECK-07 `GET /api/v1/decks/creator/{username}` returns only the canonical creator's public decks with `cardCount` and current-user `isEnrolled`; USER-03 remains the authoritative profile lookup. | Creator Profile is implemented without exposing private decks. |
-| N | Bulk AI generation previously returned only successful cards | **resolved** | `CardServiceImpl.createBulk()` now returns `BulkCardGenerationResponse` with saved `created[]` cards and per-title `failed[] {inputIndex, title, code, message, retryable}` entries. Service and controller tests cover a mixed result and its JSON field names. | The dedicated bulk-generation UI presents created and failed cards separately with safe failure messages. Retry controls are intentionally deferred. |
+| N | Bulk AI generation previously returned only successful cards | **resolved** | `CardServiceImpl.createBulk()` now returns `BulkCardGenerationResponse` with saved `created[]` cards and per-title `failed[] {inputIndex, title, code, message, retryable}` entries. Service and controller tests cover a mixed result and its JSON field names. | The dedicated bulk-generation UI presents created and failed cards separately with safe failure messages. Retry-one and retry-all resubmit only recoverable entries. |
 | O | Invalid/expired JWT exceptions may occur inside the filter before MVC exception handling | **resolved — controlled 401** | `JwtAuthenticationFilter.doFilterInternal()` now wraps `jwtService.extractUsername(jwt)`/`isTokenValid(...)` in `try/catch (JwtException | IllegalArgumentException e)`, clears `SecurityContextHolder`, and delegates to the shared `RestAuthenticationEntryPoint` bean (the same one registered as `SecurityConfig`'s `authenticationEntryPoint`), returning before `filterChain.doFilter`. Confirmed by `JwtSecurityFilterChainTest` (`common/security/JwtSecurityFilterChainTest.java`), a dedicated test that runs the real `SecurityFilterChain` (not `addFilters=false`), covering missing header, malformed token, expired token, invalid signature, and the valid-JWT pass-through case. | Malformed/expired/invalid-signature Bearer tokens now return the same `{"message":"Authentication required"}` 401 body as the missing-token case (§6/§7) — frontend can rely on a single generic 401 handler for all invalid-auth cases without distinguishing token failure modes. |
 | P | Dynamic sprint/level status was duplicated in `current-architecture.md` | **resolved** | Static architecture now describes only implemented structure and accepted topology. Completed evidence is owned by `changelog.md`; active scope is owned by `current-sprint.md`. | Sprint changes no longer make the architecture document stale. |
 
@@ -294,7 +298,7 @@ Preserved boundaries (per `docs/frontend/DESIGN.md` and `docs/architecture/curre
 - `UserDeckProgress`/`UserCardProgress` = learning state (created on enroll, mutated on review).
 - "Created" (owner content management), public discovery, and "Learning" (enrolled study) remain distinct product collections. `GET /decks` is a safe pageable public-only search/filter/sort collection; Created uses the separate current-user-scoped DECK-06 contract, while Learning has its own current-user-scoped LEARN-05 contract.
 
-## 12. Phase 0.4A summary
+## 12. Current contract summary (updated from Phase 0.4A)
 
 - **30 existing HTTP operations:** 29 `implemented`, 1 `partial`, 0 `planned`, 0 `missing`, 0 `unclear` (§4). `DECK-03` is public-only, DECK-06 is owner-scoped, DECK-07 is creator-scoped and public-only, LEARN-07 provides aggregate Progress, and `CARD-04` returns only cards whose parent deck is public.
 - **Missing product capabilities/backend contracts (0):** aggregate Progress is implemented by LEARN-07 and creator-owned public decks by DECK-07. The remaining candidate gap is the partial Register operation described in §9.

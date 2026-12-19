@@ -5,6 +5,7 @@
 > **Phase 0.4B date:** 2026-08-23 (repository baseline: `master` after commit `758a565`). **§2–§7 below are preserved as the historical Phase 0.4B result and are not rewritten**, except where a specific field is explicitly superseded by an accepted §0 decision (marked inline, e.g. the `/decks/:deckId` route replacing the `/discover/decks/:deckId` candidate).
 > **Phase 0.4C date:** 2026-08-24. §0 records the accepted Level 1 vertical MVP decisions; where §0 and §2–§7 disagree, §0 governs.
 > **User-requested scope revision (2026-09-20; ordering revised 2026-10-08):** §0.10 supersedes the original Created/Discover deferral and direct-link-only product path. The resulting Level 1 UI and DTOs are implemented; completion evidence belongs to `docs/roadmap/changelog.md`. The active Full Frontend scope belongs to `docs/roadmap/current-sprint.md`; public deployment remains a later optional release gate.
+> **Current status (reviewed 2026-12-13):** §0.3 and §0.3A own implemented routes and the bulk flow. G-07/LEARN-07 (Progress), G-09/CARD-02 (partial results), and G-10/DECK-07 (Creator Profile) are implemented. §§2–§7 retain historical Phase 0.4B wording, including obsolete `missing`, `partial`, `blocked`, and `deferred` cells; those cells are not current gaps.
 
 ## 0. Phase 0.4C accepted decisions
 
@@ -41,7 +42,7 @@ and cannot substitute for manual-card acceptance. Runtime status belongs only to
 | `/decks/:deckId` | accepted (**replaces `/discover/decks/:deckId` candidate in §5.8**) | `deck_details_public_llhelper_refined` | JWT-protected Public Deck Details; Discover now provides the implemented collection entry, while direct links remain valid. |
 | `/decks/:deckId/manage` | accepted | `deck_details_owner_llhelper_refined` | Owner Deck Details |
 | `/decks/:deckId/cards/new` | implemented | `add_edit_card_llhelper_refined` / `add_card_mobile` | Manual and single-card AI creation. The mode switch links to the separate bulk route. |
-| `/decks/:deckId/cards/bulk` | implemented | `Bulk Card Generation — Input` / `Generating` / `Results`; responsive mobile adaptation | Owner-only save-first batch flow. Input, indeterminate pending and created/failed result are implemented; retry and backend cancellation are deferred and tracked in `docs/roadmap/current-sprint.md`. |
+| `/decks/:deckId/cards/bulk` | implemented | `Bulk Card Generation — Input` / `Generating` / `Results`; responsive mobile adaptation | Owner-only save-first batch flow. Input, indeterminate pending and created/failed result are implemented; recoverable failures support retry-one and retry-all. |
 | `/decks/:deckId/cards/:cardId` | implemented | `card_details_owner` / responsive mobile adaptation | Owner Deck Details card → read-only Card Details → Edit, with owner and route-consistency guards. |
 | `/study/:deckId` | accepted | `study_english_b1_llhelper_refined` / mobile | reached contextually from Learning Deck Details or Start Learning on Public/Owner Deck Details; a deck-less `/study` is not needed at Level 1 |
 | `/created` | implemented | `created_decks_llhelper_refined_mvp` / `created_decks_mobile_with_bottom_nav` | Desktop/mobile navigation → owned public/private decks → Owner Deck Details; §0.10 |
@@ -59,19 +60,19 @@ Product routes are owned by this map, not by `frontend/CONVENTIONS.md` (which ow
 |---|---|
 | Product surface | Owner-only save-first bulk AI card generation |
 | Accepted route | `/decks/:deckId/cards/bulk` |
-| Entry and exit | `Multiple cards` from Add Card; Generate more resets the local flow; Back to deck returns to Owner Deck Details; created rows open existing View/Edit routes. |
+| Entry and exit | `Multiple cards` from Add Card; Generate more resets the local flow; Back to deck returns to Owner Deck Details. Created rows open existing View/Edit routes with a validated navigation-state return context: View Back and Edit Back/Save/Cancel return to the current deck's preserved bulk Results; refresh retains browser history state, while direct Card Details/Edit entry without that state safely falls back to the deck/card flow. |
 | Endpoint | `CARD-02 POST /api/v1/card-generations/bulk` |
 | Request / response DTO | `BulkCardGenerateRequest` accepts 1–100 non-blank titles of at most 100 characters. `BulkCardGenerationResponse` returns `created[]` and `failed[] {inputIndex, title, code, message, retryable}`; `inputIndex` is zero-based in submitted `titles[]`. |
 | States | Parsed input; one indeterminate whole-batch pending state without per-title streaming; mixed/all-created/all-failed result; request-level error returns to input and preserves the draft. |
 | Persistence | Cards in a successful response's `created[]` are already persisted. Persistence/unexpected failures remain request-level and roll back the transaction. |
-| Deferred controls | Retry-one/retry-all and backend cancellation are deferred and tracked in `docs/roadmap/current-sprint.md`. Cancel is omitted until a backend cancellation contract can stop server work. |
+| Deferred controls | Cancel is omitted until a backend cancellation contract can stop server work. |
 | Mobile | No dedicated Stitch resource; responsive single-column adaptation under the canonical shell. |
 
 | Platform | Canonical reference | Stitch ID | State references | Integration status |
 |---|---|---|---|---|
 | Desktop | `Bulk Card Generation — Input` | See manifest | Input/parsed entries | **implemented** |
 | Desktop | `Bulk Card Generation — Generating` | See manifest | Indeterminate synchronous batch | **implemented** |
-| Desktop | `Bulk Card Generation — Results` | See manifest | Created and failed groups; retry controls deferred | **implemented with documented adaptation** |
+| Desktop | `Bulk Card Generation — Results` | See manifest | Created and failed groups; retry controls for recoverable rows | **implemented with documented adaptation** |
 | Mobile | Responsive adaptation of the desktop bulk flow | — | Single-column panels and full-width actions | **implemented responsive adaptation** |
 
 ### 0.4 Blocker categorization (supersedes the flat gap list in §3 for sequencing purposes)
@@ -109,9 +110,8 @@ G-05 was **not** a vertical-implementation necessity for the local single-user s
 - [x] **Card Details — Owner** — accepted entry point is a card in Owner Deck Details; the implemented read-only route is `/decks/:deckId/cards/:cardId`, and Edit continues to the implemented full Card Editor at `/decks/:deckId/cards/:cardId/edit`. Their exact Stitch resources are owned by `docs/frontend/design-reference/MANIFEST.md`; mobile uses the documented responsive adaptations under the canonical `DESIGN.md` theme.
 - [x] **Bulk Card Generation** — the three desktop Input/Generating/Results
   references are canonical for `/decks/:deckId/cards/bulk`. Mobile uses the
-  documented responsive adaptation. Retry controls and real cancellation are
-  deferred and tracked in `docs/roadmap/current-sprint.md` rather than exposing
-  non-working prototype actions.
+  documented responsive adaptation. Retry controls send recoverable entries. Server cancellation is
+  tracked in `docs/roadmap/current-sprint.md`.
 
 ### 0.6 Accepted backend → Stitch → frontend order
 
@@ -517,7 +517,7 @@ read; only confirmed `isEnrolled=true` continues as success.
 |---|---|
 | Product surface | Read-only card content opened from the card inventory on Owner Deck Details |
 | Route (**accepted**) | `/decks/:deckId/cards/:cardId` |
-| Entry and next action | Selecting a card in `/decks/:deckId/manage` opens this read-only surface; **Edit Card** continues to `/decks/:deckId/cards/:cardId/edit`. |
+| Entry and next action | Selecting a card in `/decks/:deckId/manage` opens this read-only surface; **Edit Card** continues to `/decks/:deckId/cards/:cardId/edit`. When entered from bulk Results, Back and Edit preserve the validated same-deck return context; direct entry falls back to Owner Deck Details. |
 | Auth | JWT; owner flow. Backend visibility remains enforced by the parent deck policy. |
 | Domain owner | Card content only; no `UserCardProgress` or study state |
 | Endpoint | `CARD-03 GET /api/v1/cards/{id}` |
@@ -532,6 +532,10 @@ read; only confirmed `isEnrolled=true` continues as success.
 | Mobile | Responsive adaptation of `card_details_owner` under the canonical mobile shell | — | No separate Stitch resource; `DESIGN.md` tokens and mobile rules govern. | **implemented responsive adaptation** |
 
 ### 5.10 Add / Edit Card
+
+> **Historical Phase 0.4B contract below:** the bulk success-only response and
+> G-09 gap were superseded by CARD-02 `created[]`/`failed[]`; current bulk
+> runtime, retry actions and deferred cancellation are in §0.3A.
 
 | Field | Mapping |
 |---|---|
@@ -664,6 +668,10 @@ Implemented required response: public-only DECK-03 returns a page of `PublicDeck
 
 ### 5.14 Progress
 
+> **Historical Phase 0.4B gap analysis below:** LEARN-07 now supplies the
+> per-deck status aggregate and `/progress` is implemented; use §0.3 and the
+> current runtime-status row in this section.
+
 | Field | Mapping |
 |---|---|
 | Product surface | Aggregate Learning Progress |
@@ -710,7 +718,7 @@ This queue was open as of Phase 0.4B. All seven items are now resolved by §0 �
 > This section preserves the historical Phase 0.4B counts and readiness labels (see header note). Inline current-status sentences identify contracts that were implemented later; §0 and the corresponding §5 entries remain the normative runtime status. Historical calls for a future decision (e.g. "Phase 0.4C must...") have since been fulfilled.
 
 - All **26** canonical references are mapped: 14 desktop and 12 mobile.
-- Using contract-local semantics (§2), the map now identifies **8 ready**, **7 partial**, **9 blocked**, and **2 deferred** references after G-06 resolution.
+- At the Phase 0.4B baseline, the table in §4 identified **10 ready**, **5 partial**, **9 blocked**, and **2 deferred** references. These are historical counts, not current readiness.
 - For the surfaces reviewed in the historical snapshot, minimal request/response field sketches were recorded (§5.3, §5.4, §5.12–§5.14), explicitly separating existing fields from missing or unresolved ones. The snapshot originally lacked Creator Profile deck listing and aggregate Progress contracts; both are now implemented by DECK-07 and LEARN-07 respectively. No social/ratings/likes/popularity/bookmark/follower/pagination contract was invented.
 - The Add/Edit Card reference (§5.10) is split into six operations; manual add/read/update/delete and single-card AI are independently `Ready`; bulk AI remains `Partial` because of G-09.
 - No existing endpoint, DTO, route, Stitch screen, or runtime implementation was changed.
