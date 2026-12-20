@@ -325,13 +325,13 @@ Redux actions и их consumers обновлять атомарно.
    элементов; уточнить локальные `draft`, `value`, `item`, `filtered`, не меняя
    URL search params и API-поля. Согласовать работу с отдельной задачей об общей
    карточке публичной колоды ниже, чтобы не делать два конфликтующих refactor.
-5. [ ] Learning, Study и Progress — `features/enroll-deck`,
+5. [x] Learning, Study и Progress — `features/enroll-deck`,
    `features/review-card`, `entities/learning`, `pages/learning`,
    `pages/learning-deck-details`, `pages/study`, `pages/progress`: проверить
    `featured`, `item`, `result`, локальные `value` и callbacks; не менять
    внешние `correct`, статусы и learning-семантику.
    В Study уточнены имена счётчиков просмотренных карточек и верных ответов.
-6. [ ] Auth и профиль — `features/login`, `features/register`,
+6. [x] Auth и профиль — `features/login`, `features/register`,
    `features/logout`, `features/complete-profile`, `entities/session`,
    `entities/user` и связанные страницы: проверить auth/profile orchestration,
    `applied`, локальные `response`/`result` и имена предикатов; сохранить
