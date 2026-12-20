@@ -43,7 +43,12 @@ function EmptyLearningState() {
 }
 
 export function LearningPage() {
-    const { data, error, isLoading, refetch } = useGetLearningDecksQuery()
+    const {
+        data: learningDecks,
+        error,
+        isLoading,
+        refetch,
+    } = useGetLearningDecksQuery()
 
     return (
         <div className={styles.page}>
@@ -75,16 +80,16 @@ export function LearningPage() {
                 />
             )}
 
-            {!error && data?.length === 0 && <EmptyLearningState />}
+            {!error && learningDecks?.length === 0 && <EmptyLearningState />}
 
-            {!error && data && data.length > 0 && (
+            {!error && learningDecks && learningDecks.length > 0 && (
                 <section
                     className={styles.deckSection}
                     aria-labelledby="learning-decks-title"
                 >
                     <h2 id="learning-decks-title">Learning decks</h2>
                     <div className={styles.deckGrid}>
-                        {data.map((deck, index) => (
+                        {learningDecks.map((deck, index) => (
                             <Link
                                 className={styles.deckLink}
                                 to={`/learning/${deck.deckId}`}
@@ -92,7 +97,7 @@ export function LearningPage() {
                             >
                                 <LearningDeckItem
                                     deck={deck}
-                                    featured={index === 0}
+                                    isFeatured={index === 0}
                                 />
                             </Link>
                         ))}

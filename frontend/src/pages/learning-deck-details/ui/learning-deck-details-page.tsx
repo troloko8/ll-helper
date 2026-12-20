@@ -125,15 +125,15 @@ function CardInventory({ cards }: { cards: DeckCardResponseDto[] }) {
 export function LearningDeckDetailsPage() {
     const { deckId: deckIdParam } = useParams()
     const deckId = Number(deckIdParam)
-    const validDeckId = Number.isSafeInteger(deckId) && deckId > 0
+    const isDeckIdValid = Number.isSafeInteger(deckId) && deckId > 0
     const {
         data: deck,
         error,
         isLoading,
         refetch,
-    } = useGetLearningDeckQuery(deckId, { skip: !validDeckId })
+    } = useGetLearningDeckQuery(deckId, { skip: !isDeckIdValid })
 
-    if (!validDeckId) {
+    if (!isDeckIdValid) {
         return (
             <PageState
                 variant="error"

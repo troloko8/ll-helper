@@ -144,7 +144,7 @@ describe('StudyPage', () => {
                         userAnswer: string
                     }
                     const correct = params.cardId === '7'
-                    const response: CardReviewResponseDto = {
+                    const reviewResponse: CardReviewResponseDto = {
                         correct,
                         correctAnswer:
                             params.cardId === '7' ? 'blueprint' : 'fleeting',
@@ -155,7 +155,7 @@ describe('StudyPage', () => {
                     expect(userAnswer).toBe(
                         params.cardId === '7' ? 'something else' : 'fleeting',
                     )
-                    return HttpResponse.json(response)
+                    return HttpResponse.json(reviewResponse)
                 },
             ),
         )

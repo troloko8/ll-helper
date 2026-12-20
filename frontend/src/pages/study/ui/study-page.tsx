@@ -72,7 +72,8 @@ function SessionComplete({
     onContinue: () => void
     isRefreshing: boolean
 }) {
-    const incorrect = score.reviewedCardCount - score.correctAnswerCount
+    const incorrectAnswerCount =
+        score.reviewedCardCount - score.correctAnswerCount
     const accuracy =
         score.reviewedCardCount === 0
             ? 0
@@ -97,7 +98,7 @@ function SessionComplete({
                 </div>
                 <div>
                     <dt>Incorrect</dt>
-                    <dd>{incorrect}</dd>
+                    <dd>{incorrectAnswerCount}</dd>
                     <small>Needs review</small>
                 </div>
             </dl>
@@ -117,30 +118,30 @@ function SessionComplete({
 
 function ReviewResult({
     card,
-    result,
+    reviewResult,
     isLastCard,
     onNext,
 }: {
     card: DeckCardResponseDto
-    result: ReviewCardResult
+    reviewResult: ReviewCardResult
     isLastCard: boolean
     onNext: () => void
 }) {
-    const { response, userAnswer } = result
+    const { reviewResponse, userAnswer } = reviewResult
 
     return (
         <section
             className={styles.result}
-            data-correct={response.correct}
+            data-correct={reviewResponse.correct}
             aria-labelledby="result-title"
         >
             <header className={styles.resultHeader}>
                 <div>
                     <span aria-hidden="true">
-                        {response.correct ? '✓' : '!'}
+                        {reviewResponse.correct ? '✓' : '!'}
                     </span>
                     <h2 id="result-title">
-                        {response.correct ? 'Correct' : 'Incorrect'}
+                        {reviewResponse.correct ? 'Correct' : 'Incorrect'}
                     </h2>
                 </div>
                 <Button variant="secondary" onClick={onNext}>
@@ -155,7 +156,7 @@ function ReviewResult({
                 </div>
                 <div>
                     <dt>Correct answer</dt>
-                    <dd>{response.correctAnswer}</dd>
+                    <dd>{reviewResponse.correctAnswer}</dd>
                 </div>
             </dl>
 
@@ -187,8 +188,8 @@ function ReviewResult({
             </div>
 
             <p className={styles.resultProgress}>
-                Status: {response.status.toLocaleLowerCase()} · Correct streak:{' '}
-                {response.correctStreak}
+                Status: {reviewResponse.status.toLocaleLowerCase()} · Correct
+                streak: {reviewResponse.correctStreak}
             </p>
         </section>
     )
@@ -197,7 +198,7 @@ function ReviewResult({
 export function StudyPage() {
     const { deckId: deckIdParam } = useParams()
     const deckId = Number(deckIdParam)
-    const validDeckId = Number.isSafeInteger(deckId) && deckId > 0
+    const isDeckIdValid = Number.isSafeInteger(deckId) && deckId > 0
 
     const [cardIndex, setCardIndex] = useState(0)
     const [reviewResult, setReviewResult] = useState<ReviewCardResult>()
@@ -214,13 +215,13 @@ export function StudyPage() {
         isFetching,
         refetch,
     } = useGetStudySessionQuery(deckId, {
-        skip: !validDeckId,
+        skip: !isDeckIdValid,
         refetchOnMountOrArgChange: true,
     })
 
     const deckTitle = studySession?.deckTitle ?? `Deck ${deckId}`
 
-    if (!validDeckId) {
+    if (!isDeckIdValid) {
         return (
             <PageState
                 variant="error"
@@ -280,12 +281,13 @@ export function StudyPage() {
     const contextExample = getContextExample(card)
     const progressValue = ((cardIndex + 1) / resolvedCards.length) * 100
 
-    const handleReviewed = (result: ReviewCardResult) => {
-        setReviewResult(result)
+    const handleReviewed = (reviewResult: ReviewCardResult) => {
+        setReviewResult(reviewResult)
         setScore((current) => ({
             reviewedCardCount: current.reviewedCardCount + 1,
             correctAnswerCount:
-                current.correctAnswerCount + (result.response.correct ? 1 : 0),
+                current.correctAnswerCount +
+                (reviewResult.reviewResponse.correct ? 1 : 0),
         }))
     }
     const handleNext = () => {
@@ -328,7 +330,7 @@ export function StudyPage() {
             {reviewResult ? (
                 <ReviewResult
                     card={card}
-                    result={reviewResult}
+                    reviewResult={reviewResult}
                     isLastCard={cardIndex === resolvedCards.length - 1}
                     onNext={handleNext}
                 />

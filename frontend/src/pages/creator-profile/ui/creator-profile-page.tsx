@@ -150,7 +150,7 @@ export function CreatorProfilePage() {
                     <div className={styles.deckGrid}>
                         {publicDecksQuery.data.map((deck) => (
                             <PublicDeckCard
-                                showOwner={false}
+                                shouldShowOwner={false}
                                 headingLevel={3}
                                 deck={deck}
                                 key={deck.id}

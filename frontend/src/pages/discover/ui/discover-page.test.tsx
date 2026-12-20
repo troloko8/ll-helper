@@ -43,7 +43,7 @@ const publicDecks: PublicDeckListResponseDto[] = [
     },
 ]
 
-const publicDeckPage = (items = publicDecks) => ({
+const createPublicDeckPageResponse = (items = publicDecks) => ({
     items,
     page: 0,
     size: 12,
@@ -101,7 +101,7 @@ describe('DiscoverPage', () => {
         server.use(
             http.get('http://localhost/api/v1/decks', async () => {
                 await delay('infinite')
-                return HttpResponse.json(publicDeckPage([]))
+                return HttpResponse.json(createPublicDeckPageResponse([]))
             }),
         )
 
@@ -118,7 +118,7 @@ describe('DiscoverPage', () => {
                 expect(request.headers.get('Authorization')).toBe(
                     'Bearer discover-token',
                 )
-                return HttpResponse.json(publicDeckPage())
+                return HttpResponse.json(createPublicDeckPageResponse())
             }),
         )
 
@@ -156,7 +156,7 @@ describe('DiscoverPage', () => {
     it('shows an empty state when the backend returns no public decks', async () => {
         server.use(
             http.get('http://localhost/api/v1/decks', () =>
-                HttpResponse.json(publicDeckPage([])),
+                HttpResponse.json(createPublicDeckPageResponse([])),
             ),
         )
 
@@ -179,7 +179,7 @@ describe('DiscoverPage', () => {
                           { message: 'Public decks unavailable' },
                           { status: 500 },
                       )
-                    : HttpResponse.json(publicDeckPage())
+                    : HttpResponse.json(createPublicDeckPageResponse())
             }),
         )
         const user = userEvent.setup()
@@ -206,7 +206,7 @@ describe('DiscoverPage', () => {
         server.use(
             http.get('http://localhost/api/v1/decks', ({ request }) => {
                 requestUrl = new URL(request.url)
-                return HttpResponse.json(publicDeckPage())
+                return HttpResponse.json(createPublicDeckPageResponse())
             }),
         )
 
@@ -235,7 +235,7 @@ describe('DiscoverPage', () => {
                 requestedQueries.push(
                     new URL(request.url).searchParams.get('q'),
                 )
-                return HttpResponse.json(publicDeckPage())
+                return HttpResponse.json(createPublicDeckPageResponse())
             }),
         )
         const user = userEvent.setup()
@@ -269,7 +269,7 @@ describe('DiscoverPage', () => {
                     url: new URL(request.url),
                     requestedAt: performance.now(),
                 })
-                return HttpResponse.json(publicDeckPage())
+                return HttpResponse.json(createPublicDeckPageResponse())
             }),
         )
         renderWithProviders(
@@ -304,7 +304,7 @@ describe('DiscoverPage', () => {
         server.use(
             http.get('http://localhost/api/v1/decks', ({ request }) => {
                 requests.push(new URL(request.url))
-                return HttpResponse.json(publicDeckPage())
+                return HttpResponse.json(createPublicDeckPageResponse())
             }),
         )
         const user = userEvent.setup()
@@ -332,14 +332,14 @@ describe('DiscoverPage', () => {
                 if (page === 1) {
                     await delay(20)
                     return HttpResponse.json({
-                        ...publicDeckPage([publicDecks[1]]),
+                        ...createPublicDeckPageResponse([publicDecks[1]]),
                         page: 1,
                         totalElements: 2,
                         totalPages: 2,
                     })
                 }
                 return HttpResponse.json({
-                    ...publicDeckPage([publicDecks[0]]),
+                    ...createPublicDeckPageResponse([publicDecks[0]]),
                     totalElements: 2,
                     totalPages: 2,
                     hasNext: true,
@@ -380,7 +380,7 @@ describe('DiscoverPage', () => {
     it('shows no-results copy when active controls return an empty page', async () => {
         server.use(
             http.get('http://localhost/api/v1/decks', () =>
-                HttpResponse.json(publicDeckPage([])),
+                HttpResponse.json(createPublicDeckPageResponse([])),
             ),
         )
 
@@ -405,7 +405,7 @@ describe('DiscoverPage', () => {
                 )
                 if (page === 0) {
                     return HttpResponse.json({
-                        ...publicDeckPage([publicDecks[0]]),
+                        ...createPublicDeckPageResponse([publicDecks[0]]),
                         totalElements: 2,
                         totalPages: 2,
                         hasNext: true,
@@ -418,7 +418,7 @@ describe('DiscoverPage', () => {
                           { status: 500 },
                       )
                     : HttpResponse.json({
-                          ...publicDeckPage([publicDecks[1]]),
+                          ...createPublicDeckPageResponse([publicDecks[1]]),
                           page: 1,
                           totalElements: 2,
                           totalPages: 2,
@@ -468,7 +468,7 @@ describe('DiscoverPage', () => {
                         { status: 500 },
                     )
                 }
-                return HttpResponse.json(publicDeckPage())
+                return HttpResponse.json(createPublicDeckPageResponse())
             }),
         )
         const user = userEvent.setup()
@@ -512,7 +512,7 @@ describe('DiscoverPage', () => {
                         { status: 500 },
                     )
                 }
-                return HttpResponse.json(publicDeckPage([]))
+                return HttpResponse.json(createPublicDeckPageResponse([]))
             }),
         )
         const user = userEvent.setup()

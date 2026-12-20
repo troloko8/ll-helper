@@ -63,7 +63,7 @@ describe('ReviewCardForm', () => {
 
         await waitFor(() => {
             expect(onReviewed).toHaveBeenCalledWith({
-                response: reviewResponse,
+                reviewResponse,
                 userAnswer: 'blueprint',
             })
         })
