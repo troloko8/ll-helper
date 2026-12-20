@@ -9,8 +9,8 @@ import { ApiErrorPresentation, Button, PageState, Skeleton } from '@/shared/ui'
 import styles from './study-page.module.css'
 
 interface SessionScore {
-    reviewed: number
-    correct: number
+    reviewedCardCount: number
+    correctAnswerCount: number
 }
 
 function StudySkeleton() {
@@ -72,11 +72,13 @@ function SessionComplete({
     onContinue: () => void
     isRefreshing: boolean
 }) {
-    const incorrect = score.reviewed - score.correct
+    const incorrect = score.reviewedCardCount - score.correctAnswerCount
     const accuracy =
-        score.reviewed === 0
+        score.reviewedCardCount === 0
             ? 0
-            : Math.round((score.correct / score.reviewed) * 100)
+            : Math.round(
+                  (score.correctAnswerCount / score.reviewedCardCount) * 100,
+              )
 
     return (
         <section className={styles.complete} aria-labelledby="complete-title">
@@ -85,12 +87,12 @@ function SessionComplete({
             <dl className={styles.scoreGrid}>
                 <div>
                     <dt>Reviewed</dt>
-                    <dd>{score.reviewed}</dd>
+                    <dd>{score.reviewedCardCount}</dd>
                     <small>Total cards</small>
                 </div>
                 <div>
                     <dt>Correct</dt>
-                    <dd>{score.correct}</dd>
+                    <dd>{score.correctAnswerCount}</dd>
                     <small>{accuracy}% accuracy</small>
                 </div>
                 <div>
@@ -200,8 +202,8 @@ export function StudyPage() {
     const [cardIndex, setCardIndex] = useState(0)
     const [reviewResult, setReviewResult] = useState<ReviewCardResult>()
     const [score, setScore] = useState<SessionScore>({
-        reviewed: 0,
-        correct: 0,
+        reviewedCardCount: 0,
+        correctAnswerCount: 0,
     })
     const [sessionComplete, setSessionComplete] = useState(false)
 
@@ -258,7 +260,7 @@ export function StudyPage() {
         await refetch()
         setCardIndex(0)
         setReviewResult(undefined)
-        setScore({ reviewed: 0, correct: 0 })
+        setScore({ reviewedCardCount: 0, correctAnswerCount: 0 })
         setSessionComplete(false)
     }
 
@@ -281,8 +283,9 @@ export function StudyPage() {
     const handleReviewed = (result: ReviewCardResult) => {
         setReviewResult(result)
         setScore((current) => ({
-            reviewed: current.reviewed + 1,
-            correct: current.correct + (result.response.correct ? 1 : 0),
+            reviewedCardCount: current.reviewedCardCount + 1,
+            correctAnswerCount:
+                current.correctAnswerCount + (result.response.correct ? 1 : 0),
         }))
     }
     const handleNext = () => {
