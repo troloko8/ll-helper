@@ -72,8 +72,8 @@ export function RegisterForm() {
         setSubmitError(undefined)
 
         try {
-            const response = await createAccount(values).unwrap()
-            await handleRegisterSuccess(response)
+            const registrationResponse = await createAccount(values).unwrap()
+            await handleRegisterSuccess(registrationResponse)
         } catch (error) {
             if (!applyFieldErrors(error, setError)) {
                 setSubmitError(error)

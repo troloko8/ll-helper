@@ -12,14 +12,14 @@ import {
 import styles from './review-card-form.module.css'
 
 export interface ReviewCardResult {
-    response: CardReviewResponseDto
+    reviewResponse: CardReviewResponseDto
     userAnswer: string
 }
 
 export interface ReviewCardFormProps {
     cardId: number
     deckId: number
-    onReviewed: (result: ReviewCardResult) => void
+    onReviewed: (reviewResult: ReviewCardResult) => void
 }
 
 export function ReviewCardForm({
@@ -48,13 +48,13 @@ export function ReviewCardForm({
         setSubmitError(undefined)
 
         try {
-            const response = await reviewCard({
+            const reviewResponse = await reviewCard({
                 cardId,
                 deckId,
                 userAnswer,
             }).unwrap()
 
-            onReviewed({ response, userAnswer })
+            onReviewed({ reviewResponse, userAnswer })
         } catch (error) {
             const message = getApiFieldErrors(error).userAnswer
             if (message) {

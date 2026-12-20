@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { DeckCardResponseDto } from '../model/types'
 import { getDeckProgressCounts } from './progress-counts'
 
-function card(
+function createLearningCard(
     id: number,
     status: DeckCardResponseDto['progress']['status'],
 ): DeckCardResponseDto {
@@ -27,11 +27,11 @@ describe('getDeckProgressCounts', () => {
     it('derives every status count from the returned card list', () => {
         expect(
             getDeckProgressCounts([
-                card(1, 'NEW'),
-                card(2, 'LEARNING'),
-                card(3, 'LEARNING'),
-                card(4, 'REVIEWING'),
-                card(5, 'MASTERED'),
+                createLearningCard(1, 'NEW'),
+                createLearningCard(2, 'LEARNING'),
+                createLearningCard(3, 'LEARNING'),
+                createLearningCard(4, 'REVIEWING'),
+                createLearningCard(5, 'MASTERED'),
             ]),
         ).toEqual({ new: 1, learning: 2, reviewing: 1, mastered: 1 })
     })

@@ -152,19 +152,25 @@ const bulkGenerationSlice = createSlice({
                     result,
                     deckState.retryInputIndices.length,
                 )
-                deckState.retryInputIndices.forEach((index, retryPosition) => {
-                    originalResults[index] = retryResults[retryPosition]
-                })
-                const merged: BulkCardGenerationResponseDto = {
+                deckState.retryInputIndices.forEach(
+                    (originalInputIndex, retryPosition) => {
+                        originalResults[originalInputIndex] =
+                            retryResults[retryPosition]
+                    },
+                )
+                const mergedGenerationResult: BulkCardGenerationResponseDto = {
                     created: [],
                     failed: [],
                 }
                 originalResults.forEach((item, inputIndex) => {
                     if ('retryable' in item)
-                        merged.failed.push({ ...item, inputIndex })
-                    else merged.created.push(item)
+                        mergedGenerationResult.failed.push({
+                            ...item,
+                            inputIndex,
+                        })
+                    else mergedGenerationResult.created.push(item)
                 })
-                deckState.result = merged
+                deckState.result = mergedGenerationResult
             } else {
                 deckState.result = result
             }

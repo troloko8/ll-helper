@@ -32,33 +32,33 @@ export function BulkGenerateCardsPage() {
     const navigate = useNavigate()
     const { deckId: deckIdParam } = useParams()
     const deckId = Number(deckIdParam)
-    const validDeckId = Number.isSafeInteger(deckId) && deckId > 0
+    const isDeckIdValid = Number.isSafeInteger(deckId) && deckId > 0
     const {
         data: deck,
         error: deckError,
         isLoading: isDeckLoading,
         refetch: refetchDeck,
-    } = useGetDeckByIdQuery(deckId, { skip: !validDeckId })
+    } = useGetDeckByIdQuery(deckId, { skip: !isDeckIdValid })
     const {
         data: currentUser,
         error: userError,
         isLoading: isUserLoading,
         refetch: refetchUser,
-    } = useGetCurrentUserQuery(undefined, { skip: !validDeckId })
-    const deckIsUnavailable = Boolean(
+    } = useGetCurrentUserQuery(undefined, { skip: !isDeckIdValid })
+    const isDeckNotFound = Boolean(
         deckError && 'status' in deckError && deckError.status === 404,
     )
-    const deckIsNotOwned = Boolean(
+    const isOwnedByAnotherUser = Boolean(
         deck && currentUser && deck.owner.id !== currentUser.id,
     )
 
     useEffect(() => {
-        if (validDeckId && (deckIsUnavailable || deckIsNotOwned)) {
+        if (isDeckIdValid && (isDeckNotFound || isOwnedByAnotherUser)) {
             dispatch(bulkGenerationDiscarded(deckId))
         }
-    }, [deckId, deckIsNotOwned, deckIsUnavailable, dispatch, validDeckId])
+    }, [deckId, isOwnedByAnotherUser, isDeckNotFound, dispatch, isDeckIdValid])
 
-    if (!validDeckId) {
+    if (!isDeckIdValid) {
         return (
             <PageState
                 variant="error"

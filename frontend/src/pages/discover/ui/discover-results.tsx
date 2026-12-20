@@ -44,7 +44,11 @@ function DiscoverDecksSkeleton() {
     )
 }
 
-function EmptyDiscoverState({ filtered }: { filtered: boolean }) {
+function EmptyDiscoverState({
+    hasActiveFilters,
+}: {
+    hasActiveFilters: boolean
+}) {
     return (
         <section className={styles.emptyState}>
             <div className={styles.emptyIcon} aria-hidden="true">
@@ -52,9 +56,11 @@ function EmptyDiscoverState({ filtered }: { filtered: boolean }) {
                     <path d="M10 3a7 7 0 1 0 4.36 12.47L19.9 21 21 19.9l-5.53-5.54A7 7 0 0 0 10 3Zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z" />
                 </svg>
             </div>
-            <h2>{filtered ? 'No matching decks' : 'No public decks yet'}</h2>
+            <h2>
+                {hasActiveFilters ? 'No matching decks' : 'No public decks yet'}
+            </h2>
             <p>
-                {filtered
+                {hasActiveFilters
                     ? 'Try changing your search or filters.'
                     : 'Public decks shared by the community will appear here.'}
             </p>
@@ -127,7 +133,7 @@ export function DiscoverResults({
         )
 
     if (!isError && decks.length === 0)
-        return <EmptyDiscoverState filtered={hasActiveFilters} />
+        return <EmptyDiscoverState hasActiveFilters={hasActiveFilters} />
 
     if (decks.length === 0)
         return (
@@ -151,7 +157,7 @@ export function DiscoverResults({
             </div>
             <div className={styles.deckGrid}>
                 {decks.map((deck) => (
-                    <PublicDeckCard showOwner deck={deck} key={deck.id} />
+                    <PublicDeckCard shouldShowOwner deck={deck} key={deck.id} />
                 ))}
             </div>
             {isRefreshError && (

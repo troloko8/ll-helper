@@ -37,7 +37,7 @@ const PROFILE_FIELDS = [
 ] as const
 
 export interface CompleteProfileFormProps {
-    onSuccess?: (response: UserResponseDto) => void | Promise<void>
+    onSuccess?: (createdUser: UserResponseDto) => void | Promise<void>
 }
 
 function applyFieldErrors(
@@ -122,11 +122,11 @@ export function CompleteProfileForm({ onSuccess }: CompleteProfileFormProps) {
         setSubmitError(undefined)
 
         try {
-            const response = await createUser({
+            const createdUser = await createUser({
                 ...values,
                 avatarUrl: null,
             }).unwrap()
-            await onSuccess?.(response)
+            await onSuccess?.(createdUser)
         } catch (error) {
             if (!applyFieldErrors(error, setError)) {
                 setSubmitError(error)

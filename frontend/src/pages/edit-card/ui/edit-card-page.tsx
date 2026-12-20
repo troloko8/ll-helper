@@ -12,14 +12,16 @@ export function EditCardPage() {
     const { deckId: deckParam, cardId: cardParam } = useParams()
     const deckId = Number(deckParam)
     const cardId = Number(cardParam)
-    const validIds =
+    const hasValidRouteIds =
         Number.isSafeInteger(deckId) &&
         deckId > 0 &&
         Number.isSafeInteger(cardId) &&
         cardId > 0
-    const cardQuery = useGetCardByIdQuery(cardId, { skip: !validIds })
-    const userQuery = useGetCurrentUserQuery(undefined, { skip: !validIds })
-    if (!validIds)
+    const cardQuery = useGetCardByIdQuery(cardId, { skip: !hasValidRouteIds })
+    const userQuery = useGetCurrentUserQuery(undefined, {
+        skip: !hasValidRouteIds,
+    })
+    if (!hasValidRouteIds)
         return (
             <PageState
                 variant="error"

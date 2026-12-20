@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cardFormSchema, cardFormValuesToRequest } from './card-form'
 
-function cardValues(definition = '', translation = '') {
+function createCardFormValues(definition = '', translation = '') {
     return {
         title: 'Ephemeral',
         definition,
@@ -16,7 +16,7 @@ describe('cardFormSchema', () => {
         'rejects missing translation even with definition %s',
         (definition) => {
             const result = cardFormSchema.safeParse(
-                cardValues(definition, '  '),
+                createCardFormValues(definition, '  '),
             )
 
             expect(result.success).toBe(false)
@@ -40,8 +40,9 @@ describe('cardFormSchema', () => {
         ['translation', '', 'Мимолётный'],
     ])('accepts a manual card with a %s', (_field, definition, translation) => {
         expect(
-            cardFormSchema.safeParse(cardValues(definition, translation))
-                .success,
+            cardFormSchema.safeParse(
+                createCardFormValues(definition, translation),
+            ).success,
         ).toBe(true)
     })
 })

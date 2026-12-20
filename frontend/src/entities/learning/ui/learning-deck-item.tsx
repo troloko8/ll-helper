@@ -4,12 +4,12 @@ import styles from './learning-deck-item.module.css'
 
 export interface LearningDeckItemProps {
     deck: LearningDeckResponseDto
-    featured?: boolean
+    isFeatured?: boolean
 }
 
 export function LearningDeckItem({
     deck,
-    featured = false,
+    isFeatured = false,
 }: LearningDeckItemProps) {
     const { masteredCount, totalCount } = deck.progress
     const progressPercent =
@@ -21,13 +21,13 @@ export function LearningDeckItem({
 
     return (
         <article
-            className={[styles.card, featured && styles.featured]
+            className={[styles.card, isFeatured && styles.featured]
                 .filter(Boolean)
                 .join(' ')}
         >
             <div className={styles.headingRow}>
                 <div className={styles.heading}>
-                    {featured && (
+                    {isFeatured && (
                         <p className={styles.eyebrow}>{activityLabel}</p>
                     )}
                     <h3 className={styles.title}>{deck.title}</h3>

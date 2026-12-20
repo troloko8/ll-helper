@@ -12,12 +12,12 @@ function formatPercentage(value: number) {
     return `${value.toFixed(1)}%`
 }
 
-function calculateMastery(mastered: number, total: number) {
+function calculatePercentage(count: number, total: number) {
     if (total === 0) {
         return 0
     }
 
-    return Math.min(100, Math.max(0, (mastered / total) * 100))
+    return Math.min(100, Math.max(0, (count / total) * 100))
 }
 
 function MetricIcon({
@@ -97,7 +97,7 @@ function OverallMastery({
     mastered: number
     total: number
 }) {
-    const percentage = calculateMastery(mastered, total)
+    const percentage = calculatePercentage(mastered, total)
     const formattedPercentage = formatPercentage(percentage)
 
     return (
@@ -164,7 +164,7 @@ function SummaryMetrics({ totals }: { totals: ProgressTotals }) {
             value: totals.newCount,
             icon: 'new' as const,
             className: styles.newMetric,
-            percentage: calculateMastery(totals.newCount, totals.total),
+            percentage: calculatePercentage(totals.newCount, totals.total),
         },
         {
             key: 'learning',
@@ -173,7 +173,7 @@ function SummaryMetrics({ totals }: { totals: ProgressTotals }) {
             value: totals.learningCount,
             icon: 'learning' as const,
             className: styles.learningMetric,
-            percentage: calculateMastery(totals.learningCount, totals.total),
+            percentage: calculatePercentage(totals.learningCount, totals.total),
         },
         {
             key: 'review',
@@ -182,7 +182,10 @@ function SummaryMetrics({ totals }: { totals: ProgressTotals }) {
             value: totals.reviewingCount,
             icon: 'review' as const,
             className: styles.reviewMetric,
-            percentage: calculateMastery(totals.reviewingCount, totals.total),
+            percentage: calculatePercentage(
+                totals.reviewingCount,
+                totals.total,
+            ),
         },
         {
             key: 'mastered',
@@ -191,7 +194,7 @@ function SummaryMetrics({ totals }: { totals: ProgressTotals }) {
             value: totals.masteredCount,
             icon: 'mastered' as const,
             className: styles.masteredMetric,
-            percentage: calculateMastery(totals.masteredCount, totals.total),
+            percentage: calculatePercentage(totals.masteredCount, totals.total),
         },
     ]
 
@@ -232,7 +235,7 @@ function SummaryMetrics({ totals }: { totals: ProgressTotals }) {
 }
 
 function DeckProgressItem({ deck }: { deck: LearningProgressDto }) {
-    const percentage = calculateMastery(
+    const percentage = calculatePercentage(
         deck.cardsByStatus.masteredCount,
         deck.totalCards,
     )
@@ -292,18 +295,26 @@ function DeckProgressItem({ deck }: { deck: LearningProgressDto }) {
 }
 
 export function ProgressPage() {
-    const { data, error, isLoading, refetch } = useGetLearningProgressQuery()
+    const {
+        data: deckProgressList,
+        error,
+        isLoading,
+        refetch,
+    } = useGetLearningProgressQuery()
 
-    const totals = (data ?? []).reduce<ProgressTotals>(
-        (result, deck) => ({
-            total: result.total + deck.totalCards,
-            newCount: result.newCount + deck.cardsByStatus.newCount,
+    const totals = (deckProgressList ?? []).reduce<ProgressTotals>(
+        (accumulatedTotals, deck) => ({
+            total: accumulatedTotals.total + deck.totalCards,
+            newCount: accumulatedTotals.newCount + deck.cardsByStatus.newCount,
             learningCount:
-                result.learningCount + deck.cardsByStatus.learningCount,
+                accumulatedTotals.learningCount +
+                deck.cardsByStatus.learningCount,
             reviewingCount:
-                result.reviewingCount + deck.cardsByStatus.reviewingCount,
+                accumulatedTotals.reviewingCount +
+                deck.cardsByStatus.reviewingCount,
             masteredCount:
-                result.masteredCount + deck.cardsByStatus.masteredCount,
+                accumulatedTotals.masteredCount +
+                deck.cardsByStatus.masteredCount,
         }),
         {
             total: 0,
@@ -337,8 +348,8 @@ export function ProgressPage() {
                     }
                 />
             )}
-            {!error && data?.length === 0 && <EmptyProgressState />}
-            {!error && data && data.length > 0 && (
+            {!error && deckProgressList?.length === 0 && <EmptyProgressState />}
+            {!error && deckProgressList && deckProgressList.length > 0 && (
                 <>
                     <OverallMastery
                         mastered={totals.masteredCount}
@@ -363,7 +374,7 @@ export function ProgressPage() {
                             <span>Mastery %</span>
                         </div>
                         <ul className={styles.deckList}>
-                            {data.map((deck) => (
+                            {deckProgressList.map((deck) => (
                                 <DeckProgressItem
                                     deck={deck}
                                     key={deck.deckId}

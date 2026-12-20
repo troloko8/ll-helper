@@ -11,12 +11,14 @@ export function EditDeckPage() {
     const { deckId: deckParam } = useParams()
 
     const deckId = Number(deckParam)
-    const validId = Number.isSafeInteger(deckId) && deckId > 0
+    const isDeckIdValid = Number.isSafeInteger(deckId) && deckId > 0
 
-    const deckQuery = useGetDeckByIdQuery(deckId, { skip: !validId })
-    const userQuery = useGetCurrentUserQuery(undefined, { skip: !validId })
+    const deckQuery = useGetDeckByIdQuery(deckId, { skip: !isDeckIdValid })
+    const userQuery = useGetCurrentUserQuery(undefined, {
+        skip: !isDeckIdValid,
+    })
 
-    if (!validId)
+    if (!isDeckIdValid)
         return (
             <PageState
                 variant="error"

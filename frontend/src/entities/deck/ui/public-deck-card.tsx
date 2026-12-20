@@ -25,11 +25,11 @@ function OwnerAvatar({ deck }: { deck: PublicDeckListResponseDto }) {
 
 export function PublicDeckCard({
     deck,
-    showOwner,
+    shouldShowOwner,
     headingLevel = 2,
 }: {
     deck: PublicDeckListResponseDto
-    showOwner: boolean
+    shouldShowOwner: boolean
     headingLevel?: 2 | 3
 }) {
     const Heading = headingLevel === 2 ? 'h2' : 'h3'
@@ -58,7 +58,7 @@ export function PublicDeckCard({
                 {targetLanguage}
             </p>
             <div className={styles.cardFooter}>
-                {showOwner && (
+                {shouldShowOwner && (
                     <span className={styles.owner}>
                         <OwnerAvatar deck={deck} />
                         <span>@{deck.owner.username}</span>

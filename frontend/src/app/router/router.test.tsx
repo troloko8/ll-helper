@@ -28,7 +28,7 @@ const sessionActions = {
     authenticated: sessionAuthenticated,
 } as const
 
-function publicDeckPage(items: unknown[]) {
+function createPublicDeckPageResponse(items: unknown[]) {
     return {
         items,
         page: 0,
@@ -67,7 +67,7 @@ describe('router session boundaries', () => {
                 HttpResponse.json([]),
             ),
             http.get('http://localhost/api/v1/decks', () =>
-                HttpResponse.json(publicDeckPage([])),
+                HttpResponse.json(createPublicDeckPageResponse([])),
             ),
             http.get('http://localhost/api/v1/learning/decks', () =>
                 HttpResponse.json([]),
@@ -359,7 +359,7 @@ describe('router session boundaries', () => {
         server.use(
             http.get('http://localhost/api/v1/decks', () =>
                 HttpResponse.json(
-                    publicDeckPage([
+                    createPublicDeckPageResponse([
                         {
                             id: 12,
                             title: 'Spanish Core 1000',
@@ -483,7 +483,9 @@ describe('router session boundaries', () => {
         server.use(
             http.get('http://localhost/api/v1/decks', () =>
                 HttpResponse.json(
-                    publicDeckPage([{ ...publicDeck, isEnrolled: enrolled }]),
+                    createPublicDeckPageResponse([
+                        { ...publicDeck, isEnrolled: enrolled },
+                    ]),
                 ),
             ),
             http.get('http://localhost/api/v1/decks/12', () =>
@@ -610,7 +612,7 @@ describe('router session boundaries', () => {
         server.use(
             http.get('http://localhost/api/v1/decks', () =>
                 HttpResponse.json(
-                    publicDeckPage([
+                    createPublicDeckPageResponse([
                         {
                             id: 12,
                             title: learningDeck.title,

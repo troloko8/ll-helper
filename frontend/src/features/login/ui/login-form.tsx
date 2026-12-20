@@ -11,7 +11,7 @@ import type { LoginFormValues } from '../model/login-form-schema'
 import styles from './login-form.module.css'
 
 export interface LoginFormProps {
-    onSuccess?: (response: AuthResponseDto) => void | Promise<void>
+    onSuccess?: (loginResponse: AuthResponseDto) => void | Promise<void>
 }
 
 function applyFieldErrors(
@@ -75,8 +75,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         setSubmitError(undefined)
 
         try {
-            const response = await login(values).unwrap()
-            await onSuccess?.(response)
+            const loginResponse = await login(values).unwrap()
+            await onSuccess?.(loginResponse)
         } catch (error) {
             if (!applyFieldErrors(error, setError)) {
                 setSubmitError(error)

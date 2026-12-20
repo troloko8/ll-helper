@@ -12,7 +12,7 @@ import { setToken } from '@/shared/api'
 import { server } from '@/shared/lib/test'
 import { LearningDeckDetailsPage } from './learning-deck-details-page'
 
-function card(
+function createLearningCard(
     id: number,
     title: string,
     translation: string,
@@ -36,11 +36,11 @@ function card(
 }
 
 const cards = [
-    card(1, 'el tiempo', 'the time / weather', 'MASTERED'),
-    card(2, 'desarrollar', 'to develop', 'REVIEWING'),
-    card(3, 'la red', 'the network', 'LEARNING'),
-    card(4, 'el teclado', 'the keyboard', 'LEARNING'),
-    card(5, 'siempre', 'always', 'NEW'),
+    createLearningCard(1, 'el tiempo', 'the time / weather', 'MASTERED'),
+    createLearningCard(2, 'desarrollar', 'to develop', 'REVIEWING'),
+    createLearningCard(3, 'la red', 'the network', 'LEARNING'),
+    createLearningCard(4, 'el teclado', 'the keyboard', 'LEARNING'),
+    createLearningCard(5, 'siempre', 'always', 'NEW'),
 ]
 
 const learningDeck: LearningDeckDetailsResponseDto = {
