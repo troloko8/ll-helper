@@ -336,6 +336,8 @@ Redux actions и их consumers обновлять атомарно.
    `entities/user` и связанные страницы: проверить auth/profile orchestration,
    `applied`, локальные `response`/`result` и имена предикатов; сохранить
    session lifecycle и контрактные имена.
+   Уточнены имена результата входа, запроса текущего пользователя и его
+   результата, а также признака привязки серверной ошибки к полю в трёх формах.
 7. [ ] Общая инфраструктура frontend — `app`, `shared/api`, `shared/ui`,
    `widgets/app-shell`, `widgets/public-form-layout`: проверить локальные
    `data`, `result`, `payload`, имена предикатов и экспортируемые props.

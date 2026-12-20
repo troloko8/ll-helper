@@ -15,17 +15,17 @@ function applyFieldErrors(
     setError: UseFormSetError<RegisterFormValues>,
 ): boolean {
     const fieldErrors = getApiFieldErrors(error)
-    let applied = false
+    let hasAppliedFieldError = false
 
     for (const field of ['email', 'password'] as const) {
         const message = fieldErrors[field]
         if (message) {
             setError(field, { type: 'server', message })
-            applied = true
+            hasAppliedFieldError = true
         }
     }
 
-    return applied
+    return hasAppliedFieldError
 }
 
 function getSubmitErrorCopy(error: unknown) {

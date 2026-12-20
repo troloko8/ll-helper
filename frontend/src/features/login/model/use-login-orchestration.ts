@@ -18,41 +18,47 @@ export function useLoginOrchestration() {
     const navigate = useNavigate()
 
     return useCallback(
-        async (response: AuthResponseDto) => {
-            setToken(response.accessToken)
+        async (authResponse: AuthResponseDto) => {
+            setToken(authResponse.accessToken)
             dispatch(userScopedStateReset())
             dispatch(baseApi.util.resetApiState())
 
             // TODO: Extract a shared current-user session resolver and reuse it in bootstrapSession.
-            const request = dispatch(
+            const currentUserRequest = dispatch(
                 userApi.endpoints.getCurrentUser.initiate(undefined, {
                     forceRefetch: true,
                 }),
             )
 
             try {
-                const result = await request
+                const currentUserQueryResult = await currentUserRequest
 
-                if (result.isSuccess) {
+                if (currentUserQueryResult.isSuccess) {
                     dispatch(sessionAuthenticated())
                     navigate('/learning', { replace: true })
                     return
                 }
 
-                if (isApiError(result.error) && result.error.status === 404) {
+                if (
+                    isApiError(currentUserQueryResult.error) &&
+                    currentUserQueryResult.error.status === 404
+                ) {
                     dispatch(sessionNeedsProfile())
                     navigate('/onboarding/profile', { replace: true })
                     return
                 }
 
-                if (isApiError(result.error) && result.error.status === 401) {
+                if (
+                    isApiError(currentUserQueryResult.error) &&
+                    currentUserQueryResult.error.status === 401
+                ) {
                     navigate('/login', { replace: true })
                     return
                 }
 
-                throw result.error
+                throw currentUserQueryResult.error
             } finally {
-                request.unsubscribe()
+                currentUserRequest.unsubscribe()
             }
         },
         [dispatch, navigate],
