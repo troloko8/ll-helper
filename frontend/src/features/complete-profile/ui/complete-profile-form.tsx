@@ -45,13 +45,13 @@ function applyFieldErrors(
     setError: UseFormSetError<CompleteProfileFormValues>,
 ): boolean {
     const fieldErrors = getApiFieldErrors(error)
-    let applied = false
+    let hasAppliedFieldError = false
 
     for (const field of PROFILE_FIELDS) {
         const message = fieldErrors[field]
         if (message) {
             setError(field, { type: 'server', message })
-            applied = true
+            hasAppliedFieldError = true
         }
     }
 
@@ -67,7 +67,7 @@ function applyFieldErrors(
         return true
     }
 
-    return applied
+    return hasAppliedFieldError
 }
 
 function getSubmitErrorCopy(error: unknown) {
