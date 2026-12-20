@@ -338,11 +338,12 @@ Redux actions и их consumers обновлять атомарно.
    session lifecycle и контрактные имена.
    Уточнены имена результата входа, запроса текущего пользователя и его
    результата, а также признака привязки серверной ошибки к полю в трёх формах.
-7. [ ] Общая инфраструктура frontend — `app`, `shared/api`, `shared/ui`,
+7. [x] Общая инфраструктура frontend — `app`, `shared/api`, `shared/ui`,
    `widgets/app-shell`, `widgets/public-form-layout`: проверить локальные
    `data`, `result`, `payload`, имена предикатов и экспортируемые props.
    Оставить уместные Redux/framework и native UI имена (`state`, `open`,
    `required`, `disabled`) на их границах.
+   Нейминг проверен. Обязательных правок не выявлено.
 8. [ ] Завершить аудит остальных `pages`, `entities`, `features`, `widgets` и
    тестовых helpers, включая slices без подтверждённых находок выше; исправить
    только реальные неоднозначности. Отдельно оценить ESLint enforcement после
