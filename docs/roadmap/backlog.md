@@ -294,7 +294,7 @@ Level 1 закрывается проверкой существующих proje
 
 **Security Standards (декларативная безопасность):**
 - Мигрировать с императивных ownership checks на `@PreAuthorize`:
-  - `UserServiceImpl.updateUser()`/`deleteUser()` — заменить `validateUserOwnership()` на `@PreAuthorize("@userSecurity.isOwner(#id)")`
+  - `UserServiceImpl.updateUser()`/`deleteUser()` — заменить `validateUserOwnership()` на `@PreAuthorize("@userSecurity.isOwner(#userId)")`
   - `CardServiceImpl.createCard()`/`bulkGenerate()` — заменить `validateDeckOwnership()` на `@PreAuthorize("@deckSecurity.isOwner(#deckId)")`
 - Создать security beans: `@Component DeckSecurity`, `@Component UserSecurity`, `@Component CardSecurity`
 - Централизовать ownership logic в переиспользуемых методах
