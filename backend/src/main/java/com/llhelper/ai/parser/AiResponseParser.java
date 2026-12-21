@@ -17,9 +17,9 @@ public class AiResponseParser {
 
     public AiCardData parse(String rawResponse) {
         try {
-            JsonNode root = objectMapper.readTree(rawResponse);
-            JsonNode content = root.path("choices").get(0).path("message").path("content");
-            return objectMapper.readValue(content.asText(), AiCardData.class);
+            JsonNode responseRoot = objectMapper.readTree(rawResponse);
+            JsonNode messageContent = responseRoot.path("choices").get(0).path("message").path("content");
+            return objectMapper.readValue(messageContent.asText(), AiCardData.class);
         } catch (Exception e) {
             throw new AiServiceException("Failed to parse AI response", e);
         }

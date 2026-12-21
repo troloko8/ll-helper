@@ -20,7 +20,7 @@ class AiResponseParserTest {
     }
 
     @Test
-    void parseResponse_validJson_shouldReturnAiCardData() {
+    void parse_shouldReturnAiCardData_whenJsonIsValid() {
         String rawResponse = """
             {
                 "choices": [
@@ -33,13 +33,13 @@ class AiResponseParserTest {
             }
             """;
 
-        AiCardData result = aiResponseParser.parse(rawResponse);
+        AiCardData parsedCardData = aiResponseParser.parse(rawResponse);
 
-        assertThat(result).isEqualTo(new AiCardData("def", List.of("a", "b"), List.of("ex1"), "trans"));
+        assertThat(parsedCardData).isEqualTo(new AiCardData("def", List.of("a", "b"), List.of("ex1"), "trans"));
     }
 
     @Test
-    void parseResponse_invalidJson_shouldThrowException() {
+    void parse_shouldThrowAiServiceException_whenJsonIsInvalid() {
         String rawResponse = "not a json at all";
 
         assertThatThrownBy(() -> aiResponseParser.parse(rawResponse))

@@ -92,14 +92,14 @@ private static final String PROMPT_TEMPLATE = """
         );
 
         try {
-            String response = webClient.post()
+            String responseBody = webClient.post()
                 .uri("/chat/completions")
                 .bodyValue(requestBody)
                 .retrieve()
                 .bodyToMono(String.class)
                 .block();
 
-            return aiResponseParser.parse(response);
+            return aiResponseParser.parse(responseBody);
         } catch (WebClientResponseException e) {
             throw new AiServiceException("OpenAI API error: " + e.getMessage(), e);
         } catch (Exception e) {

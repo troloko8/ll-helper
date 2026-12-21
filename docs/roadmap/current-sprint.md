@@ -358,7 +358,7 @@ Redux actions и их consumers обновлять атомарно.
    boolean-предикатов в `backend/CONVENTIONS.md`, учитывая Java/Spring/JPA/
    Jackson/MapStruct соглашения. Frontend-правила и суффикс `Dto` не переносить
    механически; сохранить уже действующие серверные wire- и DB-контракты.
-2. [ ] AI generation — `ai/provider`, `ai/parser`, `ai/service`, `ai/util`:
+2. [x] AI generation — `ai/provider`, `ai/parser`, `ai/service`, `ai/util`:
    проверить смысл локальных `response`, `text`, промежуточных результатов и
    методов. Не менять provider request/response или rate-limit поведение.
 3. [ ] Card и bulk generation — `card/service`, `card/controller`, `card/mapper`,

@@ -28,12 +28,12 @@ public class AiCardGenerationService {
         }
 
         rateLimiter.acquirePermit();
-        rateLimiter.validateTokenCount(estimateTokens(title));
+        rateLimiter.validateTokenCount(estimateRequestTokens(title));
 
         return aiProvider.generate(title, sourceLanguage, targetLanguage);
     }
 
-    private int estimateTokens(String text) {
-        return (int) (text.length() / 4.0) + 500;
+    private int estimateRequestTokens(String title) {
+        return (int) (title.length() / 4.0) + 500;
     }
 }
