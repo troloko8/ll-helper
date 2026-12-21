@@ -88,19 +88,19 @@ public class UserRateLimiter {
 
     private static class Bucket {
 
-        private int count = 0;
+        private int requestCount = 0;
         private Instant windowStart = Instant.now();
 
         public synchronized boolean tryConsume(int maxRequests, Duration window) {
             Instant now = Instant.now();
             if (Duration.between(windowStart, now).compareTo(window) >= 0) {
-                count = 0;
+                requestCount = 0;
                 windowStart = now;
             }
-            if (count >= maxRequests) {
+            if (requestCount >= maxRequests) {
                 return false;
             }
-            count++;
+            requestCount++;
             return true;
         }
     }
