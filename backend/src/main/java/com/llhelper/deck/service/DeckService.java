@@ -11,10 +11,10 @@ import java.util.List;
 
 public interface DeckService {
     DeckResponse create(DeckRequest request);
-    DeckDetailsResponse getById(Long id);
+    DeckDetailsResponse getById(Long deckId);
     PublicDeckPageResponse getPublicDecks(PublicDeckQuery query);
     List<PublicDeckListResponse> getCreatorPublicDecks(String username);
     List<OwnedDeckListResponse> getCurrentUserDecks();
-    DeckResponse update(Long id, DeckRequest request);
-    void delete(Long id);
+    DeckResponse update(Long deckId, DeckRequest request);
+    void delete(Long deckId);
 }
