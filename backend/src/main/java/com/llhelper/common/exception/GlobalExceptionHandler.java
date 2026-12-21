@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
         Map<String, String> fieldErrors = exception.getBindingResult().getFieldErrors().stream()
             .collect(Collectors.toMap(
                 FieldError::getField,
-                fe -> fe.getDefaultMessage() != null ? fe.getDefaultMessage() : "Invalid value",
+                fieldError -> fieldError.getDefaultMessage() != null ? fieldError.getDefaultMessage() : "Invalid value",
                 (existing, replacement) -> existing
             ));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -45,11 +45,11 @@ public class GlobalExceptionHandler {
     ) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
 
-        exception.getParameterValidationResults().forEach(result -> {
-            MethodParameter parameter = result.getMethodParameter();
+        exception.getParameterValidationResults().forEach(parameterValidation -> {
+            MethodParameter parameter = parameterValidation.getMethodParameter();
             String parameterName = parameter.getParameterName() != null ? parameter.getParameterName() : "request";
 
-            result.getResolvableErrors().forEach(error -> {
+            parameterValidation.getResolvableErrors().forEach(error -> {
                 String field = error instanceof FieldError fieldError
                     ? fieldError.getField()
                     : parameterName;
@@ -67,8 +67,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleConstraintViolation(ConstraintViolationException exception) {
         Map<String, String> fieldErrors = exception.getConstraintViolations().stream()
             .collect(Collectors.toMap(
-                cv -> cv.getPropertyPath().toString(),
-                cv -> cv.getMessage() != null ? cv.getMessage() : "Invalid value",
+                violation -> violation.getPropertyPath().toString(),
+                violation -> violation.getMessage() != null ? violation.getMessage() : "Invalid value",
                 (existing, replacement) -> existing
             ));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)

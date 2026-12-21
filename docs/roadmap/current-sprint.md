@@ -376,7 +376,7 @@ Redux actions и их consumers обновлять атомарно.
 6. [x] Auth / User — `auth` и `user`, включая controller/service/mapper и тесты:
    проверить неоднозначные локальные `request`, `response`, `id` и предикаты в
    контексте; сохранить JWT/auth lifecycle, path binding и JSON-поля.
-7. [ ] Shared backend — `common/security`, `common/exception`,
+7. [x] Shared backend — `common/security`, `common/exception`,
    `common/logging`, `common/config`, `common/util` и тестовые helpers: проверить
    domain-specific имена, но сохранить framework overrides, servlet-контракты,
    security и error behavior. Проверить остальные реализованные пакеты; marker-

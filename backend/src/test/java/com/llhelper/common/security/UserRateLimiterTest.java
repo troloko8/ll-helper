@@ -20,7 +20,7 @@ class UserRateLimiterTest {
     }
 
     @Test
-    void tryConsume_shouldAllow_whenUnderLimit() {
+    void checkLimitByEmail_shouldAllowRequests_whenWithinLimit() {
         for (int i = 0; i < ACTION.maxRequests(); i++) {
             assertThatNoException()
                 .isThrownBy(() -> rateLimiter.checkLimitByEmail(EMAIL, ACTION));
@@ -28,7 +28,7 @@ class UserRateLimiterTest {
     }
 
     @Test
-    void tryConsume_shouldThrow_whenOverLimit() {
+    void checkLimitByEmail_shouldThrow_whenLimitIsExceeded() {
         for (int i = 0; i < ACTION.maxRequests(); i++) {
             rateLimiter.checkLimitByEmail(EMAIL, ACTION);
         }
@@ -39,7 +39,7 @@ class UserRateLimiterTest {
     }
 
     @Test
-    void tryConsume_shouldSeparateBuckets_forDifferentUsers() {
+    void checkLimitByEmail_shouldAllowRequest_whenAnotherUserReachedLimit() {
         // Exhaust limit for user1
         for (int i = 0; i < ACTION.maxRequests(); i++) {
             rateLimiter.checkLimitByEmail("user1@example.com", ACTION);
@@ -51,7 +51,7 @@ class UserRateLimiterTest {
     }
 
     @Test
-    void tryConsume_shouldSeparateBuckets_forDifferentActions() {
+    void checkLimitByEmail_shouldAllowRequest_whenAnotherActionReachedLimit() {
         // Exhaust AUTH_LOGIN limit
         for (int i = 0; i < ACTION.maxRequests(); i++) {
             rateLimiter.checkLimitByEmail(EMAIL, ACTION);
