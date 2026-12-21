@@ -365,7 +365,7 @@ Redux actions и их consumers обновлять атомарно.
    `card/repository` и связанные тесты: проверить domain identifiers и
    предикаты. Сохранить `created`, `failed`, `inputIndex`, `retryable`,
    partial-result/rollback семантику и ownership checks.
-4. [ ] Deck / Discover — `deck/service`, `deck/controller`, `deck/mapper`,
+4. [x] Deck / Discover — `deck/service`, `deck/controller`, `deck/mapper`,
    `deck/repository` и тесты: проверить неочевидные `id`, `value` и локальные
    результаты; сохранить path/query параметры, SQL aliases, projections и
    правила доступа.

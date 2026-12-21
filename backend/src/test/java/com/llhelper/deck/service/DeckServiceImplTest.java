@@ -118,7 +118,7 @@ class DeckServiceImplTest {
     void getById_shouldSucceed_whenDeckIsPublic() {
         Deck deck = deckOwnedBy(OWNER_ID);
         UserDeckProgress progress = mock(UserDeckProgress.class);
-        DeckDetailsResponse response = new DeckDetailsResponse(
+        DeckDetailsResponse expectedResponse = new DeckDetailsResponse(
             DECK_ID, deck.getTitle(), null, deck.getSourceLanguage(), deck.getTargetLanguage(),
             null, null, null, true, List.of(), true
         );
@@ -127,11 +127,11 @@ class DeckServiceImplTest {
         when(userDeckProgressRepository.findByUserIdAndDeckId(OTHER_USER_ID, DECK_ID))
             .thenReturn(Optional.of(progress));
         when(progress.getStatus()).thenReturn(UserDeckStatus.ACTIVE);
-        when(deckMapper.toDetailsResponse(deck, true)).thenReturn(response);
+        when(deckMapper.toDetailsResponse(deck, true)).thenReturn(expectedResponse);
 
-        DeckDetailsResponse result = deckService.getById(DECK_ID);
+        DeckDetailsResponse actualResponse = deckService.getById(DECK_ID);
 
-        assertThat(result).isEqualTo(response);
+        assertThat(actualResponse).isEqualTo(expectedResponse);
         verify(userDeckProgressRepository).findByUserIdAndDeckId(OTHER_USER_ID, DECK_ID);
         verify(deckMapper).toDetailsResponse(deck, true);
     }
@@ -140,7 +140,7 @@ class DeckServiceImplTest {
     void getById_shouldSucceed_whenPrivateDeckIsOwnedByCurrentUser() {
         Deck deck = deckOwnedBy(OWNER_ID);
         deck.setIsPublic(false);
-        DeckDetailsResponse response = new DeckDetailsResponse(
+        DeckDetailsResponse expectedResponse = new DeckDetailsResponse(
             DECK_ID, deck.getTitle(), null, deck.getSourceLanguage(), deck.getTargetLanguage(),
             null, null, null, false, List.of(), false
         );
@@ -148,11 +148,11 @@ class DeckServiceImplTest {
         when(deckRepository.findWithOwnerById(DECK_ID)).thenReturn(Optional.of(deck));
         when(userDeckProgressRepository.findByUserIdAndDeckId(OWNER_ID, DECK_ID))
             .thenReturn(Optional.empty());
-        when(deckMapper.toDetailsResponse(deck, false)).thenReturn(response);
+        when(deckMapper.toDetailsResponse(deck, false)).thenReturn(expectedResponse);
 
-        DeckDetailsResponse result = deckService.getById(DECK_ID);
+        DeckDetailsResponse actualResponse = deckService.getById(DECK_ID);
 
-        assertThat(result).isEqualTo(response);
+        assertThat(actualResponse).isEqualTo(expectedResponse);
         verify(deckMapper).toDetailsResponse(deck, false);
     }
 
@@ -160,7 +160,7 @@ class DeckServiceImplTest {
     void getById_shouldReturnNotEnrolled_whenEnrollmentIsNotActive() {
         Deck deck = deckOwnedBy(OWNER_ID);
         UserDeckProgress progress = mock(UserDeckProgress.class);
-        DeckDetailsResponse response = new DeckDetailsResponse(
+        DeckDetailsResponse expectedResponse = new DeckDetailsResponse(
             DECK_ID, deck.getTitle(), null, deck.getSourceLanguage(), deck.getTargetLanguage(),
             null, null, null, true, List.of(), false
         );
@@ -169,11 +169,11 @@ class DeckServiceImplTest {
         when(userDeckProgressRepository.findByUserIdAndDeckId(OTHER_USER_ID, DECK_ID))
             .thenReturn(Optional.of(progress));
         when(progress.getStatus()).thenReturn(UserDeckStatus.PAUSED);
-        when(deckMapper.toDetailsResponse(deck, false)).thenReturn(response);
+        when(deckMapper.toDetailsResponse(deck, false)).thenReturn(expectedResponse);
 
-        DeckDetailsResponse result = deckService.getById(DECK_ID);
+        DeckDetailsResponse actualResponse = deckService.getById(DECK_ID);
 
-        assertThat(result.isEnrolled()).isFalse();
+        assertThat(actualResponse.isEnrolled()).isFalse();
         verify(deckMapper).toDetailsResponse(deck, false);
     }
 
@@ -206,8 +206,8 @@ class DeckServiceImplTest {
             Instant.parse("2026-09-20T10:00:00Z"),
             Instant.parse("2026-09-21T10:00:00Z")
         );
-        PublicDeckListProjection row = mock(PublicDeckListProjection.class);
-        PublicDeckListResponse response = new PublicDeckListResponse(
+        PublicDeckListProjection deckProjection = mock(PublicDeckListProjection.class);
+        PublicDeckListResponse mappedDeck = new PublicDeckListResponse(
             DECK_ID, "Public deck", Language.EN, Language.RU, owner, 3, true
         );
         when(securityUtils.getCurrentUserId()).thenReturn(OWNER_ID);
@@ -216,19 +216,19 @@ class DeckServiceImplTest {
         );
         when(deckRepository.findPublicDecks(
             OWNER_ID, "public\\%\\_", "EN", null, true, "CARD_COUNT_DESC", PageRequest.of(1, 12)
-        )).thenReturn(new PageImpl<>(List.of(row), PageRequest.of(1, 12), 13));
-        when(deckMapper.toPublicListResponse(row)).thenReturn(response);
+        )).thenReturn(new PageImpl<>(List.of(deckProjection), PageRequest.of(1, 12), 13));
+        when(deckMapper.toPublicListResponse(deckProjection)).thenReturn(mappedDeck);
 
-        PublicDeckPageResponse result = deckService.getPublicDecks(query);
+        PublicDeckPageResponse publicDeckPage = deckService.getPublicDecks(query);
 
-        assertThat(result.items()).containsExactly(response);
-        assertThat(result.page()).isEqualTo(1);
-        assertThat(result.totalElements()).isEqualTo(13);
-        assertThat(result.hasNext()).isFalse();
+        assertThat(publicDeckPage.items()).containsExactly(mappedDeck);
+        assertThat(publicDeckPage.page()).isEqualTo(1);
+        assertThat(publicDeckPage.totalElements()).isEqualTo(13);
+        assertThat(publicDeckPage.hasNext()).isFalse();
         verify(deckRepository).findPublicDecks(
             OWNER_ID, "public\\%\\_", "EN", null, true, "CARD_COUNT_DESC", PageRequest.of(1, 12)
         );
-        verify(deckMapper).toPublicListResponse(row);
+        verify(deckMapper).toPublicListResponse(deckProjection);
         verify(deckRepository, never()).findAll();
     }
 
@@ -250,8 +250,8 @@ class DeckServiceImplTest {
 
     @Test
     void getCreatorPublicDecks_shouldReturnOnlyRepositoryFilteredPublicDecks() {
-        PublicDeckListProjection row = mock(PublicDeckListProjection.class);
-        PublicDeckListResponse response = new PublicDeckListResponse(
+        PublicDeckListProjection deckProjection = mock(PublicDeckListProjection.class);
+        PublicDeckListResponse mappedDeck = new PublicDeckListResponse(
             DECK_ID,
             "Creator public deck",
             Language.EN,
@@ -264,14 +264,14 @@ class DeckServiceImplTest {
         );
         when(securityUtils.getCurrentUserId()).thenReturn(OTHER_USER_ID);
         when(deckRepository.findPublicDecksByOwnerUsername(OTHER_USER_ID, "deck-owner"))
-            .thenReturn(List.of(row));
-        when(deckMapper.toPublicListResponse(row)).thenReturn(response);
+            .thenReturn(List.of(deckProjection));
+        when(deckMapper.toPublicListResponse(deckProjection)).thenReturn(mappedDeck);
 
-        List<PublicDeckListResponse> result = deckService.getCreatorPublicDecks("deck-owner");
+        List<PublicDeckListResponse> creatorDecks = deckService.getCreatorPublicDecks("deck-owner");
 
-        assertThat(result).containsExactly(response);
+        assertThat(creatorDecks).containsExactly(mappedDeck);
         verify(deckRepository).findPublicDecksByOwnerUsername(OTHER_USER_ID, "deck-owner");
-        verify(deckMapper).toPublicListResponse(row);
+        verify(deckMapper).toPublicListResponse(deckProjection);
         verify(deckRepository, never()).findAll();
     }
 
@@ -305,9 +305,9 @@ class DeckServiceImplTest {
         when(deckMapper.toOwnedListResponse(publicRow)).thenReturn(publicResponse);
         when(deckMapper.toOwnedListResponse(privateRow)).thenReturn(privateResponse);
 
-        List<OwnedDeckListResponse> result = deckService.getCurrentUserDecks();
+        List<OwnedDeckListResponse> ownedDecks = deckService.getCurrentUserDecks();
 
-        assertThat(result).containsExactly(publicResponse, privateResponse);
+        assertThat(ownedDecks).containsExactly(publicResponse, privateResponse);
         verify(deckRepository).findOwnedDecks(OWNER_ID);
         verify(deckMapper).toOwnedListResponse(publicRow);
         verify(deckMapper).toOwnedListResponse(privateRow);
@@ -346,18 +346,18 @@ class DeckServiceImplTest {
     void update_shouldSucceed_whenUserIsOwner() {
         Deck deck = deckOwnedBy(OWNER_ID);
         DeckRequest request = deckRequest();
-        DeckResponse response = new DeckResponse(
+        DeckResponse expectedResponse = new DeckResponse(
             DECK_ID, request.title(), request.description(), request.sourceLanguage(),
             request.targetLanguage(), null, null, null, request.isPublic(), List.of()
         );
         when(securityUtils.getCurrentUserId()).thenReturn(OWNER_ID);
         when(deckRepository.findActiveWithOwnerByIdForUpdate(DECK_ID)).thenReturn(Optional.of(deck));
         when(deckRepository.saveAndFlush(deck)).thenReturn(deck);
-        when(deckMapper.toResponse(deck)).thenReturn(response);
+        when(deckMapper.toResponse(deck)).thenReturn(expectedResponse);
 
-        DeckResponse result = deckService.update(DECK_ID, request);
+        DeckResponse actualResponse = deckService.update(DECK_ID, request);
 
-        assertThat(result).isEqualTo(response);
+        assertThat(actualResponse).isEqualTo(expectedResponse);
         verify(deckMapper).updateEntity(request, deck);
         verify(deckRepository).saveAndFlush(deck);
         verify(entityManager).refresh(deck);

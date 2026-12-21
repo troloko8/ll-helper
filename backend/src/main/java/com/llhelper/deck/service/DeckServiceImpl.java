@@ -83,21 +83,21 @@ public class DeckServiceImpl implements DeckService {
         Deck deck = deckMapper.toEntity(request);
         deck.setIsPublic(request.isPublic() != null ? request.isPublic() : true);
         deck.setOwner(securityUtils.getCurrentUser());
-        Deck saved = deckRepository.saveAndFlush(deck);
-        entityManager.refresh(saved);
-        return deckMapper.toResponse(saved);
+        Deck savedDeck = deckRepository.saveAndFlush(deck);
+        entityManager.refresh(savedDeck);
+        return deckMapper.toResponse(savedDeck);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public DeckDetailsResponse getById(Long id) {
-        Deck deck = deckRepository.findWithOwnerById(id)
-            .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + id));
+    public DeckDetailsResponse getById(Long deckId) {
+        Deck deck = deckRepository.findWithOwnerById(deckId)
+            .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + deckId));
         deckAccessPolicy.validateReadAccess(deck);
         // FIXME check if it's efficient later
         Long currentUserId = securityUtils.getCurrentUserId();
         boolean isEnrolled = userDeckProgressRepository
-            .findByUserIdAndDeckId(currentUserId, id)
+            .findByUserIdAndDeckId(currentUserId, deckId)
             .filter(progress -> progress.getStatus() == UserDeckStatus.ACTIVE)
             .isPresent();
         return deckMapper.toDetailsResponse(deck, isEnrolled);
@@ -107,26 +107,26 @@ public class DeckServiceImpl implements DeckService {
     @Transactional(readOnly = true)
     public PublicDeckPageResponse getPublicDecks(PublicDeckQuery query) {
         Long currentUserId = securityUtils.getCurrentUserId();
-        String normalizedQuery = normalizeSearchQuery(query.q());
-        Page<DeckRepository.PublicDeckListProjection> page = deckRepository.findPublicDecks(
+        String escapedSearchTerm = normalizeSearchQuery(query.q());
+        Page<DeckRepository.PublicDeckListProjection> publicDeckPage = deckRepository.findPublicDecks(
             currentUserId,
-            normalizedQuery,
+            escapedSearchTerm,
             query.sourceLanguage() == null ? null : query.sourceLanguage().name(),
             query.targetLanguage() == null ? null : query.targetLanguage().name(),
             query.enrolled(),
             query.sort().name(),
             PageRequest.of(query.page(), query.size())
         );
-        List<PublicDeckListResponse> items = page.stream()
+        List<PublicDeckListResponse> publicDecks = publicDeckPage.stream()
             .map(deckMapper::toPublicListResponse)
             .toList();
         return new PublicDeckPageResponse(
-            items,
-            page.getNumber(),
-            page.getSize(),
-            page.getTotalElements(),
-            page.getTotalPages(),
-            page.hasNext()
+            publicDecks,
+            publicDeckPage.getNumber(),
+            publicDeckPage.getSize(),
+            publicDeckPage.getTotalElements(),
+            publicDeckPage.getTotalPages(),
+            publicDeckPage.hasNext()
         );
     }
 
@@ -147,13 +147,13 @@ public class DeckServiceImpl implements DeckService {
         if (query == null || query.isBlank()) {
             return null;
         }
-        String trimmed = query.trim();
-        if (trimmed.length() > PublicDeckQuery.MAX_QUERY_LENGTH) {
+        String trimmedSearchTerm = query.trim();
+        if (trimmedSearchTerm.length() > PublicDeckQuery.MAX_QUERY_LENGTH) {
             throw new IllegalArgumentException(
                 "q must not exceed " + PublicDeckQuery.MAX_QUERY_LENGTH + " characters after trimming"
             );
         }
-        return trimmed.toLowerCase(Locale.ROOT)
+        return trimmedSearchTerm.toLowerCase(Locale.ROOT)
             .replace("\\", "\\\\")
             .replace("%", "\\%")
             .replace("_", "\\_");
@@ -170,32 +170,32 @@ public class DeckServiceImpl implements DeckService {
 
     @Override
     @Transactional
-    public DeckResponse update(Long id, DeckRequest request) {
+    public DeckResponse update(Long deckId, DeckRequest request) {
         userRateLimiter.checkLimitByEmail(securityUtils.getCurrentUserEmail(), RateLimitAction.DECK_UPDATE);
 
-        Deck deck = deckRepository.findActiveWithOwnerByIdForUpdate(id)
-            .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + id));
+        Deck deck = deckRepository.findActiveWithOwnerByIdForUpdate(deckId)
+            .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + deckId));
         
         validateDeckOwnership(deck);
         
         deckMapper.updateEntity(request, deck);
-        Deck saved = deckRepository.saveAndFlush(deck);
-        entityManager.refresh(saved);
-        return deckMapper.toResponse(saved);
+        Deck savedDeck = deckRepository.saveAndFlush(deck);
+        entityManager.refresh(savedDeck);
+        return deckMapper.toResponse(savedDeck);
     }
 
     @Override
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long deckId) {
         userRateLimiter.checkLimitByEmail(securityUtils.getCurrentUserEmail(), RateLimitAction.DECK_DELETE);
 
-        Deck deck = deckRepository.findActiveWithOwnerByIdForUpdate(id)
-            .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + id));
+        Deck deck = deckRepository.findActiveWithOwnerByIdForUpdate(deckId)
+            .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + deckId));
         
         validateDeckOwnership(deck);
         
-        if (userDeckProgressRepository.existsByDeckId(id)
-                || userCardProgressRepository.existsByCardDeckId(id)) {
+        if (userDeckProgressRepository.existsByDeckId(deckId)
+                || userCardProgressRepository.existsByCardDeckId(deckId)) {
             deck.setDeletedAt(clock.instant());
             deckRepository.save(deck);
             return;
