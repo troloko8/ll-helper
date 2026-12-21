@@ -20,13 +20,16 @@ export function getActiveNavigationDestination(
     if (
         normalizedPathname === '/created' ||
         normalizedPathname === '/decks/new' ||
-        /^\/decks\/[^/]+\/(manage|cards\/(new|bulk))$/.test(normalizedPathname)
+        /^\/decks\/[^/]+\/(manage|edit|cards\/[^/]+(?:\/edit)?)$/.test(
+            normalizedPathname,
+        )
     ) {
         return 'created'
     }
 
     if (
         normalizedPathname === '/discover' ||
+        /^\/creators\/[^/]+$/.test(normalizedPathname) ||
         /^\/decks\/[^/]+$/.test(normalizedPathname)
     ) {
         return 'discover'

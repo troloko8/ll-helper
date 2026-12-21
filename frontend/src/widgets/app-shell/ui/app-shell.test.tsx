@@ -355,6 +355,10 @@ describe('AppShell', () => {
         ['/decks/12/manage', 'Created'],
         ['/decks/12/cards/new', 'Created'],
         ['/decks/12/cards/bulk', 'Created'],
+        ['/decks/12/edit', 'Created'],
+        ['/decks/12/cards/34', 'Created'],
+        ['/decks/12/cards/34/edit/', 'Created'],
+        ['/creators/author', 'Discover'],
         ['/decks/12', 'Discover'],
         ['/discover/', 'Discover'],
         ['/progress', 'Progress'],
@@ -388,6 +392,8 @@ describe('AppShell', () => {
         '/learning/12/extra',
         '/study/12/extra',
         '/decks/12/manage/extra',
+        '/decks/12/cards/34/extra',
+        '/creators/author/extra',
         '/unknown',
     ])('does not mark a section active for unknown route %s', (route) => {
         render(

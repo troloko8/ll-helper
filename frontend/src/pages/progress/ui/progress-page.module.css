@@ -473,7 +473,7 @@
     font-size: 2rem;
 }
 
-@media (min-width: 48rem) {
+@container (min-width: 48rem) {
     .page {
         gap: 32px;
     }
