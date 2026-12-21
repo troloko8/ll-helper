@@ -174,8 +174,8 @@ public class CardServiceImpl implements CardService {
 
         validateDeckOwnership(deck);
 
-        List<GeneratedCardCandidate> generated = new ArrayList<>();
-        List<BulkCardGenerationFailure> failed = new ArrayList<>();
+        List<GeneratedCardCandidate> generatedCandidates = new ArrayList<>();
+        List<BulkCardGenerationFailure> generationFailures = new ArrayList<>();
 
         List<String> titles = request.titles();
         for (int inputIndex = 0; inputIndex < titles.size(); inputIndex++) {
@@ -190,35 +190,35 @@ public class CardServiceImpl implements CardService {
                 );
                 validateGeneratedTranslation(aiData);
             } catch (AiServiceException | RateLimitExceededException e) {
-                failed.add(toBulkFailure(inputIndex, title, e));
+                generationFailures.add(toBulkFailure(inputIndex, title, e));
                 log.debug("Failed to generate card for title='{}' in deckId={}", title, deck.getId(), e);
                 continue;
             }
 
-            generated.add(new GeneratedCardCandidate(title, aiData));
+            generatedCandidates.add(new GeneratedCardCandidate(title, aiData));
         }
 
-        List<CardResponse> created = new ArrayList<>();
-        if (!generated.isEmpty()) {
+        List<CardResponse> createdCards = new ArrayList<>();
+        if (!generatedCandidates.isEmpty()) {
             Deck lockedDeck = deckRepository.findActiveWithOwnerByIdForUpdate(request.deckId())
                 .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + request.deckId()));
             validateDeckOwnership(lockedDeck);
-            generated.stream()
+            generatedCandidates.stream()
                 .map(candidate -> cardMapper.fromAiData(
                     candidate.title(), candidate.aiData(), lockedDeck
                 ))
                 .map(this::saveNewCard)
-                .forEach(created::add);
+                .forEach(createdCards::add);
         }
 
-        if (!failed.isEmpty()) {
+        if (!generationFailures.isEmpty()) {
             log.warn("Bulk generation completed. Created: {}, Failed: {}. Failed titles: {}",
-                created.size(), failed.size(), failed.stream()
+                createdCards.size(), generationFailures.size(), generationFailures.stream()
                     .map(BulkCardGenerationFailure::title)
                     .toList());
         }
 
-        return new BulkCardGenerationResponse(created, failed);
+        return new BulkCardGenerationResponse(createdCards, generationFailures);
     }
 
     private BulkCardGenerationFailure toBulkFailure(
@@ -257,9 +257,9 @@ public class CardServiceImpl implements CardService {
 
     @Override
     @Transactional(readOnly = true)
-    public CardDetailsResponse getById(Long id) {
-        Card card = cardRepository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException("Card not found: " + id));
+    public CardDetailsResponse getById(Long cardId) {
+        Card card = cardRepository.findById(cardId)
+            .orElseThrow(() -> new EntityNotFoundException("Card not found: " + cardId));
 
         Deck deck = deckRepository.findWithOwnerById(card.getDeckId())
             .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + card.getDeckId()));
@@ -278,45 +278,45 @@ public class CardServiceImpl implements CardService {
 
     @Override
     @Transactional
-    public CardResponse update(Long id, CardRequest request) {
+    public CardResponse update(Long cardId, CardRequest request) {
         userRateLimiter.checkLimitByEmail(securityUtils.getCurrentUserEmail(), RateLimitAction.CARD_UPDATE);
 
-        Card foundCard = cardRepository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException("Card not found: " + id));
+        Card foundCard = cardRepository.findById(cardId)
+            .orElseThrow(() -> new EntityNotFoundException("Card not found: " + cardId));
 
         Deck deck = deckRepository.findActiveWithOwnerByIdForUpdate(foundCard.getDeckId())
             .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + foundCard.getDeckId()));
         validateDeckOwnership(deck);
 
-        Card card = cardRepository.findActiveByIdForUpdate(id)
-            .orElseThrow(() -> new EntityNotFoundException("Card not found: " + id));
+        Card lockedCard = cardRepository.findActiveByIdForUpdate(cardId)
+            .orElseThrow(() -> new EntityNotFoundException("Card not found: " + cardId));
 
-        cardMapper.updateEntity(request, card);
-        return saveUpdatedCard(card);
+        cardMapper.updateEntity(request, lockedCard);
+        return saveUpdatedCard(lockedCard);
     }
 
     @Override
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long cardId) {
         userRateLimiter.checkLimitByEmail(securityUtils.getCurrentUserEmail(), RateLimitAction.CARD_DELETE);
 
-        Card foundCard = cardRepository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException("Card not found: " + id));
+        Card foundCard = cardRepository.findById(cardId)
+            .orElseThrow(() -> new EntityNotFoundException("Card not found: " + cardId));
 
         Deck deck = deckRepository.findActiveWithOwnerByIdForUpdate(foundCard.getDeckId())
             .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + foundCard.getDeckId()));
         validateDeckOwnership(deck);
 
-        Card card = cardRepository.findActiveByIdForUpdate(id)
-            .orElseThrow(() -> new EntityNotFoundException("Card not found: " + id));
+        Card lockedCard = cardRepository.findActiveByIdForUpdate(cardId)
+            .orElseThrow(() -> new EntityNotFoundException("Card not found: " + cardId));
 
-        if (userCardProgressRepository.existsByCardId(id)) {
-            card.setDeletedAt(clock.instant());
-            cardRepository.save(card);
+        if (userCardProgressRepository.existsByCardId(cardId)) {
+            lockedCard.setDeletedAt(clock.instant());
+            cardRepository.save(lockedCard);
             return;
         }
 
-        cardRepository.delete(card);
+        cardRepository.delete(lockedCard);
     }
 
     private record GeneratedCardCandidate(String title, AiCardData aiData) {}

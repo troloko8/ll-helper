@@ -361,7 +361,7 @@ Redux actions и их consumers обновлять атомарно.
 2. [x] AI generation — `ai/provider`, `ai/parser`, `ai/service`, `ai/util`:
    проверить смысл локальных `response`, `text`, промежуточных результатов и
    методов. Не менять provider request/response или rate-limit поведение.
-3. [ ] Card и bulk generation — `card/service`, `card/controller`, `card/mapper`,
+3. [x] Card и bulk generation — `card/service`, `card/controller`, `card/mapper`,
    `card/repository` и связанные тесты: проверить domain identifiers и
    предикаты. Сохранить `created`, `failed`, `inputIndex`, `retryable`,
    partial-result/rollback семантику и ownership checks.

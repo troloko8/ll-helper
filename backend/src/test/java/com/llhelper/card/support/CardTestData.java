@@ -19,9 +19,9 @@ public final class CardTestData {
         return new CardRequest("word", "definition", List.of(), List.of(), "translation");
     }
 
-    public static CardResponse defaultResponse(long id, CardRequest request) {
+    public static CardResponse defaultResponse(long cardId, CardRequest request) {
         return new CardResponse(
-            id,
+            cardId,
             DECK_ID,
             request.title(),
             request.definition(),
@@ -33,8 +33,8 @@ public final class CardTestData {
         );
     }
 
-    public static CardResponse defaultResponse(long id) {
-        return defaultResponse(id, defaultRequest());
+    public static CardResponse defaultResponse(long cardId) {
+        return defaultResponse(cardId, defaultRequest());
     }
 
     public static BulkCardGenerateRequest bulkGenerateRequest(int size) {
