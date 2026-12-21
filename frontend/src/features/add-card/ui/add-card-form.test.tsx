@@ -339,6 +339,24 @@ describe('AddCardForm', () => {
         ).toHaveAttribute('aria-invalid', 'true')
     })
 
+    it('associates indexed validation failures with the synonyms field', async () => {
+        server.use(
+            http.post('http://localhost/api/v1/decks/12/cards', () =>
+                HttpResponse.json(
+                    { errors: { 'synonyms[0]': 'Invalid synonym' } },
+                    { status: 400 },
+                ),
+            ),
+        )
+        renderWithProviders(<AddCardForm deckId={12} />)
+        const user = await fillCardForm()
+        await user.click(screen.getByRole('button', { name: 'Save card' }))
+        expect(await screen.findByText('Invalid synonym')).toBeVisible()
+        expect(
+            screen.getByRole('textbox', { name: 'Synonyms' }),
+        ).toHaveAttribute('aria-invalid', 'true')
+    })
+
     it('shows backend validation errors for the examples collection', async () => {
         server.use(
             http.post('http://localhost/api/v1/decks/12/cards', () =>

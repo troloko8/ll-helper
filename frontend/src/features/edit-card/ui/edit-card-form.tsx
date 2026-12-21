@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm } from 'react-hook-form'
-import type { FieldPath, UseFormSetError } from 'react-hook-form'
 import {
     CARD_LIMITS,
-    cardFormSchema,
+    applyCardFieldErrors,
+    editCardSchema,
     cardFormValuesToRequest,
     type CardFormValues,
     type CardResponseDto,
 } from '@/entities/card'
-import { getApiFieldErrors } from '@/shared/api'
 import {
     ApiErrorPresentation,
     Button,
@@ -24,33 +23,6 @@ import {
     useUpdateCardMutation,
 } from '../api/edit-card-api'
 import styles from './edit-card-form.module.css'
-
-const CARD_FIELDS = ['title', 'definition', 'translation', 'synonyms'] as const
-
-function applyFieldErrors(
-    error: unknown,
-    setError: UseFormSetError<CardFormValues>,
-): boolean {
-    const fieldErrors = getApiFieldErrors(error)
-    let hasMappedFieldError = false
-    for (const field of CARD_FIELDS) {
-        if (fieldErrors[field]) {
-            setError(field as FieldPath<CardFormValues>, {
-                type: 'server',
-                message: fieldErrors[field],
-            })
-            hasMappedFieldError = true
-        }
-    }
-    const examplesError = Object.entries(fieldErrors).find(
-        ([field]) => field === 'examples' || field.startsWith('examples['),
-    )?.[1]
-    if (examplesError) {
-        setError('examples', { type: 'server', message: examplesError })
-        hasMappedFieldError = true
-    }
-    return hasMappedFieldError
-}
 
 interface EditCardFormProps {
     card: CardResponseDto
@@ -67,6 +39,8 @@ export function EditCardForm({
     onSaved,
     onDeleted,
 }: EditCardFormProps) {
+    const [originalSynonyms] = useState(card.synonyms)
+    const [schema] = useState(() => editCardSchema(originalSynonyms))
     const [submitError, setSubmitError] = useState<unknown>()
     const [deleteError, setDeleteError] = useState<unknown>()
     const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -80,7 +54,7 @@ export function EditCardForm({
         setError,
         formState: { errors, isSubmitting },
     } = useForm<CardFormValues>({
-        resolver: zodResolver(cardFormSchema),
+        resolver: zodResolver(schema),
         defaultValues: values,
         mode: 'onTouched',
     })
@@ -97,11 +71,11 @@ export function EditCardForm({
             const updatedCard = await updateCard({
                 cardId: card.id,
                 deckId: card.deckId,
-                body: cardFormValuesToRequest(formValues),
+                body: cardFormValuesToRequest(formValues, originalSynonyms),
             }).unwrap()
             onSaved(updatedCard)
         } catch (error) {
-            if (!applyFieldErrors(error, setError)) {
+            if (!applyCardFieldErrors(error, setError)) {
                 setSubmitError(error)
             }
         }
