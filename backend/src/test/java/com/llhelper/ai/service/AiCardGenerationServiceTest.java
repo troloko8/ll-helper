@@ -55,13 +55,13 @@ class AiCardGenerationServiceTest {
 
     @Test
     void generateCardData_shouldReturnData_whenProviderAvailableAndWithinLimits() {
-        AiCardData aiData = new AiCardData("def", List.of("syn"), List.of("ex"), "trans");
+        AiCardData providerCardData = new AiCardData("def", List.of("syn"), List.of("ex"), "trans");
         when(openAiProvider.isAvailable()).thenReturn(true);
-        when(openAiProvider.generate(TITLE, Language.EN, Language.RU)).thenReturn(aiData);
+        when(openAiProvider.generate(TITLE, Language.EN, Language.RU)).thenReturn(providerCardData);
 
-        AiCardData result = aiCardGenerationService.generateCardData(TITLE, Language.EN, Language.RU);
+        AiCardData generatedCardData = aiCardGenerationService.generateCardData(TITLE, Language.EN, Language.RU);
 
-        assertThat(result).isEqualTo(aiData);
+        assertThat(generatedCardData).isEqualTo(providerCardData);
         verify(rateLimiter).acquirePermit();
         verify(rateLimiter).validateTokenCount(501);
         verify(openAiProvider).generate(TITLE, Language.EN, Language.RU);

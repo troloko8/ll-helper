@@ -11,7 +11,7 @@ public class AiRateLimiter {
     private final Semaphore requestSemaphore;
     private final int maxRequestsPerSecond;
     private final int maxTokensPerRequest;
-    private volatile Instant lastReset = Instant.now();
+    private volatile Instant lastPermitReset = Instant.now();
 
     public AiRateLimiter(int maxRequestsPerSecond, int maxTokensPerRequest) {
         this.maxRequestsPerSecond = maxRequestsPerSecond;
@@ -20,7 +20,7 @@ public class AiRateLimiter {
     }
 
     public void acquirePermit() {
-        resetIfNeeded();
+        resetPermitsIfNeeded();
         try {
             if (!requestSemaphore.tryAcquire(5, TimeUnit.SECONDS)) {
                 throw new RateLimitExceededException("Too many AI requests. Please try again later.");
@@ -39,11 +39,11 @@ public class AiRateLimiter {
         }
     }
 
-    private void resetIfNeeded() {
+    private void resetPermitsIfNeeded() {
         Instant now = Instant.now();
-        if (Duration.between(lastReset, now).getSeconds() >= 1) {
+        if (Duration.between(lastPermitReset, now).getSeconds() >= 1) {
             requestSemaphore.release(maxRequestsPerSecond - requestSemaphore.availablePermits());
-            lastReset = now;
+            lastPermitReset = now;
         }
     }
 
