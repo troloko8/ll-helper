@@ -354,7 +354,7 @@ Redux actions и их consumers обновлять атомарно.
 
 **Backend**
 
-1. [ ] Согласовать и закрепить Java naming для переменных, функций, типов и
+1. [x] Согласовать и закрепить Java naming для переменных, функций, типов и
    boolean-предикатов в `backend/CONVENTIONS.md`, учитывая Java/Spring/JPA/
    Jackson/MapStruct соглашения. Frontend-правила и суффикс `Dto` не переносить
    механически; сохранить уже действующие серверные wire- и DB-контракты.

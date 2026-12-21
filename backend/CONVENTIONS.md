@@ -27,8 +27,26 @@
 
 ## Naming
 - Packages: `snake_case` for compound words (e.g. `deck`)
-- Classes: `PascalCase` (e.g. `Deck`, `DeckResponse`)
+- Types (classes, records, interfaces and enums) use `PascalCase` and name a domain
+  concept or role, e.g. `Deck`, `DeckMapper`, `CreateCardRequest`, `DeckResponse`.
+  Keep the backend request/response convention. Do not require a `Dto` suffix.
+- Variables and parameters use `camelCase`. Name the role that distinguishes a
+  value in context, e.g. `deckId` vs `cardId`, `responseBody` vs `generatedText`.
+  Use plurals for collections such as `failedCards`. A short name like `id` is
+  fine when the enclosing code makes its meaning unambiguous.
+- Methods use `camelCase` and describe the action or question, e.g.
+  `loadDeckCards` or `canEditDeck`. Name boolean variables and predicates by
+  meaning, e.g. `isEmpty` (state), `hasAccess` (possession), `canRetry`
+  (ability), `shouldSkip` (decision), `needsReview` (requirement).
 - REST endpoints: `kebab-case` (e.g. `/api/v1/decks`)
+
+Before renaming, check callers, tests and bindings by name. Preserve Spring
+path/query parameters, Jackson JSON fields (including `correct` and `retryable`),
+record accessors, JavaBeans/Lombok boolean getters and MapStruct property paths.
+Keep JPA properties, table/column names, Spring Data derived queries, named
+parameters, SQL aliases and projection accessors aligned. Respect framework
+overrides. Prefer a clearer local name when changing a bound name would affect
+a contract. Update internal callers and tests together.
 
 ## Method Layout and Logical Blocks
 
