@@ -12,8 +12,8 @@ public interface CardService {
     CardResponse create(Long deckId, CardRequest request);
     CardResponse generate(GenerateCardRequest request);
     BulkCardGenerationResponse createBulk(BulkCardGenerateRequest request);
-    CardDetailsResponse getById(Long id);
+    CardDetailsResponse getById(Long cardId);
     List<CardResponse> getPublicCards();
-    CardResponse update(Long id, CardRequest request);
-    void delete(Long id);
+    CardResponse update(Long cardId, CardRequest request);
+    void delete(Long cardId);
 }

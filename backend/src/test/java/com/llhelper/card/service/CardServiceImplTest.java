@@ -271,14 +271,14 @@ class CardServiceImplTest {
     void getById_shouldSucceed_whenParentDeckIsPublic() {
         Card card = card();
         Deck deck = deckOwnedBy(OWNER_ID);
-        CardDetailsResponse response = cardDetailsResponse();
+        CardDetailsResponse expectedResponse = cardDetailsResponse();
         when(cardRepository.findById(CARD_ID)).thenReturn(Optional.of(card));
         when(deckRepository.findWithOwnerById(DECK_ID)).thenReturn(Optional.of(deck));
-        when(cardMapper.toDetailsResponse(card, OWNER_ID)).thenReturn(response);
+        when(cardMapper.toDetailsResponse(card, OWNER_ID)).thenReturn(expectedResponse);
 
-        CardDetailsResponse result = cardService.getById(CARD_ID);
+        CardDetailsResponse actualResponse = cardService.getById(CARD_ID);
 
-        assertThat(result).isEqualTo(response);
+        assertThat(actualResponse).isEqualTo(expectedResponse);
         verify(cardMapper).toDetailsResponse(card, OWNER_ID);
     }
 
@@ -287,15 +287,15 @@ class CardServiceImplTest {
         Card card = card();
         Deck deck = deckOwnedBy(OWNER_ID);
         deck.setIsPublic(false);
-        CardDetailsResponse response = cardDetailsResponse();
+        CardDetailsResponse expectedResponse = cardDetailsResponse();
         when(securityUtils.getCurrentUserId()).thenReturn(OWNER_ID);
         when(cardRepository.findById(CARD_ID)).thenReturn(Optional.of(card));
         when(deckRepository.findWithOwnerById(DECK_ID)).thenReturn(Optional.of(deck));
-        when(cardMapper.toDetailsResponse(card, OWNER_ID)).thenReturn(response);
+        when(cardMapper.toDetailsResponse(card, OWNER_ID)).thenReturn(expectedResponse);
 
-        CardDetailsResponse result = cardService.getById(CARD_ID);
+        CardDetailsResponse actualResponse = cardService.getById(CARD_ID);
 
-        assertThat(result).isEqualTo(response);
+        assertThat(actualResponse).isEqualTo(expectedResponse);
         verify(cardMapper).toDetailsResponse(card, OWNER_ID);
     }
 
@@ -318,13 +318,13 @@ class CardServiceImplTest {
     @Test
     void getPublicCards_shouldReturnOnlyRepositoryFilteredPublicCards() {
         Card publicCard = card();
-        CardResponse response = cardResponse();
+        CardResponse expectedCard = cardResponse();
         when(cardRepository.findAllByDeckIsPublicTrue()).thenReturn(List.of(publicCard));
-        when(cardMapper.toResponse(publicCard)).thenReturn(response);
+        when(cardMapper.toResponse(publicCard)).thenReturn(expectedCard);
 
-        List<CardResponse> result = cardService.getPublicCards();
+        List<CardResponse> publicCards = cardService.getPublicCards();
 
-        assertThat(result).containsExactly(response);
+        assertThat(publicCards).containsExactly(expectedCard);
         verify(cardRepository).findAllByDeckIsPublicTrue();
         verify(cardRepository, never()).findAll();
     }
@@ -345,7 +345,7 @@ class CardServiceImplTest {
     }
 
     @Test
-    void generateBulk_shouldThrowForbidden_whenUserIsNotDeckOwner() {
+    void createBulk_shouldThrowForbidden_whenUserIsNotDeckOwner() {
         Deck deck = deckOwnedBy(OWNER_ID);
         when(securityUtils.getCurrentUserEmail()).thenReturn("other@example.com");
         when(securityUtils.getCurrentUserId()).thenReturn(OTHER_USER_ID);
@@ -370,7 +370,7 @@ class CardServiceImplTest {
         card.setId(CARD_ID);
         card.setDeckId(DECK_ID);
         card.setTitle(request.title());
-        CardResponse response = new CardResponse(
+        CardResponse expectedCard = new CardResponse(
             1L, DECK_ID, request.title(), request.definition(), request.synonyms(),
             request.examples(), request.translation(), null, null
         );
@@ -379,11 +379,11 @@ class CardServiceImplTest {
         when(deckRepository.findActiveWithOwnerByIdForUpdate(DECK_ID)).thenReturn(Optional.of(deck));
         when(cardMapper.toEntity(request)).thenReturn(card);
         when(cardRepository.saveAndFlush(card)).thenReturn(card);
-        when(cardMapper.toResponse(card)).thenReturn(response);
+        when(cardMapper.toResponse(card)).thenReturn(expectedCard);
 
-        CardResponse result = cardService.create(DECK_ID, request);
+        CardResponse createdCard = cardService.create(DECK_ID, request);
 
-        assertThat(result).isEqualTo(response);
+        assertThat(createdCard).isEqualTo(expectedCard);
         verify(cardRepository).saveAndFlush(card);
         verify(entityManager).refresh(card);
         verify(cardMapper).toResponse(card);
@@ -435,14 +435,14 @@ class CardServiceImplTest {
     }
 
     @Test
-    void generateBulk_shouldSucceed_whenUserIsDeckOwner() {
+    void createBulk_shouldSucceed_whenUserIsDeckOwner() {
         Deck deck = deckOwnedBy(OWNER_ID);
         AiCardData aiData = new AiCardData("def", List.of(), List.of(), "translation");
         Card generatedCard = new Card();
         generatedCard.setId(CARD_ID);
         generatedCard.setDeckId(DECK_ID);
         generatedCard.setTitle("hello");
-        CardResponse response = new CardResponse(
+        CardResponse expectedCard = new CardResponse(
             1L, DECK_ID, "hello", aiData.definition(), aiData.synonyms(),
             aiData.examples(), aiData.translation(), null, null
         );
@@ -454,14 +454,14 @@ class CardServiceImplTest {
             .thenReturn(aiData);
         when(cardMapper.fromAiData("hello", aiData, deck)).thenReturn(generatedCard);
         when(cardRepository.saveAndFlush(generatedCard)).thenReturn(generatedCard);
-        when(cardMapper.toResponse(generatedCard)).thenReturn(response);
+        when(cardMapper.toResponse(generatedCard)).thenReturn(expectedCard);
 
         BulkCardGenerateRequest request = new BulkCardGenerateRequest(List.of("hello"), DECK_ID);
 
-        BulkCardGenerationResponse result = cardService.createBulk(request);
+        BulkCardGenerationResponse bulkResult = cardService.createBulk(request);
 
-        assertThat(result.created()).containsExactly(response);
-        assertThat(result.failed()).isEmpty();
+        assertThat(bulkResult.created()).containsExactly(expectedCard);
+        assertThat(bulkResult.failed()).isEmpty();
         verify(cardRepository).saveAndFlush(generatedCard);
         verify(entityManager).refresh(generatedCard);
         verify(cardMapper).toResponse(generatedCard);
@@ -469,7 +469,7 @@ class CardServiceImplTest {
     }
 
     @Test
-    void generateBulk_shouldKeepCreatedCard_whenLaterAiGenerationFails() {
+    void createBulk_shouldKeepCreatedCard_whenLaterAiGenerationFails() {
         Deck deck = deckOwnedBy(OWNER_ID);
         AiCardData emptyAiData = new AiCardData("Useful definition", List.of(), List.of(), "  ");
         AiCardData validAiData = new AiCardData("Definition", List.of(), List.of(), "translation");
@@ -477,7 +477,7 @@ class CardServiceImplTest {
         generatedCard.setId(CARD_ID);
         generatedCard.setDeckId(DECK_ID);
         generatedCard.setTitle("hello");
-        CardResponse response = new CardResponse(
+        CardResponse expectedCard = new CardResponse(
             2L, DECK_ID, "hello", validAiData.definition(), validAiData.synonyms(),
             validAiData.examples(), validAiData.translation(), null, null
         );
@@ -493,13 +493,13 @@ class CardServiceImplTest {
             .thenReturn(emptyAiData);
         when(cardMapper.fromAiData("hello", validAiData, deck)).thenReturn(generatedCard);
         when(cardRepository.saveAndFlush(generatedCard)).thenReturn(generatedCard);
-        when(cardMapper.toResponse(generatedCard)).thenReturn(response);
+        when(cardMapper.toResponse(generatedCard)).thenReturn(expectedCard);
 
-        BulkCardGenerationResponse result = cardService.createBulk(
+        BulkCardGenerationResponse bulkResult = cardService.createBulk(
             new BulkCardGenerateRequest(List.of("hello", "world"), DECK_ID));
 
-        assertThat(result.created()).containsExactly(response);
-        assertThat(result.failed())
+        assertThat(bulkResult.created()).containsExactly(expectedCard);
+        assertThat(bulkResult.failed())
             .singleElement()
             .satisfies(failure -> {
                 assertThat(failure.inputIndex()).isEqualTo(1);
@@ -516,7 +516,7 @@ class CardServiceImplTest {
     }
 
     @Test
-    void generateBulk_shouldReturnSafeMetadata_whenProviderFailureContainsInternalDetails() {
+    void createBulk_shouldReturnSafeMetadata_whenProviderFailureContainsInternalDetails() {
         Deck deck = deckOwnedBy(OWNER_ID);
         when(securityUtils.getCurrentUserEmail()).thenReturn("owner@example.com");
         when(securityUtils.getCurrentUserId()).thenReturn(OWNER_ID);
@@ -525,11 +525,11 @@ class CardServiceImplTest {
             "hello", deck.getSourceLanguage(), deck.getTargetLanguage()))
             .thenThrow(new AiServiceException("provider-key=secret"));
 
-        BulkCardGenerationResponse result = cardService.createBulk(
+        BulkCardGenerationResponse bulkResult = cardService.createBulk(
             new BulkCardGenerateRequest(List.of("hello"), DECK_ID));
 
-        assertThat(result.created()).isEmpty();
-        assertThat(result.failed())
+        assertThat(bulkResult.created()).isEmpty();
+        assertThat(bulkResult.failed())
             .singleElement()
             .satisfies(failure -> {
                 assertThat(failure.inputIndex()).isZero();
@@ -543,7 +543,7 @@ class CardServiceImplTest {
     }
 
     @Test
-    void generateBulk_shouldReturnRateLimitMetadata_whenProviderLimitIsReached() {
+    void createBulk_shouldReturnRateLimitMetadata_whenProviderLimitIsReached() {
         Deck deck = deckOwnedBy(OWNER_ID);
         when(securityUtils.getCurrentUserEmail()).thenReturn("owner@example.com");
         when(securityUtils.getCurrentUserId()).thenReturn(OWNER_ID);
@@ -552,11 +552,11 @@ class CardServiceImplTest {
             "hello", deck.getSourceLanguage(), deck.getTargetLanguage()))
             .thenThrow(new RateLimitExceededException("Too many AI requests"));
 
-        BulkCardGenerationResponse result = cardService.createBulk(
+        BulkCardGenerationResponse bulkResult = cardService.createBulk(
             new BulkCardGenerateRequest(List.of("hello"), DECK_ID));
 
-        assertThat(result.created()).isEmpty();
-        assertThat(result.failed())
+        assertThat(bulkResult.created()).isEmpty();
+        assertThat(bulkResult.failed())
             .singleElement()
             .satisfies(failure -> {
                 assertThat(failure.code()).isEqualTo(
@@ -568,7 +568,7 @@ class CardServiceImplTest {
     }
 
     @Test
-    void generateBulk_shouldPropagatePersistenceFailure_withoutReturningPartialResult() {
+    void createBulk_shouldPropagatePersistenceFailure_withoutReturningPartialResult() {
         Deck deck = deckOwnedBy(OWNER_ID);
         AiCardData aiData = new AiCardData("Definition", List.of(), List.of(), "translation");
         Card generatedCard = new Card();
@@ -593,7 +593,7 @@ class CardServiceImplTest {
     }
 
     @Test
-    void generateBulk_shouldThrowBadRequest_whenSizeExceedsLimit() {
+    void createBulk_shouldThrowBadRequest_whenSizeExceedsLimit() {
         when(securityUtils.getCurrentUserEmail()).thenReturn("owner@example.com");
         aiProperties.setMaxBulkSize(50);
 
@@ -613,14 +613,14 @@ class CardServiceImplTest {
     }
 
     @Test
-    void generateBulk_shouldNotThrow_whenSizeEqualsLimit() {
+    void createBulk_shouldNotThrow_whenSizeEqualsLimit() {
         Deck deck = deckOwnedBy(OWNER_ID);
         aiProperties.setMaxBulkSize(50);
 
         AiCardData aiData = new AiCardData("def", List.of(), List.of(), "translation");
         Card generatedCard = new Card();
         generatedCard.setTitle("title");
-        CardResponse response = new CardResponse(
+        CardResponse expectedCard = new CardResponse(
             1L, DECK_ID, "title", aiData.definition(), aiData.synonyms(),
             aiData.examples(), aiData.translation(), null, null
         );
@@ -632,17 +632,17 @@ class CardServiceImplTest {
         when(aiCardGenerationService.generateCardData(any(), any(), any())).thenReturn(aiData);
         when(cardMapper.fromAiData(any(), any(), any())).thenReturn(generatedCard);
         when(cardRepository.saveAndFlush(generatedCard)).thenReturn(generatedCard);
-        when(cardMapper.toResponse(generatedCard)).thenReturn(response);
+        when(cardMapper.toResponse(generatedCard)).thenReturn(expectedCard);
 
         List<String> titles = IntStream.range(0, 50)
             .mapToObj(i -> "title" + i)
             .toList();
         BulkCardGenerateRequest request = new BulkCardGenerateRequest(titles, DECK_ID);
 
-        BulkCardGenerationResponse result = cardService.createBulk(request);
+        BulkCardGenerationResponse bulkResult = cardService.createBulk(request);
 
-        assertThat(result.created()).hasSize(50);
-        assertThat(result.failed()).isEmpty();
+        assertThat(bulkResult.created()).hasSize(50);
+        assertThat(bulkResult.failed()).isEmpty();
         verify(deckRepository).findWithOwnerById(DECK_ID);
     }
 }
