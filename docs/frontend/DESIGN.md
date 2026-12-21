@@ -119,8 +119,9 @@ The shell starts with a keyboard-visible **Skip to main content** link. After a
 client-side route change, focus moves to the main landmark so keyboard and
 screen-reader users do not have to traverse persistent navigation again.
 Contextual routes keep their parent destination active: Learning Deck Details
-and Study map to Learning; create/owner/add-card routes map to Created; Public
-Deck Details maps to Discover. The desktop sidebar must remain vertically
+and Study map to Learning. Deck creation, management, editing and all owner
+card routes map to Created. Public Deck Details and Creator Profile map to
+Discover. The desktop sidebar must remain vertically
 scrollable when viewport height or zoom leaves insufficient room for its footer.
 
 > **Accepted reachable-flow navigation:** the persistent shell exposes

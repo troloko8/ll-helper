@@ -27,8 +27,8 @@
     margin-top: 14px;
 }
 
-@media (min-width: 48rem) {
-    .filters summary {
+@container (min-width: 48rem) {
+    .filters[open] summary {
         display: none;
     }
 

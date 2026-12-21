@@ -113,6 +113,7 @@
 }
 
 .content {
+    container-type: inline-size;
     width: 100%;
     max-width: var(--max-content-width);
     min-width: 0;

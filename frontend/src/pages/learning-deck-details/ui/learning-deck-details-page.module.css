@@ -266,7 +266,7 @@
     gap: 12px;
 }
 
-@media (min-width: 48rem) {
+@container (min-width: 48rem) {
     .page,
     .skeleton {
         gap: 40px;
