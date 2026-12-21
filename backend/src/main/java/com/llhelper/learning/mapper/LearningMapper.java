@@ -102,8 +102,8 @@ public interface LearningMapper {
     );
 
     @Named("toLanguage")
-    default Language toLanguage(String value) {
-        return value == null ? null : Language.valueOf(value);
+    default Language toLanguage(String languageName) {
+        return languageName == null ? null : Language.valueOf(languageName);
     }
 
     @Mapping(target = "correct", source = "isCorrect")

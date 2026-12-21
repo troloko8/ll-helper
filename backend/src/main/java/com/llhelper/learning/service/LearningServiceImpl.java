@@ -131,9 +131,9 @@ public class LearningServiceImpl implements LearningService {
             .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + deckId));
         UserDeckProgress deckProgress = requireEnrollment(userId, deckId);
         List<UserCardProgress> studyQueue = userCardProgressRepository.findStudyQueue(deckProgress.getId());
-        DeckCardsData data = loadCardsWithProgress(studyQueue);
+        DeckCardsData studyCardsWithProgress = loadCardsWithProgress(studyQueue);
 
-        List<DeckCardResponse> cards = toDeckCardResponses(data);
+        List<DeckCardResponse> cards = toDeckCardResponses(studyCardsWithProgress);
         return new StudySessionResponse(deck.getId(), deck.getTitle(), cards);
     }
 
@@ -146,17 +146,17 @@ public class LearningServiceImpl implements LearningService {
         UserDeckProgress deckProgress = userDeckProgressRepository
             .findByUserIdAndDeckIdAndStatus(userId, deckId, UserDeckStatus.ACTIVE)
             .orElseThrow(() -> new IllegalStateException("Deck not enrolled. Please enroll first."));
-        DeckCardsData data = loadDeckCardsWithProgress(deckProgress);
-        List<DeckCardResponse> cards = toDeckCardResponses(data);
-        long masteredCount = data.allCardProgress().stream()
+        DeckCardsData deckCardsWithProgress = loadDeckCardsWithProgress(deckProgress);
+        List<DeckCardResponse> cards = toDeckCardResponses(deckCardsWithProgress);
+        long masteredCount = deckCardsWithProgress.cardProgressEntries().stream()
             .filter(progress -> progress.getStatus() == CardLearningStatus.MASTERED)
             .count();
-        LearningDeckResponse.ProgressSummary progress = new LearningDeckResponse.ProgressSummary(
+        LearningDeckResponse.ProgressSummary progressSummary = new LearningDeckResponse.ProgressSummary(
             masteredCount,
-            data.allCardProgress().size()
+            deckCardsWithProgress.cardProgressEntries().size()
         );
 
-        return learningMapper.toLearningDeckDetailsResponse(deckProgress, deck, progress, cards);
+        return learningMapper.toLearningDeckDetailsResponse(deckProgress, deck, progressSummary, cards);
     }
 
     @Override
@@ -164,9 +164,9 @@ public class LearningServiceImpl implements LearningService {
     public List<DeckCardResponse> getDeckCards(Long deckId) {
         deckRepository.findById(deckId)
             .orElseThrow(() -> new EntityNotFoundException("Deck not found: " + deckId));
-        DeckCardsData data = loadDeckCardsWithProgress(deckId);
+        DeckCardsData deckCardsWithProgress = loadDeckCardsWithProgress(deckId);
 
-        return toDeckCardResponses(data);
+        return toDeckCardResponses(deckCardsWithProgress);
     }
 
     @Override
@@ -199,18 +199,18 @@ public class LearningServiceImpl implements LearningService {
             cardProgress.setCorrectStreak(0);
         }
 
-        CardLearningStatus newStatus = calculateStatus(cardProgress);
-        cardProgress.setStatus(newStatus);
+        CardLearningStatus newCardStatus = calculateCardStatus(cardProgress);
+        cardProgress.setStatus(newCardStatus);
 
         userCardProgressRepository.save(cardProgress);
 
         deckProgress.setLastStudiedAt(reviewedAt);
         userDeckProgressRepository.save(deckProgress);
 
-        return learningMapper.toCardReviewResponse(isCorrect, card, newStatus, cardProgress);
+        return learningMapper.toCardReviewResponse(isCorrect, card, newCardStatus, cardProgress);
     }
 
-    private CardLearningStatus calculateStatus(UserCardProgress progress) {
+    private CardLearningStatus calculateCardStatus(UserCardProgress progress) {
         if (progress.getCorrectStreak() >= 3) {
             return CardLearningStatus.MASTERED;
         } else if (progress.getTimesCorrect() >= 2) {
@@ -228,24 +228,24 @@ public class LearningServiceImpl implements LearningService {
     }
 
     private DeckCardsData loadDeckCardsWithProgress(UserDeckProgress deckProgress) {
-        List<UserCardProgress> allCardProgress = userCardProgressRepository
+        List<UserCardProgress> cardProgressEntries = userCardProgressRepository
             .findAllActiveByUserDeckProgressId(deckProgress.getId());
-        return loadCardsWithProgress(allCardProgress);
+        return loadCardsWithProgress(cardProgressEntries);
     }
 
-    private DeckCardsData loadCardsWithProgress(List<UserCardProgress> allCardProgress) {
-        List<Long> cardIds = allCardProgress.stream()
+    private DeckCardsData loadCardsWithProgress(List<UserCardProgress> cardProgressEntries) {
+        List<Long> cardIds = cardProgressEntries.stream()
             .map(UserCardProgress::getCardId)
             .collect(Collectors.toList());
 
         if (cardIds.isEmpty()) {
-            return new DeckCardsData(allCardProgress, Map.of());
+            return new DeckCardsData(cardProgressEntries, Map.of());
         }
 
-        Map<Long, Card> cardMap = cardRepository.findAllById(cardIds).stream()
+        Map<Long, Card> cardsById = cardRepository.findAllById(cardIds).stream()
             .collect(Collectors.toMap(Card::getId, card -> card));
 
-        return new DeckCardsData(allCardProgress, cardMap);
+        return new DeckCardsData(cardProgressEntries, cardsById);
     }
 
     private UserDeckProgress requireEnrollment(Long userId, Long deckId) {
@@ -253,14 +253,14 @@ public class LearningServiceImpl implements LearningService {
             .orElseThrow(() -> new IllegalStateException("Deck not enrolled. Please enroll first."));
     }
 
-    private List<DeckCardResponse> toDeckCardResponses(DeckCardsData data) {
-        return data.allCardProgress().stream()
+    private List<DeckCardResponse> toDeckCardResponses(DeckCardsData cardsWithProgress) {
+        return cardsWithProgress.cardProgressEntries().stream()
             .map(progress -> learningMapper.toDeckCardResponse(
-                data.cardMap().get(progress.getCardId()),
+                cardsWithProgress.cardsById().get(progress.getCardId()),
                 progress
             ))
             .toList();
     }
 
-    private record DeckCardsData(List<UserCardProgress> allCardProgress, Map<Long, Card> cardMap) {}
+    private record DeckCardsData(List<UserCardProgress> cardProgressEntries, Map<Long, Card> cardsById) {}
 }
