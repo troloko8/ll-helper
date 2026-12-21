@@ -77,16 +77,16 @@ class UserServiceImplTest {
         AuthUser authUser = new AuthUser();
         authUser.setId(AUTH_USER_ID);
         User user = userWithId(SELF_ID);
-        UserResponse response = new UserResponse(
+        UserResponse expectedResponse = new UserResponse(
             SELF_ID, "username", "First", "Last", "en", "ru", null, "en", null, null
         );
         when(authRepository.findByEmail(USER_EMAIL)).thenReturn(Optional.of(authUser));
         when(userRepository.findByAuthUserId(AUTH_USER_ID)).thenReturn(Optional.of(user));
-        when(userMapper.toResponse(user)).thenReturn(response);
+        when(userMapper.toResponse(user)).thenReturn(expectedResponse);
 
-        UserResponse result = userService.getCurrentUser(USER_EMAIL);
+        UserResponse actualResponse = userService.getCurrentUser(USER_EMAIL);
 
-        assertThat(result).isEqualTo(response);
+        assertThat(actualResponse).isEqualTo(expectedResponse);
     }
 
     @Test
@@ -106,15 +106,15 @@ class UserServiceImplTest {
     @Test
     void getUserByUsername_shouldUseCanonicalLookupValue() {
         User user = userWithId(SELF_ID);
-        UserResponse response = new UserResponse(
+        UserResponse expectedResponse = new UserResponse(
             SELF_ID, "polyglot-reader", "First", "Last", "en", "ru", null, "en", null, null
         );
         when(userRepository.findByUsername("polyglot-reader")).thenReturn(Optional.of(user));
-        when(userMapper.toResponse(user)).thenReturn(response);
+        when(userMapper.toResponse(user)).thenReturn(expectedResponse);
 
-        UserResponse result = userService.getUserByUsername("polyglot-reader");
+        UserResponse actualResponse = userService.getUserByUsername("polyglot-reader");
 
-        assertThat(result).isEqualTo(response);
+        assertThat(actualResponse).isEqualTo(expectedResponse);
     }
 
     @Test
@@ -132,7 +132,7 @@ class UserServiceImplTest {
         AuthUser authUser = new AuthUser();
         authUser.setId(AUTH_USER_ID);
         User user = new User();
-        UserResponse response = new UserResponse(
+        UserResponse expectedResponse = new UserResponse(
             SELF_ID, "jane_doe", "First", "Last", "en", "ru", null, "en", null, null
         );
         when(authRepository.findByEmail(USER_EMAIL)).thenReturn(Optional.of(authUser));
@@ -140,11 +140,11 @@ class UserServiceImplTest {
         when(userRepository.findByUsername("jane_doe")).thenReturn(Optional.empty());
         when(userMapper.toEntity(request)).thenReturn(user);
         when(userRepository.save(user)).thenReturn(user);
-        when(userMapper.toResponse(user)).thenReturn(response);
+        when(userMapper.toResponse(user)).thenReturn(expectedResponse);
 
-        UserResponse result = userService.createUser(USER_EMAIL, request);
+        UserResponse actualResponse = userService.createUser(USER_EMAIL, request);
 
-        assertThat(result).isEqualTo(response);
+        assertThat(actualResponse).isEqualTo(expectedResponse);
         assertThat(user.getUsername()).isEqualTo("jane_doe");
         assertThat(user.getAuthUser()).isSameAs(authUser);
         verify(userRepository).findByUsername("jane_doe");
@@ -193,7 +193,7 @@ class UserServiceImplTest {
     void update_shouldSucceed_whenUserIsSelf() {
         User user = userWithId(SELF_ID);
         UpdateUserRequest request = updateUserRequest();
-        UserResponse response = new UserResponse(
+        UserResponse expectedResponse = new UserResponse(
             SELF_ID, "username", request.firstName(), request.lastName(),
             request.nativeLanguage(), request.targetLanguage(), request.avatarUrl(), request.uiLanguage(), null, null
         );
@@ -201,11 +201,11 @@ class UserServiceImplTest {
         when(userRepository.findById(SELF_ID)).thenReturn(Optional.of(user));
         when(securityUtils.getCurrentUserId()).thenReturn(SELF_ID);
         when(userRepository.save(user)).thenReturn(user);
-        when(userMapper.toResponse(user)).thenReturn(response);
+        when(userMapper.toResponse(user)).thenReturn(expectedResponse);
 
-        UserResponse result = userService.updateUser(SELF_ID, request);
+        UserResponse actualResponse = userService.updateUser(SELF_ID, request);
 
-        assertThat(result).isEqualTo(response);
+        assertThat(actualResponse).isEqualTo(expectedResponse);
         verify(userMapper).updateEntity(request, user);
         verify(userRepository).save(user);
     }

@@ -51,9 +51,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse getUserById(Long id) {
-        User user = userRepository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
+    public UserResponse getUserById(Long userId) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + userId));
         return userMapper.toResponse(user);
     }
 
@@ -91,36 +91,36 @@ public class UserServiceImpl implements UserService {
         user.setUsername(username);
         user.setAuthUser(authUser);
 
-        User saved = userRepository.save(user);
-        return userMapper.toResponse(saved);
+        User savedUser = userRepository.save(user);
+        return userMapper.toResponse(savedUser);
     }
 
     @Override
     @Transactional
-    public UserResponse updateUser(Long id, UpdateUserRequest request) {
+    public UserResponse updateUser(Long userId, UpdateUserRequest request) {
         String currentUserEmail = securityUtils.getCurrentUserEmail();
         userRateLimiter.checkLimitByEmail(currentUserEmail, RateLimitAction.PROFILE_UPDATE);
 
-        User user = userRepository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + userId));
 
         validateUserOwnership(user);
 
         userMapper.updateEntity(request, user);
 
-        User updated = userRepository.save(user);
-        return userMapper.toResponse(updated);
+        User updatedUser = userRepository.save(user);
+        return userMapper.toResponse(updatedUser);
     }
 
     @Override
     @Transactional
-    public void deleteUser(Long id) {
-        User user = userRepository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
+    public void deleteUser(Long userId) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + userId));
 
         validateUserOwnership(user);
 
-        userRepository.deleteById(id);
+        userRepository.deleteById(userId);
     }
 
     private void validateUserOwnership(User user) {
