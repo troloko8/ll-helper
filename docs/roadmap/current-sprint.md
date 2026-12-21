@@ -369,7 +369,7 @@ Redux actions и их consumers обновлять атомарно.
    `deck/repository` и тесты: проверить неочевидные `id`, `value` и локальные
    результаты; сохранить path/query параметры, SQL aliases, projections и
    правила доступа.
-5. [ ] Learning / Study / Progress — `learning/service`, `learning/mapper`,
+5. [x] Learning / Study / Progress — `learning/service`, `learning/mapper`,
    `learning/controller`, `learning/repository` и тесты: проверить, например,
    `DeckCardsData data`, локальные результаты и предикаты; сохранить `correct`,
    статусные поля, выбор карточек и progress-семантику.

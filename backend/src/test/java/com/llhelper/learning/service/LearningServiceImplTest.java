@@ -335,10 +335,10 @@ class LearningServiceImplTest {
             deckCardResponse(cards.get(0), mastered),
             deckCardResponse(cards.get(1), learning)
         );
-        LearningDeckResponse.ProgressSummary progress = new LearningDeckResponse.ProgressSummary(1, 2);
+        LearningDeckResponse.ProgressSummary progressSummary = new LearningDeckResponse.ProgressSummary(1, 2);
         LearningDeckDetailsResponse expected = new LearningDeckDetailsResponse(
             DECK_ID, "English Basics", Language.EN, Language.RU,
-            deckProgress.getEnrolledAt(), deckProgress.getLastStudiedAt(), progress, cardResponses
+            deckProgress.getEnrolledAt(), deckProgress.getLastStudiedAt(), progressSummary, cardResponses
         );
 
         when(securityUtils.getCurrentUserId()).thenReturn(USER_ID);
@@ -350,7 +350,7 @@ class LearningServiceImplTest {
         when(cardRepository.findAllById(List.of(3L, 4L))).thenReturn(cards);
         when(learningMapper.toDeckCardResponse(cards.get(0), mastered)).thenReturn(cardResponses.get(0));
         when(learningMapper.toDeckCardResponse(cards.get(1), learning)).thenReturn(cardResponses.get(1));
-        when(learningMapper.toLearningDeckDetailsResponse(deckProgress, deck, progress, cardResponses))
+        when(learningMapper.toLearningDeckDetailsResponse(deckProgress, deck, progressSummary, cardResponses))
             .thenReturn(expected);
 
         assertThat(learningService.getLearningDeck(DECK_ID)).isEqualTo(expected);
@@ -375,13 +375,13 @@ class LearningServiceImplTest {
     @Test
     void getStudySession_shouldReturnRepositorySelectedQueueInOrder() {
         UserDeckProgress deckProgress = deckProgressWithId();
-        List<UserCardProgress> progress = List.of(
+        List<UserCardProgress> studyQueue = List.of(
             cardProgress(USER_DECK_PROGRESS_ID, 10L, CardLearningStatus.LEARNING),
             cardProgress(USER_DECK_PROGRESS_ID, 30L, CardLearningStatus.LEARNING),
             cardProgress(USER_DECK_PROGRESS_ID, 20L, CardLearningStatus.REVIEWING),
             cardProgress(USER_DECK_PROGRESS_ID, 5L, CardLearningStatus.NEW)
         );
-        List<Card> cards = progress.stream()
+        List<Card> cards = studyQueue.stream()
             .map(item -> card(item.getCardId(), "Card " + item.getCardId()))
             .toList();
 
@@ -389,7 +389,7 @@ class LearningServiceImplTest {
         when(userDeckProgressRepository.findByUserIdAndDeckId(USER_ID, DECK_ID))
             .thenReturn(Optional.of(deckProgress));
         when(userCardProgressRepository.findStudyQueue(USER_DECK_PROGRESS_ID))
-            .thenReturn(progress);
+            .thenReturn(studyQueue);
         when(cardRepository.findAllById(List.of(10L, 30L, 20L, 5L))).thenReturn(cards);
         when(learningMapper.toDeckCardResponse(any(Card.class), any(UserCardProgress.class)))
             .thenAnswer(invocation -> {
@@ -406,11 +406,11 @@ class LearningServiceImplTest {
         StudySessionResponse session = learningService.getStudySession(DECK_ID);
         assertThat(session.deckId()).isEqualTo(DECK_ID);
         assertThat(session.deckTitle()).isEqualTo("English Basics");
-        List<DeckCardResponse> result = session.cards();
+        List<DeckCardResponse> sessionCards = session.cards();
 
-        assertThat(result).extracting(DeckCardResponse::id)
+        assertThat(sessionCards).extracting(DeckCardResponse::id)
             .containsExactly(10L, 30L, 20L, 5L);
-        assertThat(result).extracting(response -> response.progress().status())
+        assertThat(sessionCards).extracting(response -> response.progress().status())
             .containsExactly(
                 CardLearningStatus.LEARNING,
                 CardLearningStatus.LEARNING,
@@ -422,7 +422,7 @@ class LearningServiceImplTest {
     @Test
     void getStudySession_shouldLoadOnlyTheTenRowsReturnedByRepository() {
         UserDeckProgress deckProgress = deckProgressWithId();
-        List<UserCardProgress> progress = List.of(
+        List<UserCardProgress> studyQueue = List.of(
             cardProgress(USER_DECK_PROGRESS_ID, 1L, CardLearningStatus.LEARNING),
             cardProgress(USER_DECK_PROGRESS_ID, 2L, CardLearningStatus.LEARNING),
             cardProgress(USER_DECK_PROGRESS_ID, 3L, CardLearningStatus.LEARNING),
@@ -434,8 +434,8 @@ class LearningServiceImplTest {
             cardProgress(USER_DECK_PROGRESS_ID, 9L, CardLearningStatus.NEW),
             cardProgress(USER_DECK_PROGRESS_ID, 10L, CardLearningStatus.NEW)
         );
-        List<Long> cardIds = progress.stream().map(UserCardProgress::getCardId).toList();
-        List<Card> cards = progress.stream()
+        List<Long> cardIds = studyQueue.stream().map(UserCardProgress::getCardId).toList();
+        List<Card> cards = studyQueue.stream()
             .map(item -> card(item.getCardId(), "Card " + item.getCardId()))
             .toList();
 
@@ -443,7 +443,7 @@ class LearningServiceImplTest {
         when(userDeckProgressRepository.findByUserIdAndDeckId(USER_ID, DECK_ID))
             .thenReturn(Optional.of(deckProgress));
         when(userCardProgressRepository.findStudyQueue(USER_DECK_PROGRESS_ID))
-            .thenReturn(progress);
+            .thenReturn(studyQueue);
         when(cardRepository.findAllById(cardIds)).thenReturn(cards);
         when(learningMapper.toDeckCardResponse(any(Card.class), any(UserCardProgress.class)))
             .thenAnswer(invocation -> {
@@ -460,10 +460,10 @@ class LearningServiceImplTest {
         StudySessionResponse session = learningService.getStudySession(DECK_ID);
         assertThat(session.deckId()).isEqualTo(DECK_ID);
         assertThat(session.deckTitle()).isEqualTo("English Basics");
-        List<DeckCardResponse> result = session.cards();
+        List<DeckCardResponse> sessionCards = session.cards();
 
-        assertThat(result).hasSize(10);
-        assertThat(result).extracting(DeckCardResponse::id)
+        assertThat(sessionCards).hasSize(10);
+        assertThat(sessionCards).extracting(DeckCardResponse::id)
             .containsExactly(1L, 2L, 3L, 4L, 5L, 6L, 7L, 8L, 9L, 10L);
         verify(userCardProgressRepository, never()).findAllActiveByUserDeckProgressId(any());
     }
@@ -479,11 +479,11 @@ class LearningServiceImplTest {
         deck.setTitle("Empty deck");
         when(deckRepository.findById(DECK_ID)).thenReturn(Optional.of(deck));
 
-        StudySessionResponse result = learningService.getStudySession(DECK_ID);
+        StudySessionResponse emptySession = learningService.getStudySession(DECK_ID);
 
-        assertThat(result.deckId()).isEqualTo(DECK_ID);
-        assertThat(result.deckTitle()).isEqualTo("Empty deck");
-        assertThat(result.cards()).isEmpty();
+        assertThat(emptySession.deckId()).isEqualTo(DECK_ID);
+        assertThat(emptySession.deckTitle()).isEqualTo("Empty deck");
+        assertThat(emptySession.cards()).isEmpty();
     }
 
     @Test

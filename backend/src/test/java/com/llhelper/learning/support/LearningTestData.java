@@ -28,8 +28,8 @@ public final class LearningTestData {
         return new CardReviewResponse(true, "hello", CardLearningStatus.LEARNING, 1, 1);
     }
 
-    public static CardReviewResponse cardReviewResponse(String answer, CardLearningStatus status) {
-        return new CardReviewResponse(true, answer, status, 1, 1);
+    public static CardReviewResponse cardReviewResponse(String correctAnswer, CardLearningStatus status) {
+        return new CardReviewResponse(true, correctAnswer, status, 1, 1);
     }
 
     public static EnrollResponse defaultEnrollResponse() {
