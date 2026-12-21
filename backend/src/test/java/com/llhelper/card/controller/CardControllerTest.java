@@ -1,5 +1,6 @@
 package com.llhelper.card.controller;
 
+import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -81,6 +82,36 @@ class CardControllerTest {
             .andExpect(status().isOk());
         verify(cardService).update(CARD_ID,
             new CardRequest("word", null, null, null, "слово"));
+    }
+
+    @Test
+    void update_shouldKeepSynonymBoundaries_whenEntryContainsComma() throws Exception {
+        CardRequest request = new CardRequest(
+            "word", null, List.of("yes, indeed", "x".repeat(100)), null, "слово");
+        when(cardService.update(CARD_ID, request)).thenReturn(defaultResponse(CARD_ID, request));
+
+        mockMvc.perform(put("/api/v1/cards/{id}", CARD_ID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.synonyms[0]", is("yes, indeed")))
+            .andExpect(jsonPath("$.synonyms[1]", is("x".repeat(100))));
+
+        verify(cardService).update(CARD_ID, request);
+    }
+
+    @Test
+    void create_shouldReturnIndexedError_whenSecondSynonymExceedsLimit() throws Exception {
+        CardRequest request = new CardRequest(
+            "word", null, List.of("valid", "x".repeat(101)), null, "слово");
+
+        mockMvc.perform(post("/api/v1/decks/{deckId}/cards", 2L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors", hasKey("synonyms[1]")));
+
+        verifyNoInteractions(cardService);
     }
 
     @ParameterizedTest

@@ -125,6 +125,60 @@ describe('StudyPage', () => {
         ).toHaveAttribute('aria-valuenow', '1')
     })
 
+    it('keeps the answer after a failed review and counts only the successful retry', async () => {
+        const answers: unknown[] = []
+        server.use(
+            http.get('http://localhost/api/v1/decks/12/study', () =>
+                HttpResponse.json({ ...studySession, cards: [cards[0]] }),
+            ),
+            http.post(
+                'http://localhost/api/v1/cards/7/review',
+                async ({ request }) => {
+                    answers.push(await request.json())
+                    if (answers.length === 1)
+                        return new HttpResponse(null, { status: 503 })
+                    return HttpResponse.json<CardReviewResponseDto>({
+                        correct: true,
+                        correctAnswer: 'blueprint',
+                        status: 'LEARNING',
+                        correctStreak: 1,
+                        totalCorrect: 1,
+                    })
+                },
+            ),
+        )
+        const user = userEvent.setup()
+        renderStudy()
+        const answer = await screen.findByRole('textbox', {
+            name: 'Your answer',
+        })
+        await user.type(answer, 'blueprint')
+        await user.click(screen.getByRole('button', { name: 'Check answer' }))
+
+        expect(await screen.findByText('Unable to check answer')).toBeVisible()
+        expect(
+            screen.getByRole('textbox', { name: 'Your answer' }),
+        ).toHaveValue('blueprint')
+        expect(
+            screen.queryByRole('button', { name: 'Finish session' }),
+        ).not.toBeInTheDocument()
+
+        await user.click(screen.getByRole('button', { name: 'Check answer' }))
+        await user.click(
+            await screen.findByRole('button', { name: 'Finish session' }),
+        )
+        expect(answers).toEqual([
+            { userAnswer: 'blueprint' },
+            { userAnswer: 'blueprint' },
+        ])
+        const summary = screen.getByRole('heading', {
+            name: 'Session complete',
+        }).parentElement
+        expect(summary).toHaveTextContent('Reviewed1')
+        expect(summary).toHaveTextContent('Correct1')
+        expect(summary).toHaveTextContent('Incorrect0')
+    })
+
     it('uses backend correctness, advances cards, and summarizes the session', async () => {
         let learningListRequests = 0
         let studyRequests = 0
