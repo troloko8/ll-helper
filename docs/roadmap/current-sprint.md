@@ -373,7 +373,7 @@ Redux actions и их consumers обновлять атомарно.
    `learning/controller`, `learning/repository` и тесты: проверить, например,
    `DeckCardsData data`, локальные результаты и предикаты; сохранить `correct`,
    статусные поля, выбор карточек и progress-семантику.
-6. [ ] Auth / User — `auth` и `user`, включая controller/service/mapper и тесты:
+6. [x] Auth / User — `auth` и `user`, включая controller/service/mapper и тесты:
    проверить неоднозначные локальные `request`, `response`, `id` и предикаты в
    контексте; сохранить JWT/auth lifecycle, path binding и JSON-поля.
 7. [ ] Shared backend — `common/security`, `common/exception`,

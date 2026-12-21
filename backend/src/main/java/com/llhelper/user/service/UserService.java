@@ -6,10 +6,10 @@ import com.llhelper.user.dto.response.UserResponse;
 
 public interface UserService {
     UserResponse getCurrentUser(String email);
-    UserResponse getUserById(Long id);
+    UserResponse getUserById(Long userId);
     UserResponse getUserByUsername(String username);
     UserResponse getUserByAuthUserId(Long authUserId);
     UserResponse createUser(String email, CreateUserRequest request);
-    UserResponse updateUser(Long id, UpdateUserRequest request);
-    void deleteUser(Long id);
+    UserResponse updateUser(Long userId, UpdateUserRequest request);
+    void deleteUser(Long userId);
 }

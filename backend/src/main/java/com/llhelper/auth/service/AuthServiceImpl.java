@@ -63,13 +63,13 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalStateException("Email already registered");
         }
 
-        AuthUser newUser = new AuthUser();
-        newUser.setEmail(request.email());
-        newUser.setPasswordHash(passwordEncoder.encode(request.password()));
+        AuthUser newAuthUser = new AuthUser();
+        newAuthUser.setEmail(request.email());
+        newAuthUser.setPasswordHash(passwordEncoder.encode(request.password()));
 
-        AuthUser savedUser = authRepository.save(newUser);
+        AuthUser savedAuthUser = authRepository.save(newAuthUser);
 
-        UserDetails userDetails = toUserDetails(savedUser);
+        UserDetails userDetails = toUserDetails(savedAuthUser);
         String token = jwtService.generateToken(userDetails);
         return new AuthResponse(token);
     }
