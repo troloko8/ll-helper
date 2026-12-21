@@ -9,9 +9,20 @@ Record the start time at invocation. Ask together for missing task inputs: the u
 
 During planning, inspect the applicable project instructions, relevant heading of `docs/roadmap/current-sprint.md`, current target branch, existing implementation, tests and dependencies. For sprint selection, propose eligible open items with reasons for their order and surface blocked candidates. For a resumed batch, inspect existing changes, PRs and runs, and recover its approved plan and deadline.
 
+## Choose a strategy
+
+Before presenting the plan, choose a strategy automatically unless the user specified one. Respect available tools and permissions. Weigh complexity, dependencies and remaining time against the extra tokens and coordination required for delegation.
+
+- **Single agent** for a small task.
+- **Sequential** for tightly coupled tasks or when parallel analysis offers little benefit. The main agent handles the whole sequence.
+- **Hybrid** for substantial independent investigations. Group related tasks by area and choose the smallest useful number of parallel subagents within available capacity.
+- **Hybrid with independent final review** for broad refactors or risks spanning multiple PRs. Parallelize only independent investigations. Keep dependent work sequential even when a final review is warranted.
+
 ## Present the plan for approval
 
-Show the target branch, ordered tasks, deadline and batch-wide stop conditions in chat. For each task give a short specification:
+Show the target branch, ordered tasks, deadline and batch-wide stop conditions in chat. Under **Стратегия выполнения**, name the strategy and explain why it fits. State worktree use, how many subagents will handle which tasks and when, whether a final review is planned and what fallback is allowed if delegation fails.
+
+For each task give a short specification:
 
 - **Goal and scope** — observable end result, affected areas, constraints and exclusions.
 - **Acceptance** — concrete examples of what must pass, including a relevant failure or boundary case.
@@ -23,6 +34,14 @@ Resolve factual questions from the repository. Group remaining decisions that ch
 For every task and for the combined sequence, apply the hard-to-reverse effects gate from root `AGENTS.md`. Surface concrete effects as soon as discovered. After clarifications, include every applicable warning **before** requesting final approval, using the exact heading `## 🚨 Трудно или невозможно откатить`. Under it bold the task and triggering action, identify affected data, people or systems, explain why reverting code is insufficient and specify recovery or its absence. Group shared risks once and name the affected tasks. Reapply the root gate before the action that triggers the effect.
 
 Present the consolidated **Финальный план** after material questions are resolved. End with **🔴 Требуется утверждение финального плана** and ask for an explicit decision on this version and any outstanding grants. Only start implementation after the user approves this plan, all critical ambiguities are resolved and required permissions are granted. An initial request to execute, a clarification, elapsed time or permission for a single action cannot substitute for final plan approval. For planning-only requests, hand back the plan. On resume, reuse recorded approval for the same plan, grants and deadline. If new evidence changes scope, risk, permissions or acceptance, pause, revise the plan and obtain approval of the change before continuing.
+
+## Coordinate the approved work
+
+Start subagents only after final approval and required grants. All subagents are limited to read-only analysis or review in the existing checkout. The main agent alone changes files, runs checks and delivers one PR at a time. Do not create worktrees for subagents.
+
+Deliver any prerequisite items first, including post-merge CI. For each approved group of independent investigations, spawn the analysts in parallel against the same verified target revision. Give each its scope and constraints. Ask for concise findings with file references, risks and suggested checks. Wait for their reports, reconcile conflicts and recheck findings against the current code before implementing each affected item.
+
+If delegation is unavailable or fails, report the gap. Continue alone only if the approved fallback covers it. Otherwise pause for a revised plan. Never count self-review as independent review.
 
 ## Deliver each item
 
@@ -38,8 +57,16 @@ Present the consolidated **Финальный план** after material question
 9. From a surviving checkout, run `git worktree remove <recorded-path>` without force and verify the path is gone from the worktree list. Keep the local branch if its worktree is retained or removal fails. For ordinary branch cleanup in a reused checkout, follow the branch checks below.
 10. If the task branch is checked out here, check for staged, unstaged and untracked work. Preserve a dirty checkout and report cleanup pending. For a clean checkout, detach at the verified target merge commit before deleting the local branch with the safe merged-branch check. For the remote deletion use an explicit lease on the PR head SHA so a concurrent push is preserved. If a safety check refuses deletion, retain the ref and report why. Verify local and remote cleanup independently.
 
+## Review the combined result
+
+When the plan calls for independent final review, wait for the last item's post-merge CI to succeed. Spawn a fresh read-only subagent to assess the batch PRs together at the verified target merge SHA against the acceptance criteria. Ask it to check shared contracts and regressions across items.
+
+The main agent verifies findings. Deliver confirmed, authorized fixes through a separate corrective PR under the same checks and post-merge CI, then verify the fixes against the findings. Pause for approval if a correction exceeds the agreed scope or permissions.
+
 ## Stop and report
 
-Stop when all items pass post-merge CI, when the shared deadline expires, or at a user-defined checkpoint. Pause when a product choice, an unauthorized side effect, or a required service still unavailable after diagnosis prevents progress. While a review or CI run is pending, monitor it within the remaining time. A timeout never authorizes a merge.
+Complete the batch once all items pass post-merge CI, any planned final review or approved fallback has finished, and required corrections are verified.
 
-Report one line per item with outcome, local checks, PR, target-branch CI and separate branch/worktree cleanup results, plus total elapsed time. On interruption include current branch, SHA, uncommitted changes, pending run link if available, and one precise next action.
+Stop at the shared deadline or a user-defined checkpoint, including during analysis or review. Pause when a product choice, an unauthorized side effect, or a required service still unavailable after diagnosis prevents progress. While a review or CI run is pending, monitor it within the remaining time. A timeout never authorizes a merge.
+
+Summarize the strategy used, any fallback and review outcome. Report one line per item with outcome, local checks, PR, target-branch CI and separate branch/worktree cleanup results, plus total elapsed time. On interruption include current branch, SHA, uncommitted changes, pending run link if available, and one precise next action.
