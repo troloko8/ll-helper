@@ -1,16 +1,15 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm } from 'react-hook-form'
-import type { FieldPath, UseFormSetError } from 'react-hook-form'
 import {
     CARD_LIMITS,
+    applyCardFieldErrors,
     cardFormSchema,
     cardFormValuesToRequest,
     cardTitleSchema,
     type CardFormValues,
     type CardResponseDto,
 } from '@/entities/card'
-import { getApiFieldErrors } from '@/shared/api'
 import {
     ApiErrorPresentation,
     Button,
@@ -25,7 +24,6 @@ import {
 } from '../api/add-card-api'
 import styles from './add-card-form.module.css'
 
-const CARD_FIELDS = ['title', 'definition', 'translation', 'synonyms'] as const
 const ADD_CARD_ACTION = {
     MANUAL: 'manual',
     AI: 'ai',
@@ -48,38 +46,6 @@ export interface AddCardFormProps {
     targetLanguageLabel: string
     onCardCreated?: (createdCard: CardResponseDto) => void | Promise<void>
     onCancel?: () => void
-}
-
-function applyFieldErrors(
-    error: unknown,
-    setError: UseFormSetError<CardFormValues>,
-): boolean {
-    const fieldErrors = getApiFieldErrors(error)
-    let hasMappedFieldError = false
-
-    for (const field of CARD_FIELDS) {
-        const message = fieldErrors[field]
-        if (message) {
-            setError(field as FieldPath<CardFormValues>, {
-                type: 'server',
-                message,
-            })
-            hasMappedFieldError = true
-        }
-    }
-
-    const examplesMessage = Object.entries(fieldErrors).find(
-        ([field]) => field === 'examples' || field.startsWith('examples['),
-    )?.[1]
-    if (examplesMessage) {
-        setError('examples', {
-            type: 'server',
-            message: examplesMessage,
-        })
-        hasMappedFieldError = true
-    }
-
-    return hasMappedFieldError
 }
 
 export function AddCardForm({
@@ -135,7 +101,7 @@ export function AddCardForm({
             try {
                 createdCard = await save()
             } catch (error) {
-                if (!applyFieldErrors(error, setError)) {
+                if (!applyCardFieldErrors(error, setError)) {
                     setSubmitFailure({ action, error })
                 }
                 return

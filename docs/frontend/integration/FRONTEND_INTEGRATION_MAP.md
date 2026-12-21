@@ -50,7 +50,7 @@ and cannot substitute for manual-card acceptance. Runtime status belongs only to
 | `/progress` | implemented | `learning_progress_llhelper_mvp` / `learning_progress_mobile_2` | JWT-protected aggregate Progress dashboard backed by LEARN-07. |
 | `/creators/:username` | implemented | `creator_profile_llhelper_refined` / `creator_profile_mobile` | JWT-protected Creator Profile. `:username` must be the canonical lowercase 3–50 character slug (`a-z`, `0-9`, internal `_`/`-`); links encode the path segment and the route rejects invalid decoded values without API calls. `USER-03` supplies the profile and DECK-07 supplies only that creator's public decks. |
 | `/decks/:deckId/edit` | implemented | `edit_deck_llhelper_refined_1` / responsive mobile adaptation | Owner-only Edit Deck with prefill, validation, visibility mapping, update and destructive deletion. |
-| `/decks/:deckId/cards/:cardId/edit` | implemented | `add_edit_card_llhelper_refined` / responsive mobile adaptation | Owner-only Card Editor with prefill, shared validation, update and destructive deletion; AI creation controls are intentionally absent in edit mode. |
+| `/decks/:deckId/cards/:cardId/edit` | implemented | `add_edit_card_llhelper_refined` / responsive mobile adaptation | Owner-only Card Editor with prefill, shared validation, update and destructive deletion; AI creation controls are intentionally absent in edit mode. Keep unchanged synonym entries intact, including embedded commas. Manual input remains comma-separated. Both card forms map indexed synonym errors to the Synonyms field. |
 
 Product routes are owned by this map, not by `frontend/CONVENTIONS.md` (which owns routing mechanics only).
 

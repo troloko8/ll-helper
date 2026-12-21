@@ -11,21 +11,24 @@ export const CARD_LIMITS = {
     EXAMPLE_MAX_LENGTH: 500,
 } as const
 
-const synonymListSchema = z
-    .string()
-    .refine(
-        (synonymsText) =>
-            parseSynonyms(synonymsText).length <=
-            CARD_LIMITS.SYNONYMS_MAX_COUNT,
-        `Add at most ${CARD_LIMITS.SYNONYMS_MAX_COUNT} synonyms`,
-    )
-    .refine(
-        (synonymsText) =>
-            parseSynonyms(synonymsText).every(
-                (synonym) => synonym.length <= CARD_LIMITS.SYNONYM_MAX_LENGTH,
-            ),
-        `Each synonym must be at most ${CARD_LIMITS.SYNONYM_MAX_LENGTH} characters`,
-    )
+function synonymListSchema(original?: string[] | null) {
+    return z
+        .string()
+        .refine(
+            (synonymsText) =>
+                parseSynonyms(synonymsText, original).length <=
+                CARD_LIMITS.SYNONYMS_MAX_COUNT,
+            `Add at most ${CARD_LIMITS.SYNONYMS_MAX_COUNT} synonyms`,
+        )
+        .refine(
+            (synonymsText) =>
+                parseSynonyms(synonymsText, original).every(
+                    (synonym) =>
+                        synonym.length <= CARD_LIMITS.SYNONYM_MAX_LENGTH,
+                ),
+            `Each synonym must be at most ${CARD_LIMITS.SYNONYM_MAX_LENGTH} characters`,
+        )
+}
 
 export const cardTitleSchema = z
     .string()
@@ -53,7 +56,7 @@ export const cardFormSchema = z.object({
             CARD_LIMITS.TRANSLATION_MAX_LENGTH,
             `Translation must be at most ${CARD_LIMITS.TRANSLATION_MAX_LENGTH} characters`,
         ),
-    synonyms: synonymListSchema,
+    synonyms: synonymListSchema(),
     examples: z
         .array(
             z.object({
@@ -72,6 +75,12 @@ export const cardFormSchema = z.object({
         ),
 })
 
+export function editCardSchema(originalSynonyms: string[] | null) {
+    return cardFormSchema.extend({
+        synonyms: synonymListSchema(originalSynonyms),
+    })
+}
+
 export type CardFormValues = z.infer<typeof cardFormSchema>
 
 export interface CardRequestDto {
@@ -82,7 +91,12 @@ export interface CardRequestDto {
     translation: string
 }
 
-export function parseSynonyms(synonymsText: string): string[] {
+export function parseSynonyms(
+    synonymsText: string,
+    original?: string[] | null,
+): string[] {
+    // A single server value can contain commas. Only split manually edited text.
+    if (original && synonymsText === original.join(', ')) return original
     return synonymsText
         .split(',')
         .map((synonym) => synonym.trim())
@@ -97,8 +111,9 @@ export function parseExamples(examples: CardFormValues['examples']): string[] {
 
 export function cardFormValuesToRequest(
     values: CardFormValues,
+    originalSynonyms?: string[] | null,
 ): CardRequestDto {
-    const synonyms = parseSynonyms(values.synonyms)
+    const synonyms = parseSynonyms(values.synonyms, originalSynonyms)
     const examples = parseExamples(values.examples)
 
     return {

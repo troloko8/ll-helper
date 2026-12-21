@@ -166,6 +166,51 @@ describe('EditCardPage', () => {
         })
     })
 
+    it.each([false, true])(
+        'preserves a full synonym list unless edited (edited: %s)',
+        async (edited) => {
+            const synonyms = [
+                'yes, indeed',
+                ...Array.from({ length: 19 }, (_, i) => 'word ' + i),
+            ]
+            let requestBody: unknown
+            server.use(
+                http.get('http://localhost/api/v1/cards/7', () =>
+                    HttpResponse.json({ ...card, synonyms }),
+                ),
+                http.put(
+                    'http://localhost/api/v1/cards/7',
+                    async ({ request }) => {
+                        requestBody = await request.json()
+                        return HttpResponse.json(card)
+                    },
+                ),
+            )
+            const user = userEvent.setup()
+            renderPage()
+            const translation = await screen.findByRole('textbox', {
+                name: 'Translation',
+            })
+            await user.clear(translation)
+            await user.type(translation, 'hi')
+            if (edited) {
+                const field = screen.getByRole('textbox', { name: 'Synonyms' })
+                await user.clear(field)
+                await user.type(field, 'hey, greetings')
+            }
+            await user.click(
+                screen.getByRole('button', { name: 'Save changes' }),
+            )
+            await screen.findByRole('heading', {
+                name: 'Card details destination',
+            })
+            expect(requestBody).toMatchObject({
+                translation: 'hi',
+                synonyms: edited ? ['hey', 'greetings'] : synonyms,
+            })
+        },
+    )
+
     it('returns a saved bulk result card to the preserved results', async () => {
         server.use(
             http.put('http://localhost/api/v1/cards/7', () =>
@@ -461,6 +506,25 @@ describe('EditCardPage', () => {
             await screen.findByText('Word or phrase is required'),
         ).toBeInTheDocument()
         expect(updates).toBe(0)
+    })
+
+    it('associates indexed validation failures with the synonyms field', async () => {
+        server.use(
+            http.put('http://localhost/api/v1/cards/7', () =>
+                HttpResponse.json(
+                    { errors: { 'synonyms[0]': 'Invalid synonym' } },
+                    { status: 400 },
+                ),
+            ),
+        )
+        renderPage()
+        const user = userEvent.setup()
+        await screen.findByRole('heading', { name: 'Edit Card' })
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+        expect(await screen.findByText('Invalid synonym')).toBeVisible()
+        expect(
+            screen.getByRole('textbox', { name: 'Synonyms' }),
+        ).toHaveAttribute('aria-invalid', 'true')
     })
 
     it('shows server field validation without leaving the editor', async () => {

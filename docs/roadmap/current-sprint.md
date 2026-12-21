@@ -281,8 +281,11 @@ Stitch, а `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` — прин�
   Profile: вынести общую `PublicDeckCard` в `entities/deck/ui` с булевым
   `showOwner`, едиными Public/Enrolled badges, языками, card count, detail-link,
   стилями и тестами; page-specific grid и request states оставить в страницах.
-- [ ] Добавлять только те backend endpoints, DTO и validation, которые нужны
-  уже принятому Sprint 2.1 scope; новые продуктовые функции не добавлять.
+- [x] Сверены 24 запроса frontend с API принятого объёма Sprint 2.1. Новых
+  endpoints, DTO и правил серверной валидации не потребовалось. Исправлены
+  сохранение неизменённых синонимов с запятыми и показ ошибок отдельных
+  синонимов в формах создания и редактирования. На изолированной БД проверены
+  ответы 400 для невалидных элементов и 403 для попыток записи чужой карточки.
 - [ ] Добавить соразмерные frontend/backend regression tests для исправленных
   пользовательских сценариев.
 
