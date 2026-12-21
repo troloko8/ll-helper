@@ -568,7 +568,7 @@ class CardServiceImplTest {
     }
 
     @Test
-    void createBulk_shouldPropagatePersistenceFailure_withoutReturningPartialResult() {
+    void createBulk_shouldPropagatePersistenceFailure_whenSavingCardFails() {
         Deck deck = deckOwnedBy(OWNER_ID);
         AiCardData aiData = new AiCardData("Definition", List.of(), List.of(), "translation");
         Card generatedCard = new Card();

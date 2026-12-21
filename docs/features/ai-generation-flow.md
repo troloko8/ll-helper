@@ -333,7 +333,7 @@ Rough heuristic: ~4 characters per token + 500 overhead for prompt/response.
   wait would not stop server-side generation. Backend-supported cancellation is
   deferred and tracked in `docs/roadmap/current-sprint.md`.
 - **Rate limiter scope (`AiRateLimiter`):** Per JVM, not per user — one heavy user can exhaust permits for all. `UserRateLimiter` already protects the bulk endpoint per user.
-- ~~**Rate limiter reset bug:** `resetIfNeeded()` releases `10 - availablePermits()` — hardcoded to 10, ignores actual `maxRequestsPerSecond` config if changed.~~ ✅ Fixed — `resetIfNeeded()` now uses the injected `maxRequestsPerSecond` field.
+- ~~**Rate limiter reset bug:** `resetIfNeeded()` releases `10 - availablePermits()` — hardcoded to 10, ignores actual `maxRequestsPerSecond` config if changed.~~ ✅ Fixed — `resetPermitsIfNeeded()` now uses the injected `maxRequestsPerSecond` field.
 - **Availability double-check:** `isAvailable()` is checked in both `AiCardGenerationService` and `OpenAiProvider` — redundant.
 - ~~**No ownership check**~~ ✅ Fixed — `validateDeckOwnership()` enforced in `generate()` and `createBulk()`. See `current-architecture.md` §16.
 - **`AiCardData` naming:** DTO not clearly marked as response (TODO in code).
