@@ -331,7 +331,7 @@ Rough heuristic: ~4 characters per token + 500 overhead for prompt/response.
 - **No cancellation:** CARD-02 is a synchronous batch without a cancellation
   contract. The frontend intentionally omits Cancel because aborting its HTTP
   wait would not stop server-side generation. Backend-supported cancellation is
-  deferred and tracked in `docs/roadmap/current-sprint.md`.
+  deferred to [Level 3](../roadmap/backlog.md#level-3--production-candidate-детали).
 - **Rate limiter scope (`AiRateLimiter`):** Per JVM, not per user — one heavy user can exhaust permits for all. `UserRateLimiter` already protects the bulk endpoint per user.
 - ~~**Rate limiter reset bug:** `resetIfNeeded()` releases `10 - availablePermits()` — hardcoded to 10, ignores actual `maxRequestsPerSecond` config if changed.~~ ✅ Fixed — `resetPermitsIfNeeded()` now uses the injected `maxRequestsPerSecond` field.
 - **Availability double-check:** `isAvailable()` is checked in both `AiCardGenerationService` and `OpenAiProvider` — redundant.
