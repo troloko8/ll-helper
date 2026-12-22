@@ -336,6 +336,10 @@ Level — это milestone готовности продукта, а sprint — 
 номер внутри Level>`. Sprint 2.1 закрыл frontend-часть этого milestone, но
 сам по себе не означает, что весь Level 2 завершён.
 
+[Sprint 2.2 — Codex & Harness Engineering](current-sprint.md) посвящён практике
+работы с Codex в LLHelper и итоговому зачёту. Архитектура и исследование
+AI workflow запланированы на [Sprint 2.3](backlog.md#proposed-sprint-23--architecture-quality--ai-workflow-exploration).
+
 Детальные задачи Level 2 (Architecture cleanup, Database quality, Security Standards, Rate Limiting Advanced, Testing, CI, API Docs, DevOps, Frontend, AI Workflow) — см. `docs/roadmap/backlog.md`.
 
 ## ✅ Done Criteria
