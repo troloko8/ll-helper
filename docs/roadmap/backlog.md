@@ -30,7 +30,7 @@
   явно включёнными `issues`, `labels`, `projects`, `repos` и `pull_requests`
   toolsets и/или GitHub CLI со scope `project`. Секреты не хранить в
   репозитории; write/delete operations оставить подтверждаемыми.
-- [ ] Провести пилот на 5–10 открытых задачах Sprint 2.1, проверить названия,
+- [ ] Провести пилот на 5–10 открытых задачах из backlog, проверить названия,
   acceptance criteria, статусы, поля, зависимости, связь Issue → PR → CI и
   доступ Codex; скорректировать модель до массовой миграции.
 - [ ] После успешного пилота перенести актуальные открытые задачи текущего
@@ -53,76 +53,6 @@
   Project доступен Codex либо имеет явный fallback, agent-context validator
   проходит, а приложение, backend, frontend, API и database behavior не
   изменились.
-
-### Future release gate — First Public Deployment (optional, after Full Frontend)
-
-> **Цель:** после завершения полного frontend и явного решения о публичном
-> релизе собрать и запустить систему в интернете. Это не следующий спринт по
-> умолчанию и не критерий закрытия Sprint 1.0. При старте выбранного release
-> sprint активный чеклист и фактические результаты проверок переносятся в
-> `current-sprint.md`; реализованная runtime-схема после проверки
-> синхронизируется с `docs/architecture/current-architecture.md`. Стабильные
-> правила кеширования не дублируются здесь и остаются в
-> `frontend/CONVENTIONS.md`.
-
-#### Gate перед началом deployment
-
-- [x] Sprint 1.0 закрыт 2026-10-08: обязательный UI/Postman flow пройден, блокирующие дефекты в smoke не обнаружены, frontend/backend checks и повторный Newman зафиксированы в `docs/roadmap/changelog.md`.
-- [ ] Full Frontend завершён, а необходимость публичного URL подтверждена отдельным продуктовым решением.
-- [ ] Выбраны hosting/platform, домен и схема runtime: где завершается TLS, где работает reverse proxy, где запускаются frontend, backend и PostgreSQL.
-
-> Базовая origin-схема уже принята: один публичный HTTPS origin, frontend использует `VITE_API_URL=/api/v1`, а reverse proxy направляет `/api/**` в backend. При входе в этот future release gate требуется реализовать и проверить это решение на выбранной платформе, а не принимать его повторно.
-
-- [ ] Подтверждено, что выбранная платформа поддерживает принятую same-origin схему. Если платформа вынуждает перейти на cross-origin API, решение обновлено, явный CORS-контракт настроен и проверен из браузера с production frontend origin; успешный dev-proxy запрос не считается доказательством CORS.
-
-#### Release blockers — build, runtime и network
-
-- [ ] Подготовлены production Dockerfile для backend и frontend; образы собираются воспроизводимо без секретов внутри image layers.
-- [ ] Docker Compose запускает frontend/reverse proxy, backend и PostgreSQL с health checks, persistent DB volume и явными сетями.
-- [ ] Публично доступны только HTTPS-порты reverse proxy/platform; Spring Boot `8080` и PostgreSQL не публикуются в интернет.
-- [ ] HTTPS включён, HTTP перенаправляется на HTTPS, сертификат обновляется автоматически.
-- [ ] Environment variables и secrets передаются средой deployment; production credentials не хранятся в Git, image, frontend bundle или CI logs.
-- [ ] Добавлен backend health/readiness endpoint, не раскрывающий чувствительные сведения; container/platform probe проверяет его, а не только открытый TCP port.
-- [ ] Настроен production profile: debug/SQL output отключён, startup не зависит от dev-only настроек, Liquibase применяет ожидаемую схему.
-- [ ] PostgreSQL находится в private network, использует отдельные production credentials и persistent storage.
-
-#### Release blockers — reverse proxy и HTTP contract
-
-- [ ] Reverse proxy передаёт `Host`, `X-Forwarded-Proto` и цепочку client IP (`X-Forwarded-For` либо platform equivalent); backend доверяет forwarded headers только от известного proxy/platform.
-- [ ] Установлены явные ограничения request body на proxy и backend; допустимый размер подтверждён для текущих JSON/API операций.
-- [ ] Установлены явные connect/read/write timeouts. Для AI endpoint выбран отдельный обоснованный read timeout, согласованный с backend outbound timeout.
-- [ ] Реализован frontend HTTP cache contract из `frontend/CONVENTIONS.md`: hashed assets получают долгий immutable cache, HTML/direct-route fallback — revalidation, authenticated `/api/**` не кешируется без отдельного решения.
-- [ ] Базовый Nginx config из `deploy/nginx/nginx.conf` адаптирован к выбранному hosting: для отдельного Nginx-контейнера loopback upstream заменён адресом backend-сервиса; API через proxy отвечает, а missing chunk возвращает настоящий `404`, а не SPA HTML.
-- [ ] Финальный Nginx config проверен через `nginx -t` в release image перед reload/restart; версия image синхронизирована с репозиторным CI check (`deploy/check-nginx-config.sh`). Базовый draft уже прошёл локальный check, но финальная конфигурация и CI run ещё не проверены.
-- [ ] Rollout атомарный либо предыдущие hashed assets сохраняются достаточно долго для уже открытых клиентов.
-
-#### Release blockers — delivery, observability и data safety
-
-- [ ] GitHub Actions выполняет frontend build/lint/format/tests и относящиеся к релизу backend checks; обязательные checks зелёные перед ручным или автоматизированным deployment. Если добавлен deployment job, он зависит от успешных required checks.
-- [ ] Включены базовые структурированные application/proxy logs; JWT, пароли, API keys, секреты и полные чувствительные payload не логируются.
-- [ ] Настроен автоматический DB backup с определёнными retention и местом хранения вне runtime volume.
-- [ ] Выполнен пробный restore backup в отдельную БД; наличие файла backup без успешного восстановления не закрывает критерий.
-- [ ] Довести черновой runbook `deploy/README.md` до проверенной инструкции для выбранной платформы: локальный production-like запуск, необходимые переменные без значений секретов, deployment, migrations, health check, backup/restore и rollback; добавить ссылку из корневого README.
-
-#### Проверка первого релиза
-
-- [ ] С чистого окружения образы собираются и система запускается документированной командой; health checks переходят в healthy.
-- [ ] Приложение и API доступны через публичный HTTPS URL; HTTP redirect, certificate chain и production origin соответствуют выбранной схеме.
-- [ ] Прямое внешнее подключение к backend `8080` и PostgreSQL невозможно; API остаётся доступным через разрешённый proxy route.
-- [ ] Через production origin повторён обязательный Sprint 1.0 flow, включая logout/login, refresh на защищённых страницах и сохранение learning progress.
-- [ ] Если применяется cross-origin, проверены успешный разрешённый preflight/request и отклонение постороннего origin; при same-origin подтверждено отсутствие ненужного wildcard CORS.
-- [ ] На реальном hosting origin проверены `Cache-Control` для HTML, hashed assets и authenticated API, direct-route fallback, missing-chunk `404` и доступность старого asset во время rollout.
-- [ ] Проверены body limit и timeout behavior: клиент получает контролируемую ошибку/retry path, а зависший upstream не удерживает соединение бесконечно.
-- [ ] В application, proxy и CI logs выполнен поиск утечек JWT/паролей/API keys; чувствительные значения отсутствуют.
-- [ ] Выполнены backup и restore verification; результат, дата и использованная процедура записаны в активном `current-sprint.md` без credentials.
-- [ ] Выполнен rollback/redeploy предыдущей рабочей версии либо документирован и проверен эквивалентный механизм hosting platform.
-
-#### После первого публичного релиза — не блокирует release gate
-
-- [ ] Добавить request correlation между reverse proxy и backend logs.
-- [ ] Добавить метрики, внешнюю availability-проверку и алерты по health/error rate.
-- [ ] Подключить централизованное хранение и поиск логов с retention/redaction policy.
-- [ ] Автоматизировать регулярную restore drill и документировать recovery objectives после появления реальных требований.
 
 ### Frontend — профиль автора
 
@@ -198,8 +128,8 @@
 
 Accepted Level 1 screens/actions — `docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md` §0.1/§0.3/§0.10. Базовые Created/Discover, cardCount для коллекций, isEnrolled для Discover и видимый local Logout завершены в Sprint 1.0; результаты находятся в changelog и здесь повторно не планируются.
 
-В Sprint 2.1 перенесена только frontend-часть deferred scope, перечисленная в
-`current-sprint.md`: основные страницы, их состояния и необходимые им API-
+В Sprint 2.1 завершена frontend-часть, описанная в
+`changelog.md`: основные страницы, их состояния и необходимые им API-
 контракты. Refresh token, backend logout, social-функции и прочие Level 3
 возможности остаются в backlog. Single-card AI остаётся optional и его успешная
 проверка не заменяет manual smoke.
@@ -392,6 +322,13 @@ Level 1 закрывается проверкой существующих proje
   связанными learner records.
 
 **AI Level 3 — архитектура генерации карточек и интеграция с OpenAI**
+
+- [ ] **Cancel для Bulk AI.** Добавить серверную отмену массовой генерации
+  и кнопку Cancel в интерфейсе. Определить, что происходит с уже созданными
+  карточками и запросом к провайдеру, который уже выполняется. Проверить,
+  что после подтверждения отмены сервер не запускает генерацию оставшихся
+  карточек, а интерфейс показывает фактический результат. Прерывания
+  ожидания HTTP-ответа в браузере недостаточно.
 
 - [ ] **Провести архитектурный разбор, сравнить варианты на измерениях и
   внедрить проверенные улучшения одиночной и массовой генерации.** Исходное
@@ -1193,6 +1130,72 @@ agent UI нуждается в streaming, interruption и human approval lifecyc
   успех. Сверить результат с исходными логами; проверить ошибки доступа и
   неполные данные на фикстурах. Решение об исправлении кода и remote mutations
   остаётся в границах отдельного поручения, чтение CI их не разрешает.
+
+### Конец Level 3 — решение о первом публичном релизе
+
+- [ ] В конце Level 3 решить, нужен ли публичный доступ к LLHelper.
+  Если принято решение о публикации, запланировать первый деплой по списку
+  ниже. Если публикация не нужна, зафиксировать решение и оставить приложение
+  локальным. До этого приоритет у изучения и практического применения ИИ.
+
+#### Gate перед началом deployment
+
+- [x] Sprint 1.0 закрыт 2026-10-08: обязательный UI/Postman flow пройден, блокирующие дефекты в smoke не обнаружены, frontend/backend checks и повторный Newman зафиксированы в `docs/roadmap/changelog.md`.
+- [x] Full Frontend завершён в Sprint 2.1.
+- [ ] Выбраны hosting/platform, домен и схема runtime: где завершается TLS, где работает reverse proxy, где запускаются frontend, backend и PostgreSQL.
+
+> Базовая origin-схема уже принята: один публичный HTTPS origin, frontend использует `VITE_API_URL=/api/v1`, а reverse proxy направляет `/api/**` в backend. При входе в этот этап требуется реализовать и проверить это решение на выбранной платформе, а не принимать его повторно.
+
+- [ ] Подтверждено, что выбранная платформа поддерживает принятую same-origin схему. Если платформа вынуждает перейти на cross-origin API, решение обновлено, явный CORS-контракт настроен и проверен из браузера с production frontend origin; успешный dev-proxy запрос не считается доказательством CORS.
+
+#### Release blockers — build, runtime и network
+
+- [ ] Подготовлены production Dockerfile для backend и frontend; образы собираются воспроизводимо без секретов внутри image layers.
+- [ ] Docker Compose запускает frontend/reverse proxy, backend и PostgreSQL с health checks, persistent DB volume и явными сетями.
+- [ ] Публично доступны только HTTPS-порты reverse proxy/platform; Spring Boot `8080` и PostgreSQL не публикуются в интернет.
+- [ ] HTTPS включён, HTTP перенаправляется на HTTPS, сертификат обновляется автоматически.
+- [ ] Environment variables и secrets передаются средой deployment; production credentials не хранятся в Git, image, frontend bundle или CI logs.
+- [ ] Добавлен backend health/readiness endpoint, не раскрывающий чувствительные сведения; container/platform probe проверяет его, а не только открытый TCP port.
+- [ ] Настроен production profile: debug/SQL output отключён, startup не зависит от dev-only настроек, Liquibase применяет ожидаемую схему.
+- [ ] PostgreSQL находится в private network, использует отдельные production credentials и persistent storage.
+
+#### Release blockers — reverse proxy и HTTP contract
+
+- [ ] Reverse proxy передаёт `Host`, `X-Forwarded-Proto` и цепочку client IP (`X-Forwarded-For` либо platform equivalent); backend доверяет forwarded headers только от известного proxy/platform.
+- [ ] Установлены явные ограничения request body на proxy и backend; допустимый размер подтверждён для текущих JSON/API операций.
+- [ ] Установлены явные connect/read/write timeouts. Для AI endpoint выбран отдельный обоснованный read timeout, согласованный с backend outbound timeout.
+- [ ] Реализован frontend HTTP cache contract из `frontend/CONVENTIONS.md`: hashed assets получают долгий immutable cache, HTML/direct-route fallback — revalidation, authenticated `/api/**` не кешируется без отдельного решения.
+- [ ] Базовый Nginx config из `deploy/nginx/nginx.conf` адаптирован к выбранному hosting: для отдельного Nginx-контейнера loopback upstream заменён адресом backend-сервиса; API через proxy отвечает, а missing chunk возвращает настоящий `404`, а не SPA HTML.
+- [ ] Финальный Nginx config проверен через `nginx -t` в release image перед reload/restart; версия image синхронизирована с репозиторным CI check (`deploy/check-nginx-config.sh`). Базовый draft уже прошёл локальный check, но финальная конфигурация и CI run ещё не проверены.
+- [ ] Rollout атомарный либо предыдущие hashed assets сохраняются достаточно долго для уже открытых клиентов.
+
+#### Release blockers — delivery, observability и data safety
+
+- [ ] GitHub Actions выполняет frontend build/lint/format/tests и относящиеся к релизу backend checks; обязательные checks зелёные перед ручным или автоматизированным deployment. Если добавлен deployment job, он зависит от успешных required checks.
+- [ ] Включены базовые структурированные application/proxy logs; JWT, пароли, API keys, секреты и полные чувствительные payload не логируются.
+- [ ] Настроен автоматический DB backup с определёнными retention и местом хранения вне runtime volume.
+- [ ] Выполнен пробный restore backup в отдельную БД; наличие файла backup без успешного восстановления не закрывает критерий.
+- [ ] Довести черновой runbook `deploy/README.md` до проверенной инструкции для выбранной платформы: локальный production-like запуск, необходимые переменные без значений секретов, deployment, migrations, health check, backup/restore и rollback; добавить ссылку из корневого README.
+
+#### Проверка первого релиза
+
+- [ ] С чистого окружения образы собираются и система запускается документированной командой; health checks переходят в healthy.
+- [ ] Приложение и API доступны через публичный HTTPS URL; HTTP redirect, certificate chain и production origin соответствуют выбранной схеме.
+- [ ] Прямое внешнее подключение к backend `8080` и PostgreSQL невозможно; API остаётся доступным через разрешённый proxy route.
+- [ ] Через production origin повторён обязательный Sprint 1.0 flow, включая logout/login, refresh на защищённых страницах и сохранение learning progress.
+- [ ] Если применяется cross-origin, проверены успешный разрешённый preflight/request и отклонение постороннего origin; при same-origin подтверждено отсутствие ненужного wildcard CORS.
+- [ ] На реальном hosting origin проверены `Cache-Control` для HTML, hashed assets и authenticated API, direct-route fallback, missing-chunk `404` и доступность старого asset во время rollout.
+- [ ] Проверены body limit и timeout behavior: клиент получает контролируемую ошибку/retry path, а зависший upstream не удерживает соединение бесконечно.
+- [ ] В application, proxy и CI logs выполнен поиск утечек JWT/паролей/API keys; чувствительные значения отсутствуют.
+- [ ] Выполнены backup и restore verification; результат, дата и использованная процедура записаны в активном `current-sprint.md` без credentials.
+- [ ] Выполнен rollback/redeploy предыдущей рабочей версии либо документирован и проверен эквивалентный механизм hosting platform.
+
+#### После первого публичного релиза — не блокирует release gate
+
+- [ ] Добавить request correlation между reverse proxy и backend logs.
+- [ ] Добавить метрики, внешнюю availability-проверку и алерты по health/error rate.
+- [ ] Подключить централизованное хранение и поиск логов с retention/redaction policy.
+- [ ] Автоматизировать регулярную restore drill и документировать recovery objectives после появления реальных требований.
 
 ## Level 4 — Product / Startup-grade (детали)
 

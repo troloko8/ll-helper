@@ -22,8 +22,8 @@
 | Level 0 | Spring / JPA / DB / API cleanup / tests / docs | Уже можешь делать, но нужно систематизировать |
 | Level 1 | Один вертикальный full-stack flow (React + backend + auth + DB) | Начинать после backend stabilization |
 | Level 2 | Полный frontend, Testcontainers, Swagger, security depth, architecture review | После вертикального flow |
-| Optional release gate | Docker, CI, первый публичный деплой, HTTPS, env config, health checks | После завершения frontend и отдельного решения о публичном релизе |
 | Level 3 | Monitoring, staging, refresh tokens, e2e, real users, AI архитектура | Логичный следующий уровень |
+| Optional release gate | Docker, CI, первый публичный деплой, HTTPS, env config, health checks | В конце Level 3 по отдельному решению |
 | Level 4 | SaaS, payments, roles, marketplace, AI cost optimization | Далёкий advanced/product level |
 
 ## Level 0 — Что ты должен знать
@@ -329,18 +329,18 @@ Login проверяется отдельно, как повторный вхо�
 
 # Level 2 — Portfolio / Interview-ready
 
-**Цель:** завершить продуктовый frontend и довести проект до состояния, которое можно показывать как доказательство уровня Middle/Strong Middle. После этого отдельным решением можно открыть optional release gate и выполнить первый публичный deployment.
+**Цель:** завершить продуктовый frontend и довести проект до состояния, которое можно показывать как доказательство уровня Middle/Strong Middle.
 
 Level — это milestone готовности продукта, а sprint — ограниченный набор текущих
 работ внутри него. Номер спринта следует формату `Sprint <Level>.<порядковый
-номер внутри Level>`. Sprint 2.1 закрывает frontend-часть этого milestone, но
+номер внутри Level>`. Sprint 2.1 закрыл frontend-часть этого milestone, но
 сам по себе не означает, что весь Level 2 завершён.
 
 Детальные задачи Level 2 (Architecture cleanup, Database quality, Security Standards, Rate Limiting Advanced, Testing, CI, API Docs, DevOps, Frontend, AI Workflow) — см. `docs/roadmap/backlog.md`.
 
 ## ✅ Done Criteria
 
-- [ ]  Полный frontend завершён
+- [x]  Полный frontend завершён
 - [ ]  Проект запускается локально документированным способом
 - [ ]  Есть Swagger / OpenAPI документация
 - [ ]  Есть Liquibase migrations
@@ -354,6 +354,9 @@ Level — это milestone готовности продукта, а sprint — 
 # Level 3 — Production Candidate
 
 **Цель:** Приложение можно дать внешним пользователям без стыда и без постоянного ручного спасения.
+
+В приоритете изучение ИИ-технологий и их применение в проекте. Решение
+о первом публичном релизе и возможный деплой запланированы на конец Level 3.
 
 Детальные задачи Level 3 (Product, Backend, Logging, Rate Limiting Production, Admin & Audit, AI Level 3, Testing, DevOps, AI Workflow) — см. `docs/roadmap/backlog.md`.
 
