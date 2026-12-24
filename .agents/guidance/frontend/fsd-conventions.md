@@ -44,7 +44,7 @@ Do not invent segments to avoid reconsidering a slice boundary.
 
 - A slice imported externally must export through `index.ts`.
 - Import from a slice root, not its internals.
-- `shared/ui`, `shared/lib`, and `shared/api` expose their own public APIs.
+- `shared/ui`, `shared/lib`, and `shared/api` expose public APIs through `index.ts` at each imported boundary.
 - Create a slice only when real product responsibility and code exist; do not create empty placeholder slices.
 - `.gitkeep` directories are acceptable only during the initial scaffold. They do not make a slice real, and an otherwise empty slice must not remain after scaffolding.
 

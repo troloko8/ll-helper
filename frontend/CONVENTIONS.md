@@ -680,7 +680,7 @@ app/router (protected routing)
 - **Critical full product flows** → Playwright E2E.
 - No mandatory test for trivial presentational components.
 - Test naming: `*.test.ts(x)` co-located with source or in `__tests__/` within the slice.
-- See `frontend/.windsurf/rules/testing-conventions.md` for hard gates.
+- See `.agents/guidance/frontend/testing-conventions.md` for hard gates.
 
 ## Environment / Configuration
 

@@ -4,6 +4,8 @@ Use this reference for repository or full integration tests. Before implementing
 
 ## Existing baseline
 
+A passing `ApplicationContextLoadsTest` only checks startup against PostgreSQL. It does not establish repository or full integration coverage. See `docs/testing/testing-strategy.md` for test levels.
+
 Verify the current build files and tests rather than relying on this reference for versions. The established direction is PostgreSQL Testcontainers with Spring Boot/JUnit. Never substitute H2 because the schema depends on PostgreSQL timestamp, function, and constraint behavior.
 
 ```java

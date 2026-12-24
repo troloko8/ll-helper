@@ -635,7 +635,7 @@ Two independent layers:
 
 > **Status:** ✅ Liquibase ownership policy established
 > **Detailed guide:** `docs/database/schema-ownership.md`
-> **Hard gate:** `backend/AGENTS.md` — **Conventions:** `backend/.windsurf/rules/liquibase-conventions.md`, `backend/.windsurf/rules/entity-conventions.md`
+> **Hard gate:** `backend/AGENTS.md` — **Conventions:** `.agents/guidance/backend/liquibase-conventions.md`, `.agents/guidance/backend/entity-conventions.md`
 
 ### Schema Ownership
 

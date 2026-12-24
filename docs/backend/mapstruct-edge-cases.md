@@ -1,6 +1,6 @@
 # MapStruct Edge Cases
 
-Deep reference for uncommon MapStruct situations. Read only when the ordinary mapper pattern (see `backend/.windsurf/rules/mapstruct-conventions.md`) doesn't cover the case.
+Deep reference for uncommon MapStruct situations. Read only when the ordinary mapper pattern (see `.agents/guidance/backend/mapstruct-conventions.md`) doesn't cover the case.
 
 ## Multiple sources
 
@@ -29,7 +29,7 @@ public interface DeckMapper {
 
 ## Timestamps inconsistency
 
-Some entities historically had `@PrePersist`/`@PreUpdate`, some didn't. Current convention: always ignore `createdAt`/`updatedAt` in the mapper, let the database handle them (see `backend/.windsurf/rules/entity-conventions.md`).
+Some entities historically had `@PrePersist`/`@PreUpdate`, some didn't. Current convention: always ignore `createdAt`/`updatedAt` in the mapper, let the database handle them (see `.agents/guidance/backend/entity-conventions.md`).
 
 ## Read-only fields
 

@@ -23,7 +23,7 @@
 
 ## Mapper
 - **Library:** MapStruct 1.6.3 — interface-based mappers with `@Mapper(componentModel = "spring")`, one per module in `mapper/` package
-- **Conventions:** `backend/.windsurf/rules/mapstruct-conventions.md` (hard gates) + `docs/backend/mapstruct-edge-cases.md` (multi-source, `@Context`, circular deps)
+- **Conventions:** `.agents/guidance/backend/mapstruct-conventions.md` (hard gates) + `docs/backend/mapstruct-edge-cases.md` (multi-source, `@Context`, circular deps)
 
 ## Naming
 - Packages: `snake_case` for compound words (e.g. `deck`)
@@ -155,9 +155,9 @@ public AuthResponse login(LoginRequest request) {
 
 **Stack (Level 0–1):** JUnit 5, Mockito, AssertJ, MockMvc — all in `spring-boot-starter-test`. Level 2+ adds Testcontainers PostgreSQL (never H2).
 
-All operational rules (naming, Clock injection, mocking, side-effect verification, test data hygiene, threshold testing) live in `backend/.windsurf/rules/testing-conventions.md` — do not duplicate them here.
+All operational rules (naming, Clock injection, mocking, side-effect verification, test data hygiene, threshold testing) live in `.agents/guidance/backend/testing-conventions.md` — do not duplicate them here.
 
 **Detailed conventions:**
-- `backend/.windsurf/rules/testing-conventions.md` — hard gates (auto-loads on test files)
-- `.windsurf/skills/testing/SKILL.md` — test-level decision routing
+- `.agents/guidance/backend/testing-conventions.md` — hard gates for backend tests
+- `.agents/skills/testing/SKILL.md` — test-level decision routing
 - `docs/testing/testing-strategy.md` — full documentation with examples

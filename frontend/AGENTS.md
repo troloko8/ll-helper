@@ -1,6 +1,7 @@
 # Frontend instructions
 
-Applies to `frontend/**`; inherit root `AGENTS.md`.
+Applies to `frontend/**`. Inherit root `AGENTS.md`. For design and integration
+docs, search by heading, screen or route and read only the relevant entries.
 
 ## Hard gates
 
@@ -22,4 +23,7 @@ Read relevant `docs/frontend/integration/BACKEND_CONTRACT_INVENTORY.md` (HTTP) a
 
 ## Where to look
 
-Windsurf: FSD/testing use `frontend/.windsurf/rules/fsd-conventions.md` / `frontend/.windsurf/rules/testing-conventions.md`. Other docs: root routing. Read only relevant sections.
+- Creating, moving, importing or reviewing frontend code → `.agents/guidance/frontend/fsd-conventions.md`
+- Writing or reviewing tests or deciding whether coverage is required → `.agents/guidance/frontend/testing-conventions.md`
+- Routes, dependencies, assets or build changes → `frontend/CONVENTIONS.md` → Performance / Bundling
+- Documentation sync → `.agents/guidance/documentation-sync.md`

@@ -5,7 +5,7 @@ description: Use for LLHelper backend test-strategy decisions, including choosin
 
 # Testing
 
-Use the backend hard gates and `backend/AGENTS.override.md` already loaded for backend work; do not reread them. Read `.agents/guidance/backend/testing-conventions.md` if it is not already in context. This skill selects deeper guidance; do not load every reference.
+Apply `backend/AGENTS.md` and `.agents/guidance/backend/testing-conventions.md`, reading only what is missing from context. This skill selects deeper guidance; do not load every reference.
 
 ## Routing
 

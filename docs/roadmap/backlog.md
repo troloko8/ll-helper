@@ -45,9 +45,8 @@
 - [ ] До семантических изменений agent routing применить
   `.agents/skills/ai-infrastructure-review/SKILL.md`, отдельно подтвердить
   изменение владельцев и затем синхронизировать `AGENTS.md`,
-  `AGENTS.override.md`, `.agents/guidance/documentation-sync.md`, связанные
-  skills/guidance и `scripts/check-agent-context.sh`. `.windsurf/**` не менять
-  без явного запроса.
+  `.agents/guidance/documentation-sync.md`, связанные skills/guidance и
+  `scripts/check-agent-context.sh`.
 - [ ] Завершить миграцию только после проверки, что каждая актуальная открытая
   задача имеет ровно одного владельца, Markdown и GitHub не дублируют статус,
   Project доступен Codex либо имеет явный fallback, agent-context validator
@@ -235,7 +234,7 @@ Level 1 закрывается проверкой существующих proje
 - Role-based access: admin может редактировать любые ресурсы
 - Рассмотреть custom `@OwnershipRequired` аннотацию
 - **🔴 N+1 в ownership validation:** текущий подход делает 2 запроса (1 ownership check, 1 бизнес-логика). Решения: оптимизировать императивный код (загрузить entity один раз), кэш, или AOP
-- Rule-файл с примерами Level 0-1 vs Level 2+ подходов, migration guide, SpEL expressions, решение N+1 — материал для этого уже частично в этом backlog-пункте; отдельный `.windsurf/rules/security-standards.md` создавать по необходимости, когда миграция на `@PreAuthorize` реально начнётся (см. `backend/AGENTS.md` за текущими hard gates)
+- При переходе на `@PreAuthorize` проверить, нужны ли отдельные рекомендации в `.agents/guidance/backend/` с примерами подходов Level 0–1 и Level 2+, шагами миграции, SpEL и решением N+1. Часть материала уже собрана в этом пункте. Текущие обязательные правила см. в `backend/AGENTS.md`.
 
 **Rate Limiting (Advanced):**
 - IP-based rate limiting — extract IP, обработка `X-Forwarded-For`/`X-Real-IP`
