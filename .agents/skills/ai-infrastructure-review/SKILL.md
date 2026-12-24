@@ -1,6 +1,6 @@
 ---
 name: ai-infrastructure-review
-description: Review LLHelper agent infrastructure changes across AGENTS files, Codex guidance/skills, Windsurf compatibility files, normative docs, and the context validator. Report semantic routing changes before applying them.
+description: Review LLHelper agent infrastructure changes across `AGENTS.md`, Codex guidance and skills, normative docs, and the context validator. Report semantic routing changes before applying them.
 ---
 
 # AI Infrastructure Review
@@ -12,16 +12,15 @@ Maintain the repository's agent infrastructure without reviewing unrelated busin
 - Do not modify application code.
 - Do not change `docs/roadmap/current-sprint.md`, `docs/roadmap/roadmap.md`, `docs/roadmap/backlog.md`, or `docs/roadmap/changelog.md`; report roadmap-owned findings separately.
 - Do not commit, push, delete branches, or mutate remotes.
-- Treat `.windsurf/**` as the Windsurf compatibility owner and `.agents/**` plus `AGENTS.override.md` files as the Codex owner. Compare them for functional coverage, but do not edit Windsurf files unless explicitly requested.
 - Do not create new agent infrastructure unless the new-infrastructure gate below passes and the candidate is stated in the report.
-- Do not duplicate a full normative instruction within one platform. Keep one owner and add only a short routing pointer or optional reference from consumers.
+- Keep each full normative instruction in one place. Link to it from consumers.
 - Do not apply semantic routing, ownership, discovery, or progressive-disclosure changes before explicit user confirmation.
 
 ## 1. Collect current changes
 
 Read staged, unstaged, and untracked file lists from Git and form their union. Keep all changed files visible, but classify infrastructure separately.
 
-Infrastructure includes root/subtree `AGENTS.md` and `AGENTS.override.md`, `.agents/**`, `.windsurf/**`, directly routed normative docs, and `scripts/check-agent-context.sh`.
+Infrastructure includes root and subtree `AGENTS.md`, `.agents/**`, directly routed normative docs, and `scripts/check-agent-context.sh`.
 
 Read complete diffs for routing-control files and the validator. For large normative docs, read changed hunks first and expand only when ownership or contradiction cannot be resolved. Inspect application hunks only for documentation-sync signals such as endpoints, DTO contracts, entities/schema, security, package structure, and documented flows.
 
@@ -40,13 +39,10 @@ Use these owners:
 | Fact | Owner |
 |---|---|
 | Repository-wide hard gate and shared routing | `AGENTS.md` |
-| Codex repository-wide adaptation | `AGENTS.override.md` |
-| Backend or frontend hard gate | subtree `AGENTS.md` |
-| Codex subtree routing | subtree `AGENTS.override.md` |
+| Backend or frontend hard gates and routing | `backend/AGENTS.md` or `frontend/AGENTS.md` |
 | Scoped, directly applicable Codex convention | `.agents/guidance/**` |
 | Branching Codex task with progressive disclosure | `.agents/skills/*/SKILL.md` |
 | Optional branch-specific procedure | skill `references/*.md` |
-| Windsurf behavior | corresponding `.windsurf/**` file |
 | Current project state | `docs/roadmap/**` |
 | Architecture snapshot | `docs/architecture/**` |
 | Database snapshot | `docs/database/**` |
@@ -54,7 +50,7 @@ Use these owners:
 | Testing strategy | `docs/testing/**` |
 | Machine-checkable invariant | `scripts/check-agent-context.sh` |
 
-For Codex/Windsurf parity, equivalent responsibility is expected across platform-specific owners; duplicated ownership within the same platform is not.
+When consolidating instructions, compare the rules themselves. Verify that every required rule remains reachable from the relevant starting directory.
 
 ## 4. Review material findings only
 
@@ -62,11 +58,11 @@ Check changed owners and directly connected files for issues with practical seve
 
 - broken or obsolete paths;
 - duplicate or conflicting owners within one platform;
-- lost functional coverage between Windsurf and Codex;
+- a required rule lost or made unreachable during a move;
 - over-broad routing or lost progressive disclosure;
 - dynamic sprint/level/status copied into static guidance or skills;
 - skill name/description that misroutes discovery;
-- Windsurf-only metadata copied into Codex guidance;
+- unsupported trigger or glob metadata in guidance;
 - project conventions incorrectly placed in `.codex/rules` instead of Codex guidance/skills;
 - unnecessary infrastructure that fails the creation gate;
 - contradictions along AGENTS → guidance/skills → references;
@@ -83,7 +79,7 @@ A new file requires no existing owner plus all conditions for its type:
 - Guidance: stable repeating convention, a clear scope and route, and a material problem if omitted.
 - Skill: recurring task class, branching decisions, and real progressive-disclosure value.
 - Reference: belongs to an existing skill, is needed only for some branches, and is substantial enough that inline content would harm routing.
-- `AGENTS.override.md`: distinct stable Codex routing is needed at that repository/subtree boundary.
+- `AGENTS.md`: a stable subtree has distinct hard gates or routes that would be ambiguous or too broad in the parent. Keep detailed procedures in guidance or skills.
 - Normative doc: stable single responsibility that would materially harm the nearest owner if merged, plus a direct routing owner.
 
 For a temporary audit/plan, require an explicit retirement or conversion trigger.
@@ -114,8 +110,8 @@ After confirmation, apply only reported fixes. Re-check those findings and direc
 
 Re-inspect validator safety, run `bash scripts/check-agent-context.sh`, and compare baseline to the new FAIL/WARN result. Only messages absent at baseline and present after changes are newly introduced.
 
-When routing changed, perform minimal acceptance checks for each affected boundary, including root-to-backend/frontend routing, guidance selection, skill-reference selection, documentation sync, and Codex/Windsurf functional coverage. Confirm `.windsurf/**` has no diff when it was designated read-only.
+When routing changes, verify instruction discovery from the root and affected subdirectories. Check a representative task per affected scope, including a cross-cutting task when both subtrees are involved. Verify guidance selection, skill references and documentation sync. Distinguish prompt inspection from observed agent behavior.
 
 ## Final report
 
-Report changed infrastructure files, application files changed (normally none), roadmap changes (normally none), validation baseline → after result, routing checks, Windsurf diff status, and whether anything was committed or pushed.
+Report changed infrastructure files, application files changed (normally none), roadmap changes (normally none), validation baseline → after result, routing checks, and whether anything was committed or pushed.

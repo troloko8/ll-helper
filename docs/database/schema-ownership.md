@@ -1,6 +1,6 @@
 # Database Schema Ownership — Detailed Guide
 
-> **Hard gate:** See `backend/AGENTS.md` for the one-line gate, and `backend/.windsurf/rules/liquibase-conventions.md` / `backend/.windsurf/rules/entity-conventions.md` for the short conventions version.
+> **Hard gate:** See `backend/AGENTS.md` for the one-line gate, and `.agents/guidance/backend/liquibase-conventions.md` / `.agents/guidance/backend/entity-conventions.md` for the short conventions version.
 
 ## Core Principle
 
@@ -890,9 +890,9 @@ Do not let Hibernate generate or evolve the production database schema.
 ## References
 
 - **Hard gate:** `backend/AGENTS.md`
-- **Liquibase conventions:** `backend/.windsurf/rules/liquibase-conventions.md`
-- **Entity conventions:** `backend/.windsurf/rules/entity-conventions.md`
-- **Deeper skill reference:** `.windsurf/skills/database/SKILL.md`
+- **Liquibase conventions:** `.agents/guidance/backend/liquibase-conventions.md`
+- **Entity conventions:** `.agents/guidance/backend/entity-conventions.md`
+- **Deeper skill reference:** `.agents/skills/database/SKILL.md`
 - **DB relationships:** `docs/database/relationships.md`
 - **Liquibase migrations:** `backend/src/main/resources/db/changelog/`
 - **Hibernate DDL mode:** `backend/src/main/resources/application.yaml`

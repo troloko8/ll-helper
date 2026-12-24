@@ -5,7 +5,7 @@ description: Use for LLHelper backend entity, migration, relationship, foreign-k
 
 # Database
 
-Liquibase owns the schema; Hibernate/JPA maps to it. Use the backend hard gates and `backend/AGENTS.override.md` already loaded for backend work; do not reread them. Load only the guidance or reference needed for the current decision.
+Liquibase owns the schema; Hibernate/JPA maps to it. Apply `backend/AGENTS.md`, reading it only if missing from context. Load only the guidance or reference needed for the current decision.
 
 ## Routing
 

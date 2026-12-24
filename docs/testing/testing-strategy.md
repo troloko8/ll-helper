@@ -1,7 +1,7 @@
 # Testing Strategy — LLHelper Backend
 
 > **Полная документация тестовой стратегии проекта.**  
-> Оперативные правила для AI: `backend/.windsurf/rules/testing-conventions.md`, декомпозиция по решениям: `.windsurf/skills/testing/SKILL.md`
+> Оперативные правила для AI: `.agents/guidance/backend/testing-conventions.md`, декомпозиция по решениям: `.agents/skills/testing/SKILL.md`
 
 ## Test Stack (Spring Boot 4.0.6)
 
@@ -562,5 +562,5 @@ ruleset. Эта настройка хранится на GitHub, а не в ре
 
 - **Задачи по тестам:** `docs/roadmap/current-sprint.md`
 - **Бизнес-логика:** `docs/features/learning-flow.md`
-- **Оперативные правила для AI:** `backend/.windsurf/rules/testing-conventions.md`
+- **Оперативные правила для AI:** `.agents/guidance/backend/testing-conventions.md`
 - **CONVENTIONS.md:** секция Testing

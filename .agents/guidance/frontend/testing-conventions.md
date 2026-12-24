@@ -28,13 +28,13 @@ Trivial presentational components, re-exports, type-only files, and styles do no
 - Prefer `userEvent` to `fireEvent`.
 - Do not inspect Redux internals directly.
 
-Use `*.test.ts` or `*.test.tsx`, co-located with the source or in the same slice's `__tests__/`. Mirror the source filename and name scenarios by observable behavior.
+Use `*.test.ts` or `*.test.tsx`, co-located with the source or in the same slice's `__tests__/`. Mirror the source filename. Name `describe` blocks after the feature or component and individual tests after observable behavior.
 
 ## Mocking boundaries
 
 - Mock APIs at the network boundary with MSW, not by mocking RTK Query hooks.
 - Use `MemoryRouter` or the project router wrapper.
-- Render with a real configured test store; do not mock `useSelector` or `useDispatch`.
+- Use `renderWithProviders` from `app/test/` for components that need the configured store. Do not mock `useSelector` or `useDispatch`.
 - Mock external modules only when the real dependency is impractical.
 - Never mock the unit being tested.
 
