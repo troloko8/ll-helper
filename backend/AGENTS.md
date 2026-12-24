@@ -2,6 +2,12 @@
 
 Applies to `backend/**`; inherit root `AGENTS.md`.
 
+## Commands (backend/)
+
+- Run with environment configured: `./mvnw spring-boot:run`
+- Test: `./mvnw test`
+- Build and verify: `./mvnw verify`
+
 ## Hard gates
 
 - Controllers have no business logic; services own use cases and transactions.

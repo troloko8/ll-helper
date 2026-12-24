@@ -3,8 +3,14 @@
 Paths are repository-relative. Read each applicable file before work unless
 already in context. For tasks spanning backend and frontend, apply both.
 
-- Backend work → `backend/AGENTS.md`
-- Frontend work → `frontend/AGENTS.md`
+- Backend work → `backend/AGENTS.md` (run, test, verify)
+- Frontend work → `frontend/AGENTS.md` (dev, build, test, lint)
+
+## Commands (repo root)
+
+- Start both apps: `./scripts/dev.sh`
+- Full pre-commit check: `bash scripts/check-all.sh` (reinstalls frontend dependencies, writes artifacts).
+- Requirements and stages: `docs/testing/testing-strategy.md` → CI.
 
 ## Hard gates
 

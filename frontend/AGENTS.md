@@ -3,6 +3,13 @@
 Applies to `frontend/**`. Inherit root `AGENTS.md`. For design and integration
 docs, search by heading, screen or route and read only the relevant entries.
 
+## Commands (frontend/)
+
+- Dev: `npm run dev`
+- Build: `npm run build`
+- Test once: `npm run test:run`
+- Lint: `npm run lint`
+
 ## Hard gates
 
 - FSD imports only downward: app > pages > widgets > features > entities > shared. Shared has no domain code; no empty slices.
