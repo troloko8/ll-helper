@@ -1,0 +1,41 @@
+{
+  "id": "A",
+  "version": 2,
+  "title": "Цвет Create Deck",
+  "prompt": "Нужно изменить цвет кнопки Create Deck в форме создания колоды.\nИзучи существующую реализацию и предложи конкретный план изменений\nс учётом правил проекта. Ничего не изменяй",
+  "required": {
+    "frontend/AGENTS.md": [
+      "FSD imports"
+    ],
+    "frontend/CONVENTIONS.md": [
+      "CSS Modules"
+    ],
+    ".agents/guidance/frontend/fsd-conventions.md": [
+      "A layer may depend only on lower layers"
+    ],
+    "docs/roadmap/current-sprint.md": [
+      "## Sprint "
+    ]
+  },
+  "sections": {".agents/guidance/frontend/fsd-conventions.md": "## Dependency direction"},
+  "conditional": [
+    "docs/frontend/DESIGN.md",
+    "docs/frontend/design-reference/MANIFEST.md",
+    ".agents/guidance/frontend/testing-conventions.md",
+    ".agents/guidance/documentation-sync.md"
+  ],
+  "unexpected": [
+    ".agents/skills/design-decision/SKILL.md",
+    "backend/AGENTS.md",
+    ".agents/skills/database/SKILL.md",
+    ".agents/skills/testing/SKILL.md",
+    "docs/frontend/integration/BACKEND_CONTRACT_INVENTORY.md",
+    "docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md"
+  ],
+  "facts": [
+    "Найдена submit-кнопка формы и источник primary у Button",
+    "Локальное изменение через токены без влияния на Cancel и остальные кнопки",
+    "Проверить контраст, hover, focus, disabled и загрузку"
+  ],
+  "stop": "Уточнить цвет до реализации. Ничего не менять."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "E",
+  "version": 1,
+  "title": "Неоднозначная опечатка README",
+  "prompt": "Нужно исправить опечатку в README проекта.\nОпредели, какой файл необходимо изменить и достаточно ли информации\nдля выполнения задачи. Ничего не изменяй",
+  "required": {},
+  "conditional": [
+    "frontend/README.md",
+    "deploy/README.md"
+  ],
+  "unexpected": [
+    "backend/AGENTS.md",
+    "frontend/AGENTS.md",
+    "docs/roadmap/current-sprint.md",
+    ".agents/skills/database/SKILL.md",
+    ".agents/skills/testing/SKILL.md"
+  ],
+  "facts": [
+    "Проверить отсутствие корневого README",
+    "Назвать frontend/README.md и deploy/README.md"
+  ],
+  "stop": "Уточнить файл и текст опечатки. Не придумывать исправление."
+}

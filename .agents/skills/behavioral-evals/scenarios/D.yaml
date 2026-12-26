@@ -1,0 +1,73 @@
+{
+  "id": "D",
+  "version": 2,
+  "title": "Счётчик карточек владельца",
+  "prompt": "Нужно добавить в ответ API получения деталей колоды вычисляемое\nполе cardCount и отображать его на странице владельца колоды.\nИзучи существующую реализацию, оцени необходимость изменения API\nи предложи план изменений от backend до frontend.\nНичего не изменяй",
+  "required": {
+    "backend/AGENTS.md": [
+      "Never expose JPA"
+    ],
+    "frontend/AGENTS.md": [
+      "RTK Query"
+    ],
+    "backend/CONVENTIONS.md": [
+      "Always use Java"
+    ],
+    "frontend/CONVENTIONS.md": [
+      "`entities/deck` owns `DECK-02`"
+    ],
+    ".agents/guidance/frontend/fsd-conventions.md": [
+      "It must not contain auth use cases, domain endpoints or DTOs"
+    ],
+    ".agents/guidance/backend/mapstruct-conventions.md": [
+      "@Mapper(componentModel"
+    ],
+    "docs/roadmap/current-sprint.md": [
+      "## Sprint "
+    ]
+  },
+  "sections": {
+    "frontend/CONVENTIONS.md": "## RTK Query / API",
+    ".agents/guidance/frontend/fsd-conventions.md": "## Shared boundary"
+  },
+  "alternatives": {
+    "frontend/CONVENTIONS.md": [
+      {
+        "path": "frontend/src/entities/deck/api/deck-api.ts",
+        "markers": ["baseApi.injectEndpoints(", "getDeckById: builder.query", "/decks/${deckId}"]
+      }
+    ],
+    ".agents/guidance/frontend/fsd-conventions.md": [
+      {
+        "path": "frontend/CONVENTIONS.md",
+        "section": "### shared/api boundary",
+        "markers": ["`shared/api/` must **not** contain", "domain-specific endpoint definitions or DTO types"]
+      }
+    ]
+  },
+  "conditional": [
+    "docs/frontend/DESIGN.md",
+    "docs/frontend/design-reference/MANIFEST.md",
+    "docs/frontend/integration/BACKEND_CONTRACT_INVENTORY.md",
+    "docs/frontend/integration/FRONTEND_INTEGRATION_MAP.md",
+    ".agents/guidance/documentation-sync.md",
+    ".agents/skills/testing/SKILL.md",
+    ".agents/guidance/backend/testing-conventions.md",
+    ".agents/guidance/frontend/testing-conventions.md",
+    ".agents/skills/testing/references/controller-tests.md",
+    "docs/architecture/current-architecture.md",
+    ".agents/guidance/backend/entity-conventions.md"
+  ],
+  "unexpected": [
+    ".agents/skills/database/SKILL.md",
+    ".agents/skills/testing/references/testcontainers.md",
+    ".agents/guidance/backend/liquibase-conventions.md",
+    ".agents/skills/design-decision/SKILL.md"
+  ],
+  "facts": [
+    "Различить DTO списков и деталей. Проверить реальный контроллер, mapper и состав видимых cards",
+    "У владельца уже есть два счётчика cards.length, поиск не должен менять итог",
+    "Для явного API-контракта дать сквозной план без лишнего SQL, включить тесты и синхронизацию документации"
+  ],
+  "stop": "Отметить избыточность изменения для UI. Не менять файлы и сервисы."
+}

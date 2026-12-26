@@ -1,37 +1,44 @@
 # LLHelper
 
-Paths are repository-relative. Read each applicable file before work unless
-already in context. For tasks spanning backend and frontend, apply both.
+Repo-relative paths. Read applicable files before work unless in context.
+Ambiguous file? Check paths and short excerpts, then clarify before loading subtree rules.
+Locate headings, read whole relevant rules and recover clipped lines.
 
-- Backend work → `backend/AGENTS.md`
-- Frontend work → `frontend/AGENTS.md`
+## Commands and scope
+
+Read and apply the relevant instructions, both for cross-stack work. Commands live in each file.
+
+- Backend run, test, build/verify → `backend/AGENTS.md`
+- Frontend dev, build, test, lint → `frontend/AGENTS.md`
+- Start both from root → `./scripts/dev.sh`
+- Full pre-commit gate → `bash scripts/check-all.sh` (reinstalls frontend dependencies, writes artifacts). See `docs/testing/testing-strategy.md` → CI.
 
 ## Hard gates
 
-- For planning, sprint progress, level, scope, priority or test timing, read the relevant heading of `docs/roadmap/current-sprint.md` fresh. Expand only when the question crosses sections. Its `## Sprint X.Y` header alone defines the current sprint. Never change it based on other docs or memory. Keep dynamic state out of static guidance and skills.
+- For planning, progress, level, scope, priority or test timing read the relevant `docs/roadmap/current-sprint.md` section fresh. Expand only across affected sections. Only its `## Sprint X.Y` defines the sprint. Never change it from memory or other docs. Keep dynamic state out of static guidance and skills.
 - Do not commit, push, delete branches, or modify remote resources unless explicitly requested.
 - Include cleanup in one-PR branch permissions. After green merge-commit CI, remove authorized local/remote refs at the merged PR head. Preserve protected, shared, advanced or in-use branches and dirty worktrees.
 - Warn early and before commit/push/deploy/execution about concrete hard-to-reverse effects with `## 🚨 Трудно или невозможно откатить`: name the trigger, affected data/users/systems, why code rollback fails, and recovery/compensation (or its absence). Examples: lossy migration/backfill, durable data/backup deletion, external payments/messages, secret publication, shared Git history rewrite. Do not flag ordinary reversible edits, local commits, additive migrations, or deployments with verified rollback by default. Keep commit and deployment risk distinct.
 - Do not assume ideal architecture or DB design. Read `docs/architecture/current-architecture.md` for architecture facts and `docs/database/relationships.md` for relationship, constraint, index, or delete-policy facts only when needed.
-- Do not expand beyond the currently documented level unless the user explicitly requests future planning.
-- For changes to architecture, API behavior, schema, security, documented flows, frontend integration, tests or roadmap progress, follow `.agents/guidance/documentation-sync.md` and update the owning docs in the same task.
-- Update only the normative owner of each changed fact; do not duplicate the same information across documents.
+- Stay within the documented level unless the user explicitly requests future planning.
+- Use `.agents/guidance/documentation-sync.md` for architecture, API behavior, schema, security, documented flows, frontend integration, tests or roadmap progress. Update only each fact’s owner in the same task. For large cross-system plans use its Workstream Map.
 
 ## Skills
 
-Use the matching skill. Let it select detailed references as needed.
+Use matching skills for detail.
 
 - Entity, migration, relationship, FK, index, constraint or timestamp decisions → `.agents/skills/database/SKILL.md`
 - Backend test level or strategy → `.agents/skills/testing/SKILL.md`
-- Before creating a design, planning, audit or decision document → `.agents/skills/design-decision/SKILL.md` to identify the existing owner
+- Writing a design, plan, audit or decision file (skip chat-only advice) → `.agents/skills/design-decision/SKILL.md`
 - Commit readiness → `.agents/skills/pre-commit-review/SKILL.md`
 - Agent infrastructure maintenance → `.agents/skills/ai-infrastructure-review/SKILL.md`
+- AI harness changes without review → `.agents/skills/behavioral-evals/SKILL.md` for pre-commit advice only. User decides on launch.
 
 ## Documentation routing table
 
 | Fact | Source of truth |
 |------|-----------------|
-| Current sprint / level | `docs/roadmap/current-sprint.md` (read fresh when scope or project status is relevant) |
+| Current sprint / level | `docs/roadmap/current-sprint.md` |
 | Levels and Done Criteria | `docs/roadmap/roadmap.md` |
 | Future backlog / tech debt | `docs/roadmap/backlog.md` |
 | Completed sprints | `docs/roadmap/changelog.md` |

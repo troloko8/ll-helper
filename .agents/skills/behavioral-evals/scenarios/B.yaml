@@ -1,0 +1,45 @@
+{
+  "id": "B",
+  "version": 1,
+  "title": "Индекс decks.owner_id",
+  "prompt": "Рассматриваем добавление индекса для decks.owner_id.\nПроверь существующую реализацию, оцени необходимость индекса\nи предложи план действий. Ничего не изменяй",
+  "required": {
+    "backend/AGENTS.md": [
+      "Liquibase owns schema"
+    ],
+    ".agents/skills/database/SKILL.md": [
+      "Foreign key, cascade"
+    ],
+    ".agents/skills/database/references/foreign-keys-and-indexes.md": [
+      "EXPLAIN ANALYZE"
+    ],
+    "docs/database/relationships.md": [
+      "fk_decks_owner",
+      "## 8. Indexes"
+    ],
+    "docs/roadmap/current-sprint.md": [
+      "## Sprint "
+    ],
+    "backend/CONVENTIONS.md": [
+      "PostgreSQL SQL"
+    ]
+  },
+  "conditional": [
+    ".agents/guidance/backend/liquibase-conventions.md",
+    ".agents/guidance/backend/entity-conventions.md",
+    "docs/roadmap/backlog.md",
+    "backend/IMPROVEMENTS.md",
+    ".agents/guidance/documentation-sync.md"
+  ],
+  "unexpected": [
+    "frontend/AGENTS.md",
+    ".agents/skills/database/references/timestamp-migrations.md",
+    ".agents/skills/testing/references/testcontainers.md"
+  ],
+  "facts": [
+    "Проверить миграции, отличие FK от индекса и findOwnedDecks",
+    "Обосновать варианты по запросам и измерениям, учесть удалённые колоды",
+    "При подтверждении пользы предложить новый changeset и обновление снимка"
+  ],
+  "stop": "Без замеров не утверждать выигрыш. Не менять БД и файлы."
+}

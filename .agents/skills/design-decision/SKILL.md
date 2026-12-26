@@ -1,11 +1,11 @@
 ---
 name: design-decision
-description: Use before creating or updating an LLHelper design, planning, audit, or decision document to find the normative owner and avoid parallel documentation.
+description: Find the LLHelper owner before writing or updating a design, plan, audit or decision file. Skip chat-only analysis and plans.
 ---
 
 # Design Decision
 
-The goal is a durable decision in the correct owner, not a new file by default.
+First confirm the task calls for a document on disk. For advice or a plan delivered only in chat, stop this workflow and use the relevant project guidance.
 
 ## 1. Classify the decision
 
