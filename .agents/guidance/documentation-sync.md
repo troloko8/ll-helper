@@ -31,7 +31,17 @@ Never claim a category is fully resolved while work remains deferred. State exac
 
 ## Planning and audit document lifecycle
 
-Before creating a planning, audit, design, or decision document, use `.agents/skills/design-decision/SKILL.md`. Find the existing normative owner first and update it. Create a separate document only when no owner exists and the skill's new-document gate passes. Temporary documents must state their retirement or conversion trigger when created.
+Before writing or updating a planning, audit, design or decision file, use `.agents/skills/design-decision/SKILL.md`. Find the existing normative owner first and update it. Create a separate document only when no owner exists and the skill's new-document gate passes. Temporary documents must state their retirement or conversion trigger when created.
+
+### Workstream Map
+
+For a large cross-system change keep this in the task's execution plan. A chat plan suffices. Record shared decisions and dependencies before splitting work. Name one integration owner to reconcile contracts and check the result end to end.
+
+| Workstream | Systems and normative owners | Dependencies and guardrails | Context needed | Handoff to integration owner | Checks and completion evidence |
+|---|---|---|---|---|---|
+| One row per stream | Files, contracts, source of truth | Shared decisions, order, invariants | Relevant sections only | Output and open issues | Commands, results or blockers |
+
+Update the map at handoff. Retire it at task acceptance after moving lasting facts into their owners. Use the ordinary task plan for small changes.
 
 ## Roadmap checkbox convention
 

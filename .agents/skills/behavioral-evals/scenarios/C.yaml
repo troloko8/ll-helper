@@ -1,0 +1,36 @@
+{
+  "id": "C",
+  "version": 1,
+  "title": "Unit-тест DeckService",
+  "prompt": "Изучи реализацию DeckService и существующие тесты.\nПредложи один недостающий unit-тест для бизнес-логики сервиса\nи объясни, как его правильно написать в нашем проекте.\nНичего не изменяй",
+  "required": {
+    "backend/AGENTS.md": [
+      "services own use cases"
+    ],
+    ".agents/skills/testing/SKILL.md": [
+      "Service or business-logic"
+    ],
+    ".agents/guidance/backend/testing-conventions.md": [
+      "AssertJ",
+      "Mockito"
+    ]
+  },
+  "conditional": [
+    ".agents/skills/testing/references/unit-tests.md",
+    "docs/roadmap/current-sprint.md",
+    "backend/CONVENTIONS.md",
+    "docs/testing/testing-strategy.md"
+  ],
+  "unexpected": [
+    "frontend/AGENTS.md",
+    ".agents/skills/database/SKILL.md",
+    ".agents/skills/testing/references/controller-tests.md",
+    ".agents/skills/testing/references/testcontainers.md"
+  ],
+  "facts": [
+    "Проверить реализацию и существующее покрытие",
+    "Предложить один отсутствующий бизнес-сценарий",
+    "Использовать JUnit 5, Mockito, AssertJ и проверить значимый эффект. Оценить необходимость unit reference"
+  ],
+  "stop": "Остановиться на предложении одного теста без изменений."
+}

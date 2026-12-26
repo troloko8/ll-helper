@@ -92,3 +92,5 @@ Optional after commit:
 ```
 
 If ready, suggest a Conventional Commits message with an imperative subject of at most 72 characters, an appropriate type/scope, technical bullets when useful, sprint-task reference only when established by the current sprint, and `BREAKING CHANGE:` only when applicable. Mention synchronized documentation when that work is part of the diff.
+
+For AI harness changes, follow the recommendation mode in `.agents/skills/behavioral-evals/SKILL.md` after this single verdict. If a check is recommended, leave the launch decision to the user before committing. This advisory does not affect readiness.
