@@ -7,6 +7,9 @@ from statistics import median
 from urllib.parse import quote
 
 
+SUITE = "behavioral-evals"
+
+
 def _cell(value):
     if value is None:
         return "unknown"
@@ -196,9 +199,11 @@ def index(series):
     return "\n".join(lines)
 
 
-def limitations(left_meta, right_meta):
+def limitations(left_meta, right_meta, *, suite=SUITE):
     """A changed Git SHA or content fingerprint is expected in a before/after test."""
     issues = []
+    if any(m.get("suite", SUITE) != suite for m in (left_meta, right_meta)):
+        raise ValueError("Incompatible evaluation suite")
     for key, title in (("model", "Модель"), ("reasoning", "Reasoning"), ("cli", "CLI"),
                        ("environment", "Среда"), ("versions", "Сценарии и версии"),
                        ("rubric", "Методика"), ("repeat", "Число повторов")):

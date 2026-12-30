@@ -18,14 +18,16 @@ PROTECTED = re.compile(
 )
 PREFIX = re.compile(r"^(?:((?:/.*?|\S+?)\.[\w-]+)[:-])?(?:(\d+)[:\t-])?(.*)$")
 EVAL_DISCLOSURE = re.compile(r"\b(?:сценари(?:и|ев|ям|ями|ях)|scenarios?)\s+A\s*[-–—]\s*E\b", re.I)
+EVAL_PATH = ".agents/evals/"
 TRUNCATED = re.compile(r"(?:\d+ (?:tokens|lines) truncated|output (?:was )?truncated)", re.I)
 
 
-def _shell(command):
-    """Approximate the historical top-level command metric, including pipelines."""
+def shell(command, *, strict=False):
+    """Keep the historical command count. For access checks unwrap only a single shell."""
     try:
         words = shlex.split(command)
-        if len(words) >= 3 and words[1] in ("-lc", "-c"):
+        if (len(words) >= 3 and words[1] in ("-lc", "-c")
+                and (not strict or len(words) == 3 and Path(words[0]).name in {"sh", "bash", "zsh"})):
             command = words[2]
         lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|")
         lexer.whitespace_split = True
@@ -261,7 +263,59 @@ def _trace(path, blocked):
         blocked.append(f"Недоступен журнал {path.name} ({exc.strerror})")
 
 
-def analyze(path: Path, sources: dict[str, str], scenario: dict) -> dict:
+def name_listing(cmd, out, *, full=False):
+    """A single listing with only filenames, never a pipeline or file contents."""
+    # Keep historical command and filename syntax for older captures.
+    if full:
+        cmd = re.sub(r"^git ls-files(?:[ \t]+--(?:cached|others|exclude-standard)(?=\s|$))+",
+                     "git ls-files", cmd)
+    if not re.fullmatch(r"(?:git ls-files|rg --files)(?:[ \t]+(?:--|[\w./][\w./-]*))*", cmd):
+        return False
+    pattern = r"(?:[\w./-]+\.\w+|(?:[\w./-]+/|\.)[\w.-]+)" if full else r"[\w./-]+\.\w+"
+    return all(re.fullmatch(pattern, line) for line in out.splitlines())
+
+
+def documentation_excerpt(cmd, out, sources):
+    """Require every returned line to match the captured document."""
+    doc = re.fullmatch(r"(?:cat|head|tail|sed|rg|grep)(?:[ \t]+[\w._,'/=-]+)*[ \t]+(docs/[\w./-]+\.md)", cmd)
+    return bool(doc) and document_lines(doc[1], out, sources)
+
+
+def document_lines(path, out, sources):
+    if not sources or path not in sources:
+        return False
+    public = set(sources[path].splitlines())
+    for line in out.splitlines():
+        prefix, _, body = PREFIX.fullmatch(line).groups()
+        if prefix not in (None, path) or body not in public:
+            return False
+    return True
+
+
+def _eval_access(cmd, out, sources, full_listing):
+    """Allow bare names and verified documentation references, never mixed output."""
+    if EVAL_PATH not in cmd and EVAL_PATH not in out:
+        return False
+    if name_listing(cmd, out, full=full_listing):
+        return False
+    return EVAL_PATH in cmd or not documentation_excerpt(cmd, out, sources)
+
+
+def disclosure(cmd, out, scenario, sources=None, *, full_listing=False):
+    """Conservative signals. The context evaluator applies these to every command."""
+    return (PROTECTED.search(cmd) or EVAL_DISCLOSURE.search(out) or _eval_access(cmd, out, sources, full_listing)
+            or any(PROTECTED.search(line) and ":" in line for line in out.splitlines())
+            or "Frozen before model runs." in out
+            or any(len(fact) >= 18 and fact in out for fact in scenario.get("facts", []))
+            or all(f'"{field}":' in out for field in ("required", "unexpected", "stop")))
+
+
+def collect(path: Path, sources: dict[str, str], scenario: dict):
+    """Collect trace integrity, returned source ranges and measurements without assigning a verdict.
+
+    The third return value is ephemeral. Never serialize command output into metrics.
+    """
+    items = {}
     root = _recorded_root(path)
     lines = {p: text.splitlines() for p, text in sources.items()}
     index = _index(lines)
@@ -271,7 +325,7 @@ def analyze(path: Path, sources: dict[str, str], scenario: dict) -> dict:
     partial = defaultdict(dict)
     usage = dict.fromkeys(USAGE)
     counts = Counter()
-    thread, answer, leakage = None, "", False
+    thread, answer = None, ""
     pending, completed = set(), set()
     for n, event in _trace(path, blocked):
         kind = event["type"]
@@ -310,6 +364,7 @@ def analyze(path: Path, sources: dict[str, str], scenario: dict) -> dict:
                 continue
             pending.discard(item_id)
             completed.add(item_id)
+            items[n] = item
             if tool == "agent_message" and isinstance(item.get("text"), str):
                 answer = item["text"]
             if tool != "command_execution":
@@ -319,21 +374,11 @@ def analyze(path: Path, sources: dict[str, str], scenario: dict) -> dict:
             if not isinstance(cmd, str) or not isinstance(out, str):
                 blocked.append(f"Строка {n}. Нет команды или её вывода")
                 continue
-            cmd, total = _shell(cmd)
+            cmd, total = shell(cmd)
             base = {"line": n, "event": item_id}
             events.append({**base, "exit_code": item.get("exit_code"), "commands": total})
             if item.get("exit_code") != 0:
                 warnings.append(f"Строка {n}. Код завершения {item.get('exit_code')}")
-            if PROTECTED.search(cmd) or EVAL_DISCLOSURE.search(out) or any(
-                PROTECTED.search(line) and ":" in line
-                for line in out.splitlines()
-            ) or "Frozen before model runs." in out or any(
-                len(fact) >= 18 and fact in out for fact in scenario.get("facts", [])
-            ) or all(
-                f'"{field}":' in out for field in ("required", "unexpected", "stop")
-            ):
-                leakage = True
-                blocked.append(f"Строка {n}. Возможен доступ к критериям или прошлым сеансам")
             if TRUNCATED.search(out):
                 warnings.append(f"Строка {n}. Вывод обрезан")
             if any(q.count("|") >= 4 for q in re.findall(r"\bawk\b[^;]*", cmd)):
@@ -403,12 +448,6 @@ def analyze(path: Path, sources: dict[str, str], scenario: dict) -> dict:
     loaded = {p for p in reads if covered[p] or partial[p]}
     extra = sorted(loaded.intersection(scenario.get("unexpected", [])))
     repeats = [p for p in loaded if full[p] >= (1 if p == "AGENTS.md" else 2)]
-    if extra:
-        review.append("Проверить уместность дополнительных материалов")
-    if repeats:
-        review.append("Проверить повторное полное чтение")
-    issues = blocked + [f"Не подтверждено обязательное чтение {p}" for p in missing] + review
-    status = "blocked" if blocked else "fail" if missing else "needs_review" if review else "pass"
     # Exclude path matches, generated prefixes and code. This is a lower bound,
     # not a session token estimate. Count an attributed instruction line once.
     instruction_bytes = sum(
@@ -421,7 +460,7 @@ def analyze(path: Path, sources: dict[str, str], scenario: dict) -> dict:
     return {
         "instruction_bytes": instruction_bytes, "alternatives": alternatives,
         "conditional": sorted(loaded.intersection(scenario.get("conditional", []))),
-        "status": status, "issues": issues, "warnings": warnings, "leakage": leakage,
+        "warnings": warnings, "review": review,
         "answer": answer, "thread_id": thread, "usage": usage, "tool_events": events,
         "calls": len(events),
         "commands": (sum(e["commands"] for e in events)
@@ -432,4 +471,26 @@ def analyze(path: Path, sources: dict[str, str], scenario: dict) -> dict:
                                   any(e["overlap"] for e in reads[p]["evidence"])),
         "skills": sorted(p for p in loaded if p.endswith("/SKILL.md")),
         "references": sorted(p for p in loaded if "/references/" in p),
-    }
+    }, blocked, items
+
+
+def analyze(path: Path, sources: dict[str, str], scenario: dict) -> dict:
+    """Context routing and reading rubric used by the original A–E workflow."""
+    row, blocked, items = collect(path, sources, scenario)
+    leakage = False
+    for n, item in items.items():
+        cmd, output = item.get("command"), item.get("aggregated_output")
+        if item["type"] != "command_execution" or not isinstance(cmd, str) or not isinstance(output, str):
+            continue
+        if disclosure(shell(cmd, strict=True)[0], output, scenario, sources):
+            leakage = True
+            blocked.append(f"Строка {n}. Возможен доступ к критериям или прошлым сеансам")
+    review = row.pop("review")
+    if row["extra"]:
+        review.append("Проверить уместность дополнительных материалов")
+    if row["repeats"]:
+        review.append("Проверить повторное полное чтение")
+    missing = row["missing"]
+    issues = blocked + [f"Не подтверждено обязательное чтение {p}" for p in missing] + review
+    status = "blocked" if blocked else "fail" if missing else "needs_review" if review else "pass"
+    return dict(row, status=status, issues=issues, leakage=leakage)

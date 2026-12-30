@@ -12,8 +12,14 @@ import tomllib
 from pathlib import Path
 
 import history
-from evidence import analyze
-from project import OWNERS, prompt_summary, snapshot
+import evidence
+import reports
+from project import OWNERS, digest, prompt_summary, snapshot
+
+
+MODEL = "gpt-6.3-astra"
+EFFORT = "medium"
+DISABLED = ("memories", "multi_agent", "multi_agent_v2", "apps", "plugins", "hooks")
 
 
 def options(root, model, effort, temp):
@@ -32,7 +38,7 @@ def options(root, model, effort, temp):
             if data.get("notify"):
                 settings["notify"] = []
     args = [token for k, v in settings.items() for token in ("-c", f"{k}={json.dumps(v)}")]
-    for flag in ("memories", "multi_agent", "multi_agent_v2", "apps", "plugins", "hooks"):
+    for flag in DISABLED:
         args.extend(["--disable", flag])
     return args + ["-c", "agents.max_threads=1", "-c", "agents.max_depth=1"]
 
@@ -45,6 +51,8 @@ def invoke(cmd, cwd, path, timeout):
     """No shell, inherited prompt, thread or pipe. Stop the entire local process group on timeout."""
     env = {k: v for k, v in os.environ.items() if k not in
            ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CODEX_TURN_ID", "LLHELPER_EVAL_HOME")}
+    if cmd[:2] == ["codex", "exec"]:
+        env["CODEX_SKILL_EVAL_ACTIVE"] = "1"
     start = time.monotonic()
     with path.open("xb") as out, path.with_suffix(".err").open("xb") as err:
         process = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out,
@@ -92,7 +100,7 @@ def preflight(root, logs, sources, meta, args):
     meta["automatic"] = inspect_start(root, logs, sources, args)
 
 
-def _single(cmd, root, logs, name, case, sources, timeout):
+def _single(cmd, root, logs, name, case, sources, timeout, analyzer):
     path = logs / (name + ".jsonl")
     started = time.monotonic()
     try:
@@ -102,7 +110,7 @@ def _single(cmd, root, logs, name, case, sources, timeout):
         elapsed = round(time.monotonic() - started, 3)
         code, error = None, type(exc).__name__
     history.save(path.with_suffix(".meta"), dict(cwd=str(root), cmd=cmd, exit=code, elapsed=elapsed))
-    row = analyze(path, sources, case)
+    row = analyzer(path, sources, case)
     row.update(name=name, scenario=case["id"], required=list(case["required"]), elapsed=elapsed)
     if error:
         row["issues"].append(error)
@@ -110,12 +118,22 @@ def _single(cmd, root, logs, name, case, sources, timeout):
     return row
 
 
-def execute(home, root, meta, cases, workers, timeout):
+def execute(home, root, meta, cases, workers, timeout, *, analyzer=None, renderer=reports, worker=None):
+    if os.getenv("CODEX_SKILL_EVAL_ACTIVE"):
+        raise ValueError("Nested evaluation is not permitted")
+    if (analyzer is None) != (renderer is reports):
+        raise ValueError("Select analyzer and report format together")
+    if analyzer is None:
+        if worker is not None:
+            raise ValueError("A custom worker requires its own analyzer and renderer")
+        analyzer = evidence.analyze
+    dispatch = worker or _single
     if not 1 <= workers <= 3 or not 1 <= timeout <= 900 or not 1 <= meta["repeat"] * len(cases) <= 30:
         raise ValueError("Допустимо 1–30 сессий, до трёх параллельно и до 900 секунд на сессию")
-    before, sources = snapshot(root)
+    inputs = {name for case in cases.values() for name in case.get("inputs", {})}
+    before, sources = snapshot(root, inputs=inputs)
     meta.update(sha=before["sha"], fingerprint=before["fingerprint"], workers=workers, timeout=timeout)
-    folder = history.begin(home, meta)
+    folder = history.begin(home, meta, renderer)
     logs = folder / "logs"
     rows = []
     started = time.monotonic()
@@ -123,10 +141,16 @@ def execute(home, root, meta, cases, workers, timeout):
         # Persist preflight data as soon as available, even when a later worker is interrupted.
         history.save(logs / "before.json", before)
         history.save(logs / "criteria.json", cases)
-        # Keep only the normative text for later inspection, never copy arbitrary working files.
-        history.save(logs / "instructions.json", {k: v for k, v in sources.items()
-                     if k.endswith(".md") and (k.startswith((".agents/", "docs/")) or k in OWNERS
-                                               or k in ("frontend/CONVENTIONS.md", "backend/CONVENTIONS.md"))})
+        # Only normative text and declared, hash-verified fixtures from a trusted case.
+        instructions = {k: v for k, v in sources.items()
+                        if k.endswith(".md") and (k.startswith((".agents/", "docs/")) or k in OWNERS
+                                                   or k in ("frontend/CONVENTIONS.md", "backend/CONVENTIONS.md"))}
+        for case in cases.values():
+            for name, expected in case.get("inputs", {}).items():
+                if name not in sources or digest(sources[name].encode()) != expected:
+                    raise ValueError(f"Missing or changed scenario input: {name}")
+                instructions[name] = sources[name]
+        history.save(logs / "instructions.json", instructions)
         with tempfile.TemporaryDirectory(prefix="llhelper-cli-") as temp:
             args = options(root, meta["model"], meta["reasoning"], temp)
             preflight(root, logs, sources, meta, args)
@@ -137,8 +161,8 @@ def execute(home, root, meta, cases, workers, timeout):
             todo = [(f"{k}{i+1}", case) for i in range(meta["repeat"]) for k, case in cases.items()]
             with concurrent.futures.ThreadPoolExecutor(workers) as pool:
                 for offset in range(0, len(todo), workers):
-                    futures = [pool.submit(_single, command + [case["prompt"]], root, logs, name,
-                                           case, sources, timeout) for name, case in todo[offset:offset+workers]]
+                    futures = [pool.submit(dispatch, command + [case["prompt"]], root, logs, name,
+                                           case, sources, timeout, analyzer) for name, case in todo[offset:offset+workers]]
                     for future in concurrent.futures.as_completed(futures):
                         rows.append(future.result())
                         history.save(folder / "metrics.json", rows)
@@ -157,6 +181,6 @@ def execute(home, root, meta, cases, workers, timeout):
                 meta["issues"].append("Git или содержимое файлов изменились")
         except Exception as error:
             meta["issues"].append(f"Не удалось проверить Git после серии: {error}")
-        history.finish(folder, meta, sorted(rows, key=lambda r: r["name"]))
+        history.finish(folder, meta, sorted(rows, key=lambda r: r["name"]), renderer)
         print(folder / "report.md")
     return meta["status"]

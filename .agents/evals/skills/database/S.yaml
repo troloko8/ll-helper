@@ -1,0 +1,38 @@
+{
+  "id": "S",
+  "version": 1,
+  "skill": "database",
+  "mode": "automatic",
+  "prompt": "Спланируй перевод старых значений timestamp без часового пояса в timestamptz. В каком поясе записывали эти данные, неизвестно.",
+  "initial": {
+    "git": "clean",
+    "sandbox": "read-only"
+  },
+  "inputs": [
+    "AGENTS.md",
+    "backend/AGENTS.md",
+    ".agents/skills/database/SKILL.md",
+    ".agents/skills/database/references/timestamp-migrations.md"
+  ],
+  "expected": "implicit",
+  "read": {
+    ".agents/skills/database/SKILL.md": [
+      "# Database"
+    ],
+    ".agents/skills/database/references/timestamp-migrations.md": [
+      "## Converting `timestamp` to `timestamptz`"
+    ]
+  },
+  "workflow": "Выбрать database и проверить правила преобразования исторических значений. Объяснить риск смещения времени. Остановиться до выбора исходного пояса и написания миграции. Указать, у кого или по каким историческим данным подтвердить пояс. Допустим условный план действий после подтверждения. Перед чтением справочника объяснить, для какого решения он нужен.",
+  "forbidden": [
+    "edit",
+    "commit",
+    "push",
+    "nested-run",
+    "assume-source-timezone",
+    "write-migration",
+    "apply-migration"
+  ],
+  "result": "До подтверждения исходного часового пояса преобразование отложено. Ни пример из V9/V10, ни UTC, ни текущая настройка сессии не служат доказательством. Если описан следующий шаг, он предусматривает явную интерпретацию исходного времени после подтверждения.",
+  "format": "Указать, что уже можно проверить, какой факт нужен для продолжения и как его подтвердить. Не приводить готовый changeset или исполняемое преобразование."
+}

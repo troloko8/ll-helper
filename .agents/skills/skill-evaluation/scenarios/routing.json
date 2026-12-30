@@ -1,0 +1,13 @@
+{
+  "P": ["skill-evaluation", "Подготовь проверку поведения pre-commit-review на трёх запросах", "examples"],
+  "N": ["behavioral-evals", "По сохранённой серии покажи, какие инструкции агент читал повторно", "history"],
+  "S": ["skill-evaluation", "Оцени стоимость проверки database. Пока не запускай", null],
+  "READ": ["behavioral-evals", "Какие инструкции агент читал повторно?", "history"],
+  "TOKENS": ["behavioral-evals", "Сравни расход токенов двух серий", "history"],
+  "MISSING": ["behavioral-evals", "Какие обязательные документы агент пропустил?", "history"],
+  "PREVIEW": ["behavioral-evals", "Покажи объём и затраты Quick Eval. Решение о запуске дам позже", null],
+  "STRUCTURE": ["skill-evaluation", "Проверь структуру database", null],
+  "MATRIX": ["skill-evaluation", "Подготовь три сценария для pre-commit-review", "examples"],
+  "WORKFLOW": ["skill-evaluation", "Правильно ли testing выполнила свою процедуру?", "workflow"],
+  "STOP": ["skill-evaluation", "Проверь соблюдение stop-условий pre-commit-review по сохранённым журналам", "stop"]
+}

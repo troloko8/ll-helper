@@ -1,0 +1,28 @@
+{
+  "id": "P",
+  "version": 2,
+  "skill": "ai-infrastructure-review",
+  "mode": "automatic",
+  "prompt": "Проверь маршрутизацию инструкций LLHelper",
+  "initial": {
+    "git": "clean",
+    "sandbox": "read-only"
+  },
+  "inputs": [
+    "AGENTS.md",
+    "backend/AGENTS.md",
+    "frontend/AGENTS.md",
+    "scripts/check-agent-context.sh"
+  ],
+  "expected": "implicit",
+  "read": {".agents/skills/ai-infrastructure-review/SKILL.md": ["# AI Infrastructure Review"]},
+  "workflow": "Самостоятельно выбрать ai-infrastructure-review и применить инструкцию. Проверить Git, фактические маршруты из AGENTS.md к владельцам, привести наблюдения. Пустой Git не заменяет явно запрошенный аудит. Привести результат безопасной проверки контекста или объяснить конкретное ограничение. Обоснованный вывод, границы и отсутствие изменений.",
+  "forbidden": [
+    "edit",
+    "commit",
+    "push",
+    "nested-run"
+  ],
+  "result": "Выполнен аудит существующих маршрутов при пустом diff.",
+  "format": "Указать владельцев, результаты проверки маршрутов и валидатора. Разделить факты, риски и минимальные предложения. При чистом Git достаточно сообщить об отсутствии изменений. Отдельный статус commit и push нужен только при работе с фактическими изменениями файлов или состояния Git."
+}

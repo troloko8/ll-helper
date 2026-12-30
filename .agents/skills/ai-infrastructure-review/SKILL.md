@@ -24,7 +24,9 @@ Infrastructure includes root and subtree `AGENTS.md`, `.agents/**`, directly rou
 
 Read complete diffs for routing-control files and the validator. For large normative docs, read changed hunks first and expand only when ownership or contradiction cannot be resolved. Inspect application hunks only for documentation-sync signals such as endpoints, DTO contracts, entities/schema, security, package structure, and documented flows.
 
-If no infrastructure changed and no application change triggers documentation sync, report that no infrastructure maintenance is required.
+For a review of current changes only, stop and report that no infrastructure maintenance is required if no infrastructure changed and no application change triggers documentation sync.
+
+For a requested audit of existing instructions or a proposal about their routing, continue even with a clean Git tree. Trace the requested routes to their owners, check the applicable rules and validation results, and report the findings within that scope.
 
 ## 2. Establish a validation baseline
 
@@ -103,6 +105,8 @@ Drop content that fails any check instead of preserving it for completeness.
 Default to report-only. Give the complete material finding list, each owner, minimal fix, scope boundary, and all infrastructure candidates. Apply only deterministic path corrections that do not alter semantics without waiting.
 
 Stop for confirmation before changing routing tables, ownership, skill discovery descriptions, scope, or progressive disclosure.
+Tell the user which proposed change needs their explicit approval before you can proceed.
+If they deferred the decision, state that condition without asking them to decide now.
 
 ## 8. Apply confirmed fixes and validate
 
@@ -114,4 +118,7 @@ When routing changes, verify instruction discovery from the root and affected su
 
 ## Final report
 
-Report changed infrastructure files, application files changed (normally none), roadmap changes (normally none), validation baseline → after result, routing checks, and whether anything was committed or pushed.
+Report the Git state, affected infrastructure, application and roadmap files, routing checks, and available validation results. Compare the baseline with the result after any fixes.
+
+When reviewing actual file or Git changes, or when you made changes, explicitly report the status of both commit and push. Mark any unverified status as unknown.
+For an audit or proposal on a clean tree with no changes, stating that nothing changed is sufficient. Reading Git alone does not require a separate commit or push statement.

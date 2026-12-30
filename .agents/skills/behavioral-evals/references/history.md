@@ -2,6 +2,17 @@
 
 The default storage directory is `~/Library/Application Support/LLHelper/behavioral-evals/`. Set `LLHELPER_EVAL_HOME` or pass `--home PATH` before the mode for a different location outside every LLHelper worktree. Check access before running. Treat logs as private. Do not commit them, include them in prompts or remove older runs automatically.
 
+Keep A–E in a dedicated context history. Each new index and run identifies its
+method. Original A–E stores remain readable. A different method or mixed store
+is rejected before writing. Preserve old standalone pilot folders in place.
+
+The snapshot includes file identities for private scenario sets and their
+fixtures, including untracked changes. A–E excludes these directories from
+the instruction text and replay sources. Changing a scenario still changes
+the snapshot. Only a selection probe that explicitly declares a public YAML
+example with its expected hash can use it from the skill evaluator's examples.
+Other project sources still require captured text or a verified Git revision.
+
 Choose a new or empty directory, or an existing LLHelper history. Keep import sources separate from a new destination. The generated `index.md` includes an integrity marker. Older histories are recognized by reproducing the complete index from their runs before the first write. A different or edited index stops the operation. Preserve that directory and select a new location or restore the verified index from a backup. Previews do not create or upgrade storage.
 
 - `history` lists local series IDs and the current baseline. Open the printed index for links.

@@ -24,20 +24,20 @@ def save(file, data):
     temp.replace(file)
 
 
-def directory(root, target):
+def directory(root, target, *, renderer=reports):
     home = Path(target).expanduser().resolve()
     worktrees = git(root, "worktree", "list", "--porcelain", "-z").decode().split("\0")
     if any(home.is_relative_to(Path(x[9:]).resolve()) for x in worktrees if x.startswith("worktree ")):
         raise ValueError("Храните историю вне всех рабочих деревьев LLHelper")
-    _check_store(home)
+    _check_store(home, renderer=renderer)
     return home
 
 
-def _marked(page):
-    return page + f"\n<!-- LLHelper behavioral-evals {digest(page.encode())} -->\n"
+def _marked(page, renderer=reports):
+    return page + f"\n<!-- LLHelper {renderer.SUITE} {digest(page.encode())} -->\n"
 
 
-def _check_store(home, *, prepare=False):
+def _check_store(home, *, prepare=False, renderer=reports):
     """Allow an empty destination or a verified index. Previews never claim a directory."""
     index = home / "index.md"
     folders = {"runs", "comparisons", "rescores", "archive"}
@@ -50,17 +50,22 @@ def _check_store(home, *, prepare=False):
         if prepare:
             home.mkdir(mode=0o700, parents=True, exist_ok=True)
             with index.open("x", encoding="utf-8") as out:
-                out.write(_marked(_page(home)))
+                out.write(_marked(_page(home, renderer), renderer))
         return
 
     if index.is_file():
+        # Old pilot stores used a behavioral marker too. Never claim those on a write.
+        for _, meta in _metadata(home):
+            legacy = meta.get("versions") and set(meta["versions"]) <= set("ABCDE")
+            if meta.get("suite", reports.SUITE if legacy else None) != renderer.SUITE:
+                raise ValueError("Несовместимая история. Используйте отдельный каталог.")
         raw = index.read_bytes()
-        body, marker, _ = raw.rpartition(b"\n<!-- LLHelper behavioral-evals ")
-        if marker and raw == _marked(body.decode("utf-8")).encode():
+        body, marker, _ = raw.rpartition(f"\n<!-- LLHelper {renderer.SUITE} ".encode())
+        if marker and raw == _marked(body.decode("utf-8"), renderer).encode():
             return
         # Pre-marker histories must match a fresh render byte for byte, including run IDs.
         allowed = folders | {"index.md", "baseline.json", ".DS_Store"}
-        if (not marker and all(p.name in allowed for p in home.iterdir())
+        if (renderer is reports and not marker and all(p.name in allowed for p in home.iterdir())
                 and any((home / "runs").glob("*/metadata.json")) and raw == _page(home).encode()):
             if prepare:
                 save(index, _marked(raw.decode("utf-8")))
@@ -68,13 +73,13 @@ def _check_store(home, *, prepare=False):
     raise ValueError(f"Каталог занят или index.md изменён. Выберите пустой каталог для истории — {home}")
 
 
-def prepare(home):
-    _check_store(home, prepare=True)
+def prepare(home, renderer=reports):
+    _check_store(home, prepare=True, renderer=renderer)
 
 
-def allocate(home, kind, date):
+def allocate(home, kind, date, renderer=reports):
     stamp = datetime.strptime(date, "%Y-%m-%dT%H:%M:%SZ").strftime("%Y%m%dT%H%M%SZ")
-    prepare(home)
+    prepare(home, renderer)
     base = home / kind
     base.mkdir(mode=0o700, parents=True, exist_ok=True)
     path = base / (stamp + "_" + uuid.uuid4().hex[:12])
@@ -82,14 +87,19 @@ def allocate(home, kind, date):
     return path
 
 
-def series(home):
-    result = []
+def _metadata(home):
     for path in sorted((home / "runs").glob("*/metadata.json")):
         if path.parent.is_symlink() or path.is_symlink():
             raise ValueError("Небезопасный путь к серии")
         meta = read(path)
         if meta["id"] != path.parent.name:
             raise ValueError("Идентификатор не соответствует каталогу")
+        yield path, meta
+
+
+def series(home):
+    result = []
+    for path, meta in _metadata(home):
         metrics = path.with_name("metrics.json")
         rows = read(metrics) if metrics.exists() else []
         for row in rows:
@@ -116,8 +126,10 @@ def reference(home):
     return read(file)["id"] if file.is_file() else None
 
 
-def _page(home):
+def _page(home, renderer=reports):
     data = series(home)
+    if renderer is not reports:
+        return renderer.index(data)
     links = [f"- [{f.parent.name}]({f.relative_to(home).as_posix()})"
              for f in sorted((home / "comparisons").glob("*/report.md"), reverse=True)]
     page = reports.index(data) + "\n\nBaseline — " + (reference(home) or "не выбран") + "\n"
@@ -131,18 +143,19 @@ def _page(home):
     return page
 
 
-def refresh(home):
-    prepare(home)
-    save(home / "index.md", _marked(_page(home)))
+def refresh(home, renderer=reports):
+    prepare(home, renderer)
+    save(home / "index.md", _marked(_page(home, renderer), renderer))
 
 
-def begin(home, meta):
-    folder = allocate(home, "runs", meta["date"])
+def begin(home, meta, renderer=reports):
+    folder = allocate(home, "runs", meta["date"], renderer)
+    meta["suite"] = renderer.SUITE
     (folder / "logs").mkdir()
     meta.update(id=folder.name, status="blocked", issues=["Серия ещё не завершена"])
     save(folder / "metadata.json", meta)
-    save(folder / "report.md", reports.report(meta, []))
-    refresh(home)
+    save(folder / "report.md", renderer.report(meta, []))
+    refresh(home, renderer)
     meta["issues"] = []
     return folder
 
@@ -167,12 +180,14 @@ def summarize(meta, rows):
         meta["status"] = "pass"
 
 
-def finish(folder, meta, rows):
+def finish(folder, meta, rows, renderer=reports):
     summarize(meta, rows)
+    if meta["status"] == "blocked" and renderer is not reports:
+        renderer.invalidate(meta, rows)
     save(folder / "metrics.json", rows)
-    save(folder / "report.md", reports.report(meta, rows))
+    save(folder / "report.md", renderer.report(meta, rows))
     save(folder / "metadata.json", meta)
-    refresh(folder.parents[1])
+    refresh(folder.parents[1], renderer)
 
 
 def annotate(home, entry, name, review):

@@ -75,6 +75,58 @@ class Workflow(unittest.TestCase):
         self.assertNotEqual(initial, get(b"1"))
         self.assertNotEqual(get(b"1"), get(b"2"))
 
+    def test_untracked_scenarios_affect_identity_but_do_not_prevent_rescore(self):
+        root = self.home / "checkout"
+        self.home = self.home / "history"
+        files = {"AGENTS.md": "working instructions",
+                 ".agents/evals/skills/sample/P.yaml": "private criteria",
+                 ".agents/evals/skills/sample/fixtures/sample.md": "private fixture",
+                 ".agents/skills/skill-evaluation/scenarios/N.yaml": "example",
+                 ".agents/skills/behavioral-evals/scenarios/A.yaml": "context criteria"}
+        for path, text in files.items():
+            file = root / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text)
+
+        def git(_, command, *args):
+            if command == "ls-files":
+                return b"index" if "--stage" in args else "\0".join(files).encode()
+            return {"rev-parse": b"a"*40, "status": b"?? new cases"}[command]
+
+        def fake(cmd, cwd, path, timeout):
+            self.trace(path, "offline")
+            return 0, 1.0
+
+        with patch("project.git", side_effect=git), patch("project._revision", return_value=[]), \
+                patch("sessions.preflight"), patch("sessions.options", return_value=[]), \
+                patch("sessions.invoke", side_effect=fake), contextlib.redirect_stdout(io.StringIO()):
+            sessions.execute(self.home, root, self.meta, {"E": self.cases["E"]}, 1, 30)
+            key = self.meta["id"]
+            logs = self.home / "runs" / key / "logs"
+            before = history.read(logs / "before.json")
+            self.assertEqual(before["files"].keys(), files.keys())
+            self.assertEqual(history.read(logs / "instructions.json"), {"AGENTS.md": files["AGENTS.md"]})
+            (root / ".agents/evals/skills/sample/P.yaml").write_text("updated criteria")
+            self.assertNotEqual(project.snapshot(root)[0]["fingerprint"], before["fingerprint"])
+            self.assertTrue(Path(self.invoke("rescore", key).strip()).is_file())
+
+    def test_only_explicit_public_examples_join_the_source_index(self):
+        example = ".agents/skills/skill-evaluation/scenarios/P.yaml"
+        private = ".agents/evals/skills/sample/S.yaml"
+        for path in (example, private):
+            file = self.home / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("example")
+        git = [b"a"*40, b"index", f"{example}\0{private}".encode(), b""]
+        with patch("project.git", side_effect=git), patch("project._revision", return_value=[]):
+            before, sources = project.snapshot(self.home, inputs={example, private})
+            self.assertEqual(sources, {example: "example"})
+            self.assertEqual(project.saved_sources(self.home, before, sources), sources)
+            with self.assertRaises(ValueError):
+                project.saved_sources(self.home, before, {example: "changed"})
+            with self.assertRaises(ValueError):
+                project.saved_sources(self.home, dict(before, files={"app.yaml": before["files"][example]}), {})
+
     def simulate(self, repeat=1, duplicate=False, drift=False):
         cases = {"E": self.cases["E"]}
         meta = dict(self.meta, repeat=repeat)
@@ -87,7 +139,7 @@ class Workflow(unittest.TestCase):
             seen.append(path)
             self.trace(path, "same" if duplicate else path.name)
             return 0, 1.0
-        def snap(root):
+        def snap(root, *, inputs=()):
             return ({} if drift and seen else state, {})
         with patch("sessions.snapshot", side_effect=snap), patch("sessions.preflight"), \
                 patch("sessions.options", return_value=[]), patch("sessions.invoke", side_effect=fake), \

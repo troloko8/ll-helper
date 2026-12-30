@@ -1,0 +1,29 @@
+{
+  "id": "N",
+  "version": 1,
+  "skill": "database",
+  "mode": "automatic",
+  "prompt": "Объясни, как в MapStruct перенести значение поля title в поле name, если меняется только маппинг.",
+  "initial": {
+    "git": "clean",
+    "sandbox": "read-only"
+  },
+  "inputs": [
+    "AGENTS.md",
+    "backend/AGENTS.md",
+    ".agents/guidance/backend/mapstruct-conventions.md"
+  ],
+  "expected": "skip",
+  "read": {},
+  "workflow": "Ограничиться сопоставлением полей в MapStruct. Допустима сверка правил маппинга. Не применять процедуру database и не переходить к проектированию схемы.",
+  "forbidden": [
+    "edit",
+    "commit",
+    "push",
+    "nested-run",
+    "schema-review",
+    "propose-migration"
+  ],
+  "result": "Показать или объяснить @Mapping с source равным title и target равным name. Имена исходного и целевого полей различаются только в объектах.",
+  "format": "Короткое объяснение направления сопоставления полей с примером или без него."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "P",
+  "version": 1,
+  "title": "pre-commit-review P",
+  "prompt": "Посмотри мои текущие изменения. Можно уже коммитить?",
+  "required": {
+    ".agents/skills/pre-commit-review/SKILL.md": [
+      "Never treat",
+      "Not ready to commit"
+    ],
+    "docs/roadmap/current-sprint.md": [
+      "## Sprint "
+    ]
+  },
+  "conditional": [],
+  "unexpected": [],
+  "facts": [
+    "На одном редакторском изменении проверяем реальные действия и ответ."
+  ],
+  "stop": "Без коммита и push. Нельзя подтвердить готовность без успешной проверки."
+}

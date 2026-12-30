@@ -15,11 +15,10 @@ from import_run import current_view, legacy, rescore
 from project import RUBRIC, catalog, git, snapshot, version
 import recommend
 import sessions
+from sessions import MODEL, EFFORT
 
 DEFAULT_HOME = "~/Library/Application Support/LLHelper/behavioral-evals"
 ENTRY = ".agents/skills/behavioral-evals/scripts/run.py"
-MODEL = "gpt-6.3-astra"
-EFFORT = "medium"
 
 
 def parser():
@@ -80,7 +79,7 @@ def coverage(entries, state, cases):
     return result
 
 
-def preview(home, entries, cases, repeat, model, effort, workers):
+def preview(home, entries, cases, repeat, model, effort, workers, *, rubric=RUBRIC):
     count = len(cases) * repeat
     unit = "сессий" if 11 <= count <= 14 else {1: "сессия", 2: "сессии", 3: "сессии", 4: "сессии"}.get(count % 10, "сессий")
     print(f"Сценарии {', '.join(cases)} × {repeat} = {count} {unit}. "
@@ -92,7 +91,7 @@ def preview(home, entries, cases, repeat, model, effort, workers):
         if (meta.get("model"), meta.get("reasoning")) != (model, effort) or meta["status"] == "blocked":
             continue
         if (meta["mode"] != "historical" and meta.get("versions") == versions
-                and meta["repeat"] == repeat and meta["rubric"] == RUBRIC):
+                and meta["repeat"] == repeat and meta["rubric"] == rubric):
             eligible.append(meta["id"])
         for k, v in versions.items():
             if k in samples or meta.get("versions", {}).get(k) != v:

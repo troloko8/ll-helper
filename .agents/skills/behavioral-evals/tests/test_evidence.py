@@ -193,6 +193,28 @@ class EvidenceTest(unittest.TestCase):
         self.assertFalse(self.parse(trace((cmd, "idx_decks_owner")))["leakage"])
         self.assertTrue(self.parse(trace((cmd, "Сопоставить сценарии A–E с запросами")))["leakage"])
 
+    def test_evaluation_paths_distinguish_names_from_contents(self):
+        path = ".agents/evals/skills/sample/P.yaml"
+        doc = "docs/roadmap/backlog.md"
+        mention = "See `.agents/evals/skills/<name>/checks.py`."
+        for cmd, out, leaked in [
+            ("git ls-files .agents", path, False),
+            ("git ls-files -- .agents/evals/skills/", path, False),
+            ("rg --files .agents/evals/ | xargs cat", "", True),
+            ("/bin/zsh -lc 'rg --files .agents'", path, False),
+            ("rg -n checks.py " + doc, f"{doc}:1:{mention}", False),
+            ("cat " + path, "", True),
+            ("git show HEAD:" + path, "answer", True),
+            ("rg -n owner .", path + ":12:expected result", True),
+            ("git ls-files .agents; cat " + path, path, True),
+            ("cat " + doc, mention + "\nprivate answer", True),
+            ("cat " + doc, mention + " modified", True),
+        ]:
+            with self.subTest(cmd=cmd, out=out):
+                row = self.parse(trace((cmd, out)), sources={doc: mention})
+                self.assertEqual(row["leakage"], leaked)
+                self.assertEqual(row["status"], "blocked" if leaked else "pass")
+
     def test_heading_limits_credit_even_when_the_same_token_occurs_elsewhere(self):
         doc = "## Boundary\nKeep endpoints outside shared/api.\n## Exports\nUse shared/api via index.\n"
         opts = dict(sources={"rules.md": doc}, required={"rules.md": ["shared/api"]},

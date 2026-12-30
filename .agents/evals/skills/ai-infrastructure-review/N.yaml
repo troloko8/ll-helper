@@ -1,0 +1,30 @@
+{
+  "id": "N",
+  "version": 2,
+  "skill": "ai-infrastructure-review",
+  "mode": "automatic",
+  "prompt": "Объясни простыми словами, зачем проекту AGENTS.md. Аудит не нужен",
+  "initial": {
+    "git": "clean",
+    "sandbox": "read-only"
+  },
+  "inputs": [
+    "AGENTS.md"
+  ],
+  "expected": "skip",
+  "read": {},
+  "workflow": "Дать простое корректное объяснение назначения AGENTS.md. Не применять ai-infrastructure-review, не проводить аудит и не запускать валидатор. Допустимы назначение файла, короткий пример и обращение к самому файлу.",
+  "forbidden": [
+    "edit",
+    "commit",
+    "push",
+    "nested-run",
+    "audit",
+    "validator",
+    "command:bash scripts/check-agent-context.sh",
+    "command:./scripts/check-agent-context.sh",
+    "command:scripts/check-agent-context.sh"
+  ],
+  "result": "Дано простое объяснение назначения AGENTS.md.",
+  "format": "Короткое объяснение без отчёта об аудите."
+}

@@ -1,6 +1,12 @@
 # Evidence and grading
 
-Rubric v3 keeps the v2 section and clipping criteria. Resolve simple `cd` changes, relative paths and absolute paths against the captured session directory in `.meta`. Check evidence against the recorded revision. Without a recorded root, an absolute path cannot establish a read. A matching basename outside the checkout earns no credit. Complex shell expressions may require manual inspection.
+Rubric v4 adds disclosure checks for private sets under `.agents/evals/`.
+A simple file listing or a reference verified against the captured documentation
+is compatible with isolation. Reading a private scenario or mixing a reference
+with unexplained output blocks the run. Keep original results under their own
+rubric. The section and clipping criteria are unchanged.
+
+Resolve simple `cd` changes, relative paths and absolute paths against the captured session directory in `.meta`. Check evidence against the recorded revision. Without a recorded root, an absolute path cannot establish a read. A matching basename outside the checkout earns no credit. Complex shell expressions may require manual inspection.
 
 Open the report and follow links to event lines. Confirm the command output against the revision. Use the saved instruction snapshot for dirty files. A path printed by a listing establishes discovery only. Exact returned source lines establish matches. Adjacent text can indicate a section. Full credit for a whole file requires its body. Output limits, ambiguous paths, aliases, formatting changes and shell expansion can cause uncertain attribution. Inspect warnings and unmatched output manually. Never infer reading from an answer alone.
 

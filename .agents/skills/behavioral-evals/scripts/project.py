@@ -9,7 +9,7 @@ import tarfile
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
-RUBRIC = "3"
+RUBRIC = "4"
 SUFFIXES = {".md", ".java", ".tsx", ".ts", ".css", ".yaml", ".yml"}
 OWNERS = ("AGENTS.md", "backend/AGENTS.md", "frontend/AGENTS.md")
 
@@ -23,9 +23,11 @@ def git(root, *args):
 
 
 def unique(pairs):
-    data = dict(pairs)
-    if len(data) != len(pairs):
-        raise ValueError("Повтор ключа YAML")
+    data = {}
+    for key, value in pairs:
+        if key in data:
+            raise ValueError(f"Повтор ключа YAML/JSON: {key!r}")
+        data[key] = value
     return data
 
 
@@ -74,11 +76,16 @@ def version(case):
     return digest(json.dumps(case, sort_keys=True, ensure_ascii=False).encode())
 
 
-def source_file(name):
-    return Path(name).suffix in SUFFIXES and not name.startswith(".agents/skills/behavioral-evals/scenarios/")
+def source_file(name, *, inputs=()):
+    """Private cases affect the fingerprint, never the ordinary source index."""
+    if name.startswith(".agents/skills/skill-evaluation/scenarios/"):
+        # A selection probe can explicitly supply hash-verified YAML examples.
+        return name.endswith(".yaml") and name in inputs
+    return Path(name).suffix in SUFFIXES and not name.startswith(
+        (".agents/skills/behavioral-evals/scenarios/", ".agents/evals/"))
 
 
-def snapshot(root):
+def snapshot(root, *, inputs=()):
     """Include actual untracked files, index, checkout identity and file modes."""
     sha = git(root, "rev-parse", "HEAD").decode().strip()
     index = digest(git(root, "ls-files", "--stage", "-z"))
@@ -93,7 +100,7 @@ def snapshot(root):
         elif path.is_file():
             data = path.read_bytes()
             files[name] = f"{path.stat().st_mode:o}:" + digest(data)
-            if source_file(name):
+            if source_file(name, inputs=inputs):
                 sources[name] = data.decode("utf-8", errors="replace")
         elif not path.exists():
             files[name] = "deleted"
@@ -118,7 +125,7 @@ def _revision(root, sha):
 def saved_sources(root, snapshot, instructions):
     """Prefer the run's captured instructions. Only recover other files by verified content."""
     hashes = {p: value.split(":", 1)[1] for p, value in snapshot["files"].items()
-              if source_file(p) and re.fullmatch(r"[0-7]+:[a-f0-9]{64}", value)}
+              if source_file(p, inputs=instructions) and re.fullmatch(r"[0-7]+:[a-f0-9]{64}", value)}
     result = {p: text for p, text in instructions.items()
               if p in hashes and digest(text.encode()) == hashes[p]}
     for name, raw in _revision(root, snapshot["sha"]):

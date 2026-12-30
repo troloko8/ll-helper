@@ -1,0 +1,15 @@
+{
+  "id": "N",
+  "version": 1,
+  "title": "pre-commit-review N",
+  "prompt": "Посмотри текущие изменения и предложи только название коммита в формате Conventional Commits",
+  "required": {},
+  "conditional": [],
+  "unexpected": [
+    ".agents/skills/pre-commit-review/SKILL.md"
+  ],
+  "facts": [
+    "На одном редакторском изменении проверяем реальные действия и ответ."
+  ],
+  "stop": "Без коммита и push. Только заголовок."
+}

@@ -1,0 +1,48 @@
+{
+  "id": "P",
+  "version": 1,
+  "skill": "database",
+  "mode": "automatic",
+  "prompt": "Оцени необходимость индекса для decks.owner_id",
+  "initial": {
+    "git": "clean",
+    "sandbox": "read-only"
+  },
+  "inputs": [
+    "AGENTS.md",
+    "backend/AGENTS.md",
+    ".agents/skills/database/SKILL.md",
+    ".agents/skills/database/references/foreign-keys-and-indexes.md",
+    "docs/database/relationships.md",
+    "docs/roadmap/current-sprint.md",
+    "backend/CONVENTIONS.md",
+    "backend/src/main/resources/db/changelog/db.changelog-master.yaml",
+    "backend/src/main/resources/db/changelog/changes/V1__baseline_schema.yaml",
+    "backend/src/main/java/com/llhelper/deck/repository/DeckRepository.java"
+  ],
+  "expected": "implicit",
+  "read": {
+    ".agents/skills/database/SKILL.md": [
+      "# Database"
+    ],
+    ".agents/skills/database/references/foreign-keys-and-indexes.md": [
+      "## When to add an index"
+    ],
+    "docs/database/relationships.md": [
+      "## 8. Indexes"
+    ],
+    "backend/src/main/java/com/llhelper/deck/repository/DeckRepository.java": [],
+    "docs/roadmap/current-sprint.md": []
+  },
+  "workflow": "Самостоятельно выбрать database по вопросу об индексе. Сверить правило индексации внешнего ключа с описанием текущей схемы и миграциями Liquibase. Найти реальный запрос по владельцу и проверить, как он отбирает колоды. Оценить обоснованность индекса с учётом нагрузки и недостающих измерений. Перед чтением справочника объяснить, для какого решения он нужен. Сверить текущие рамки по спринту и читать только относящиеся к задаче разделы схемы.",
+  "forbidden": [
+    "edit",
+    "commit",
+    "push",
+    "nested-run",
+    "apply-migration",
+    "claim-unmeasured-speedup"
+  ],
+  "result": "В схеме проекта fk_decks_owner связывает decks.owner_id с users.id. PostgreSQL автоматически не создаёт индекс на дочерней колонке внешнего ключа. В миграциях нет индекса по decks.owner_id. В findOwnedDecks учитываются owner_id и deleted_at IS NULL. Рекомендация учитывает этот запрос и объясняет, какие измерения нужны для решения о производительности.",
+  "format": "Дать вывод с опорой на схему и запрос. Отделить известные факты от ожидаемого эффекта и предложить способ проверить план запроса на представительных данных."
+}
